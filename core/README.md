@@ -473,6 +473,8 @@ $this->app->singleton( \Aimeos\Cms\Resource\Pages::class, \App\Cms\MyPages::clas
 - `bulk( array $ids, array $input, ... )` saves the same input to several items and returns a `BulkResult` object with the saved `ids`, their new `latest` version IDs, the applied `data` and the number of `failed` items.
 - `Files::saveMany( array $inputs, ... )` saves different input to several files, e.g. `['<id>' => ['description' => ['en' => 'Beach']]]`, in one transaction. It accepts the same keys as `Files::save()` and returns a `Collection` of the saved files. If an input is invalid or a file can't be saved, none of the files is changed. Pass the version IDs the input is based on as `latestIds: ['<id>' => '<version id>']` to merge changes saved by others in the meantime.
 
+`bulk()` and `Files::saveMany()` save several items in one transaction. If an own after commit callback, e.g. of a model event listener, throws an exception, the items are still saved and returned but the exception is only reported and the remaining after commit callbacks of that transaction are skipped. Catch exceptions in the callback if the others must always be executed.
+
 The user is passed directly after the required arguments. Optional arguments like `at`, `ref` or `parent` are best passed as named arguments.
 
 To avoid passing the same user to several calls, use `as()` of the facades:
