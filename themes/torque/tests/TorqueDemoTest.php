@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\TorqueDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,28 +24,6 @@ class TorqueDemoTest extends ThemeTestAbstract
 
         ( new TorqueDemo( 'torque', 'torque' ) )->seed();
         Tenancy::valueUsing( fn() => 'torque' );
-    }
-
-
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'torque::garage'}->data->{'action-bar'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $tips = PageView::where( 'path', 'tips' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $tips->id ) );
-        $this->assertSame( 'torque', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

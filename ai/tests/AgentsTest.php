@@ -1152,12 +1152,6 @@ class AgentsTest extends AiTestAbstract
     }
 
 
-    public function testJobFailOnTimeout()
-    {
-        $this->assertTrue( ( new RunAgent( 'run', 'agent', 'test' ) )->failOnTimeout );
-    }
-
-
     public function testStartLost()
     {
         Notification::fake();

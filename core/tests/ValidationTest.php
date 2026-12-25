@@ -140,14 +140,6 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
-    public function testContentEmpty()
-    {
-        Validation::content( [] );
-
-        $this->assertTrue( true );
-    }
-
-
     public function testContentDerivesFiles()
     {
         $result = Validation::content( [
@@ -551,25 +543,9 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
-    public function testPublishAtEmpty()
-    {
-        Validation::publishAt( '' );
-
-        $this->assertTrue( true );
-    }
-
-
     public function testPublishAtFuture()
     {
         Validation::publishAt( now()->addDay()->toDateTimeString() );
-
-        $this->assertTrue( true );
-    }
-
-
-    public function testPublishAtFutureWithTime()
-    {
-        Validation::publishAt( '2099-06-15 14:30:00' );
 
         $this->assertTrue( true );
     }

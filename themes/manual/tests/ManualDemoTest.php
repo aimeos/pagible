@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\ManualDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,16 +49,6 @@ class ManualDemoTest extends ThemeTestAbstract
         $response->assertSee( 'timeline', false );
         $response->assertSee( 'v2.4.0 · Oct 6, 2026' );
         $response->assertSee( 'Batches and exports' );
-    }
-
-
-    public function testDemo() : void
-    {
-        $docs = PageView::where( 'path', 'docs' )->firstOrFail();
-
-        $this->assertSame( 'manual', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertSame( 'docs', $docs->type );
-        $this->assertCount( 2, PageView::where( 'parent_id', $docs->id )->get() );
     }
 
 

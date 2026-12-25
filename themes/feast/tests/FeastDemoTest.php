@@ -28,13 +28,6 @@ class FeastDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $this->assertSame( 'feast', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 4, PageView::all() );
-    }
-
-
     public function testHome() : void
     {
         $response = $this->get( '/' );

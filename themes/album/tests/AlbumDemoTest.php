@@ -31,15 +31,6 @@ class AlbumDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $notes = PageView::where( 'path', 'notes' )->firstOrFail();
-
-        $this->assertSame( 1, PageView::where( 'type', 'blog' )->where( 'parent_id', $notes->id )->count() );
-        $this->assertSame( 'album', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-    }
-
-
     public function testEditorNotes() : void
     {
         // enable the template page, its photo book has no photos

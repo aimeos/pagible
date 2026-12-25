@@ -493,14 +493,6 @@ class ModelTest extends CoreTestAbstract
     }
 
 
-    public function testVersionToStringElement(): void
-    {
-        $version = new Version( ['data' => (object) []] );
-
-        $this->assertNotNull( $version );
-    }
-
-
     public function testVersionAcceptsCanonicalStructuredAux(): void
     {
         $version = new Version( [

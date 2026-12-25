@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\TonicDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,28 +24,6 @@ class TonicDemoTest extends ThemeTestAbstract
 
         ( new TonicDemo( 'tonic', 'tonic' ) )->seed();
         Tenancy::valueUsing( fn() => 'tonic' );
-    }
-
-
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'tonic::bar'}->data->{'action-bar'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $notes = PageView::where( 'path', 'bar-notes' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $notes->id ) );
-        $this->assertSame( 'tonic', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

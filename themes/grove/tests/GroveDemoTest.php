@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\GroveDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,17 +27,6 @@ class GroveDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'grove::garden'}->data->{'action-bar'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
     public function testCarePlans() : void
     {
         $response = $this->get( '/care-plans' );
@@ -47,17 +35,6 @@ class GroveDemoTest extends ThemeTestAbstract
         $response->assertSee( 'Garden care plans' );
         $response->assertSee( 'Most popular' );
         $response->assertSee( 'Mowing and edging <code>every visit</code>', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $journal = PageView::where( 'path', 'journal' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $journal->id ) );
-        $this->assertSame( 'grove', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\CounselDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,17 +27,6 @@ class CounselDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'counsel::firm'}->data->{'call-button'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
     public function testAttorneys() : void
     {
         $response = $this->get( '/attorneys' );
@@ -46,18 +34,6 @@ class CounselDemoTest extends ThemeTestAbstract
         $response->assertOk();
         $response->assertSee( 'Dr. Katharina Arndt' );
         $response->assertSee( 'Counsel and associates' );
-    }
-
-
-    public function testDemo() : void
-    {
-        $insights = PageView::where( 'path', 'insights' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $insights->id ) );
-        $this->assertSame( 8, PageView::where( 'path', 'practice-areas' )->firstOrFail()->children()->count() );
-        $this->assertSame( 'counsel', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

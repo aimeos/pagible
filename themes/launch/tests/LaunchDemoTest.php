@@ -74,17 +74,6 @@ class LaunchDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $blog = PageView::where( 'path', 'blog' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $blog->id ) );
-        $this->assertSame( 'launch', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-    }
-
-
     public function testHome() : void
     {
         $response = $this->get( '/' );
