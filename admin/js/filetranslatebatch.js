@@ -16,9 +16,9 @@ const TRANSLATE_FILES = gql`
   }
 `
 
-// the server accepts at most 100 files and 10 languages per translation request,
-// smaller file chunks keep the requests short and show the progress more often
-const FILES_CHUNK = 10
+// the server accepts at most 100 files and 5 languages per translation request and sends up to
+// 50 texts at once to the provider, so smaller file chunks would need more provider requests
+const FILES_CHUNK = 50
 const LANGS_CHUNK = 5
 
 /**
@@ -66,7 +66,7 @@ export const fileTranslateBatch = {
     },
 
     // fills in the missing descriptions in all languages as file drafts; the server translates each
-    // language sequentially, so small chunks keep the requests short and the action label shows the progress
+    // language sequentially, the action label shows the progress after each chunk
     async translateDescriptions(list) {
       if (!this.user.can('file:save') || !this.user.can('text:translate')) return this.messages.denied()
 
