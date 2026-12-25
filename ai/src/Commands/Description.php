@@ -196,7 +196,7 @@ class Description extends Command
 
         return $this->each( self::FILES, $files, fn( File $file ) => (string) $file->name, function( File $file ) {
             if( $desc = $this->caption( $file ) ) {
-                Files::save( (string) $file->id, ['description' => $desc], null, $file->latest_id );
+                Files::save( (string) $file->id, Validation::truncate( File::class, ['description' => $desc] ), null, $file->latest_id );
             }
         } );
     }

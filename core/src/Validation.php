@@ -148,7 +148,7 @@ class Validation
 
 
     /**
-     * Shortens the strings of the scalar fields to the storage limits of the model.
+     * Shortens the strings of the scalar fields and the texts by language code to the limits of the model.
      *
      * Used for generated values like translations which shouldn't fail because of their length.
      *
@@ -160,7 +160,9 @@ class Validation
     {
         foreach( self::LIMITS[$model] as $key => $max )
         {
-            if( !isset( self::NUMBERS[$key] ) && is_string( $input[$key] ?? null ) ) {
+            if( isset( self::TEXTS[$key] ) && is_array( $input[$key] ?? null ) ) {
+                $input[$key] = array_map( fn( $text ) => is_string( $text ) ? mb_substr( $text, 0, $max ) : $text, $input[$key] );
+            } elseif( !isset( self::NUMBERS[$key] ) && is_string( $input[$key] ?? null ) ) {
                 $input[$key] = mb_substr( $input[$key], 0, $max );
             }
         }

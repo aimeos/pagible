@@ -72,6 +72,25 @@ class AiCommandTest extends AiTestAbstract
     }
 
 
+    public function testDescriptionFileTooLong(): void
+    {
+        $file = File::forceCreate( [
+            'mime' => 'image/png',
+            'name' => 'Long description',
+            'path' => 'https://picsum.photos/id/1/100/100',
+            'editor' => 'test',
+        ] );
+
+        // the generated text is shortened instead of being rejected after the request has been charged
+        Prisma::fake( array_fill( 0, 10, TextResponse::fromText( str_repeat( 'a', 10001 ) ) ) );
+
+        $this->artisan( 'cms:description' );
+
+        $desc = File::with( 'latest' )->findOrFail( $file->id )->latest?->aux->description->en ?? '';
+        $this->assertSame( 10000, strlen( $desc ) );
+    }
+
+
     public function testDescriptionVariant(): void
     {
         $page = PageView::where( 'path', '' )->firstOrFail();

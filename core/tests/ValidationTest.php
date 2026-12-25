@@ -105,12 +105,23 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
+    public function testTruncateTexts()
+    {
+        $texts = ['en' => str_repeat( 'ä', 10001 ), 'de' => 'Foto', 'fr' => null];
+        $result = Validation::truncate( \Aimeos\Cms\Models\File::class, ['name' => str_repeat( 'a', 256 ), 'description' => $texts] );
+
+        $this->assertSame( ['en' => str_repeat( 'ä', 10000 )] + $texts, $result['description'] );
+        $this->assertSame( 255, strlen( $result['name'] ) );
+    }
+
+
     public static function invalidTexts() : array
     {
         return [
             'string' => ['A photo'],
             'list' => [['A photo']],
             'language code' => [['english' => 'A photo']],
+            'line break' => [["en\n" => 'A photo']],
             'nested' => [['en' => ['text' => 'A photo']]],
             'number' => [['en' => 123]],
         ];

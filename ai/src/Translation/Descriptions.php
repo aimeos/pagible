@@ -12,6 +12,7 @@ use Aimeos\Cms\Exceptions\ThrottledException;
 use Aimeos\Cms\Facades\Files;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Validation;
 use Aimeos\Prisma\Exceptions\PrismaException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
@@ -120,6 +121,8 @@ final class Descriptions
     /**
      * Saves the translated descriptions of the files.
      *
+     * Failed files don't prevent saving the charged translations of the others, the first error is thrown afterwards.
+     *
      * @param Collection<string, File> $files Files by ID
      * @param array<string, array<string, string>> $texts Translated descriptions by file ID and language
      * @param Authenticatable|null $user User saving the files
@@ -128,13 +131,22 @@ final class Descriptions
     private static function save( Collection $files, array $texts, ?Authenticatable $user ) : array
     {
         $saved = [];
+        $error = null;
 
         // missing() only returns loaded files
-        foreach( $files->toBase()->only( array_keys( $texts ) ) as $id => $file ) {
-            $saved[] = Files::save( $id, ['description' => self::descriptions( $file ) + $texts[$id]], $user, $file->latest_id );
+        foreach( $files->toBase()->only( array_keys( $texts ) ) as $id => $file )
+        {
+            // only the translations are shortened, not the texts of the editors
+            $input = Validation::truncate( File::class, ['description' => $texts[$id]] );
+
+            try {
+                $saved[] = Files::save( $id, ['description' => self::descriptions( $file ) + $input['description']], $user, $file->latest_id );
+            } catch( \Throwable $e ) {
+                $error ??= $e;
+            }
         }
 
-        return $saved;
+        return $error ? throw $error : $saved;
     }
 
 
