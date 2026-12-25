@@ -672,6 +672,31 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveFileKeepsInvalidBase()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $texts = ['en' => 'Photo', 'english' => 'Old'];
+
+        $file->latest->forceFill( [
+            'data' => ['lang' => 'en_US'] + (array) $file->latest->data,
+            'aux' => ['description' => $texts],
+        ] )->saveQuietly();
+        $baseId = $file->latest_id;
+
+        // corrected by another editor in the meantime
+        FileResource::save( $file->id, ['lang' => 'en', 'description' => ['en' => 'Photo']], $this->user, $baseId );
+        $file = FileResource::save( $file->id, ['name' => 'Renamed', 'lang' => 'en_US', 'description' => $texts], $this->user, $baseId );
+
+        $this->assertSame( 'Renamed', $file->latest->data->name );
+        $this->assertSame( 'en', $file->latest->data->lang );
+        $this->assertSame( ['en' => 'Photo'], array_filter( (array) $file->latest->aux->description ) );
+
+        // the corrected values are rejected without the version the editor started from
+        $this->assertThrows( fn() => FileResource::save( $file->id, ['lang' => 'en_US'], $this->user ),
+            \Aimeos\Cms\Exceptions\InvalidInputException::class );
+    }
+
+
     public function testSaveElementKeepsInvalidStored()
     {
         $element = Element::firstOrFail();

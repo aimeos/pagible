@@ -52,6 +52,24 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
+    public function testLimitsLangLocale()
+    {
+        $file = \Aimeos\Cms\Models\File::class;
+        $exception = \Aimeos\Cms\Exceptions\InvalidInputException::class;
+
+        $this->assertThrows( fn() => Validation::limits( $file, ['lang' => 'pt_BR'] ), $exception );
+
+        config( ['cms.locales' => 'pt_BR', 'app.locale' => 'pt_BR'] );
+
+        // the only language the editor offers, but it isn't valid for pages
+        Validation::limits( $file, ['lang' => 'pt_BR', 'description' => ['pt_BR' => 'Foto']] );
+        Validation::limits( \Aimeos\Cms\Models\Element::class, ['lang' => 'pt_BR'] );
+
+        $this->assertThrows( fn() => Validation::limits( \Aimeos\Cms\Models\PageView::class, ['lang' => 'pt_BR'] ), $exception );
+        $this->assertThrows( fn() => Validation::limits( $file, ['lang' => 'de_DE'] ), $exception );
+    }
+
+
     public function testLimitsLang()
     {
         $element = \Aimeos\Cms\Models\Element::class;

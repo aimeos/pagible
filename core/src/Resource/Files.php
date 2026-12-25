@@ -215,7 +215,7 @@ class Files
     {
         Permission::check( 'file:save', $user );
 
-        Validation::changes( File::class, $input, fn() => $this->file()->findOrFail( $id ) );
+        Validation::changes( File::class, $input, $latestId, fn() => $this->file()->findOrFail( $id ) );
         $editor = Utils::editor( $user );
         $stored = ['disk' => 'public', 'path' => null, 'mime' => null, 'previews' => null, 'size' => null, 'prepared' => false];
 

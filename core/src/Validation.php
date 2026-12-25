@@ -103,7 +103,10 @@ class Validation
                 throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key, 'max' => $max] ) );
             }
             // elements and files can use an empty language for the default one
-            elseif( $key === 'lang' && ( $value !== '' || $model === PageView::class ) ) {
+            elseif( $key === 'lang' && $model === PageView::class && !Utils::isValidLang( (string) $value ) ) {
+                throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => $value] ) );
+            }
+            elseif( $key === 'lang' && $value !== '' ) {
                 self::lang( (string) $value );
             }
         }
@@ -114,14 +117,15 @@ class Validation
      * Validates the changed values of the input like limits().
      *
      * Existing items can contain values stored before they were validated. Editors send them back
-     * unchanged, so they are accepted to be able to change the other values.
+     * unchanged, so the values of the latest version and the one the editor started from are accepted.
      *
      * @param class-string<Element|File> $model Model class the input is stored in
      * @param array<string, mixed> $input Input data
+     * @param string|null $latestId Version ID the editor was working on
      * @param \Closure(): (Element|File) $item Returns the stored item, only called if the input contains invalid values
      * @throws InvalidInputException If a changed value is invalid
      */
-    public static function changes( string $model, array $input, \Closure $item ) : void
+    public static function changes( string $model, array $input, ?string $latestId, \Closure $item ) : void
     {
         try {
             self::limits( $model, $input );
@@ -130,18 +134,26 @@ class Validation
             $item = $item();
         }
 
+        $base = $latestId && $latestId !== $item->latest_id ? $item->versions()->find( $latestId ) : null;
+
         foreach( array_intersect_key( $input, self::LIMITS[$model] ) as $key => $value )
         {
-            if( isset( self::TEXTS[$key] ) )
+            if( !isset( self::TEXTS[$key] ) )
             {
-                $stored = (array) $item->latestAux( $key );
-                $input[$key] = array_filter( (array) $value, fn( $text, $lang ) => !array_key_exists( $lang, $stored )
-                    || json_encode( $text ) !== json_encode( $stored[$lang] ), ARRAY_FILTER_USE_BOTH );
+                if( in_array( $value, [$item->latestValue( $key ), $base?->data->{$key} ?? null], true ) ) {
+                    unset( $input[$key] );
+                }
+
+                continue;
             }
-            elseif( $value === $item->latestValue( $key ) )
+
+            foreach( [$item->latestAux( $key ), $base?->aux->{$key} ?? null] as $stored )
             {
-                unset( $input[$key] );
+                $stored = array_map( json_encode( ... ), (array) $stored );
+                $value = array_filter( (array) $value, fn( $text, $lang ) => ( $stored[$lang] ?? null ) !== json_encode( $text ), ARRAY_FILTER_USE_BOTH );
             }
+
+            $input[$key] = $value;
         }
 
         self::limits( $model, $input );
@@ -532,14 +544,16 @@ class Validation
 
 
     /**
-     * Validates the language code.
+     * Validates the language code of elements, files and their texts.
+     *
+     * The application locale is used if no language is configured and can contain underscores like "pt_BR".
      *
      * @param string $code Language code like "de" or "zh-Hant"
      * @throws InvalidInputException If the language code is invalid
      */
     private static function lang( string $code ) : void
     {
-        if( !Utils::isValidLang( $code ) ) {
+        if( !Utils::isValidLang( $code ) && $code !== config( 'app.locale' ) ) {
             throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => mb_substr( $code, 0, 100 )] ) );
         }
     }
