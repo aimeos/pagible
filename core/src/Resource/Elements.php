@@ -155,6 +155,7 @@ class Elements
         );
     }
 
+
     /**
      * Permanently deletes elements.
      *
@@ -170,11 +171,11 @@ class Elements
         $ids = Element::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = $this->change( $ids, $fields, [], function( $items ) {
+        $items = $this->change( $ids, $user, function( $items ) {
             // the references are removed with the elements, pages using trashed elements were invalidated when they were trashed
             $this->invalidate( $items->reject( fn( Element $item ) => $item->trashed() ) );
             Element::forceDeleteMany( $items );
-        }, $user );
+        }, $fields );
 
         Element::announceMany( $items, Action::Purged, $editor );
         Scout::unindex( Element::class, $this->ids( $items ) );

@@ -168,9 +168,8 @@ class Files
                 $files = File::findOrFail( $ids );
                 Langs::authorize( $files, $user );
 
-                // relocate in the given order, databases like SQL Server sort UUIDs differently
-                $order = array_flip( array_map( strtolower(...), $ids ) );
-                $files = $files->sortBy( fn( File $file ) => $order[strtolower( (string) $file->id )] ?? PHP_INT_MAX )->values();
+                // relocate in the given order
+                $files = Items::sort( $files, $ids );
 
                 foreach( $files as $file )
                 {
@@ -313,7 +312,7 @@ class Files
         $ids = File::bulkIds( array_keys( $inputs ) );
         $editor = Utils::editor( $user );
 
-        $items = $this->change( $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
+        $items = $this->change( $ids, $user, function( $items ) use ( $inputs, $latestIds, $editor ) {
             $items->load( 'latest' );
 
             foreach( $items as $file )
@@ -323,7 +322,7 @@ class Files
             }
 
             PruneVersions::dispatchChunked( File::class, $this->ids( $items ) );
-        }, $user );
+        } );
 
         File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] );
         Scout::index( File::class, $this->ids( $items ) );
@@ -350,7 +349,7 @@ class Files
         // a single file is announced with its publication state, which is removed with its versions
         $states = count( $ids ) === 1 && Base::announces( Purged::class );
 
-        $purge = fn( array $ids ) => $this->change( $ids, $fields, ['path', 'previews'], function( $items ) use ( $states ) {
+        $purge = fn( array $ids ) => $this->change( $ids, $user, function( $items ) use ( $states ) {
             // the references are removed with the files, pages using trashed files were invalidated when they were trashed
             $this->invalidate( $items->reject( fn( File $item ) => $item->trashed() ) );
 
@@ -359,7 +358,7 @@ class Files
             }
 
             File::forceDeleteMany( $items );
-        }, $user );
+        }, $fields, ['path', 'previews'] );
 
         [$items, $denied] = File::locked( function() use ( $purge, $ids ) {
             try {

@@ -146,7 +146,6 @@ final class Bulk
      */
     private static function write( Builder $query, array $ids, \Closure $save, string $editor, ?Authenticatable $user ) : array
     {
-        $order = array_flip( array_map( strtolower( ... ), $ids ) );
         $saved = [];
 
         // locked in the order of their IDs to avoid deadlocks with concurrent requests
@@ -156,7 +155,7 @@ final class Bulk
         // references of the latest versions which are copied to the new ones
         $refs = $query->getModel()::versionRefs( $items->pluck( 'latest_id' )->filter()->all() );
 
-        foreach( $items->sortBy( fn( $item ) => $order[strtolower( (string) $item->id )] ?? PHP_INT_MAX ) as $item )
+        foreach( Items::sort( $items, $ids ) as $item )
         {
             // denied items are expected in mixed-language batches and aren't reported
             try {

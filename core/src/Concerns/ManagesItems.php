@@ -17,6 +17,7 @@ use Aimeos\Cms\Resource\Support\Langs;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use Illuminate\Support\Collection;
  */
 trait ManagesItems
 {
+    /** @var int Number of items locked and changed at once */
+    private const LOCK_SIZE = 100;
+
+
     /**
      * Publishes or schedules the latest version of the item.
      *
@@ -117,11 +122,11 @@ trait ManagesItems
         $ids = $model::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        $items = $this->change( $ids, $fields, [], function( $items ) use ( $editor, $model ) {
+        $items = $this->change( $ids, $user, function( $items ) use ( $editor, $model ) {
             // dispatched after commit
             $this->invalidate( $items );
             $model::trashMany( $items, $editor );
-        }, $user );
+        }, $fields );
 
         $model::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
 
@@ -161,11 +166,11 @@ trait ManagesItems
         $editor = Utils::editor( $user );
 
         // all columns are required to update the search index
-        $items = $this->change( $ids, $fields, $model::SELECT_COLUMNS, function( $items ) use ( $editor, $model ) {
+        $items = $this->change( $ids, $user, function( $items ) use ( $editor, $model ) {
             // dispatched after commit
             $this->invalidate( $items );
             $model::restoreMany( $items, $editor );
-        }, $user );
+        }, $fields, $model::SELECT_COLUMNS );
 
         $model::announceMany( $items, Action::Restored, $editor, ['deleted_at' => null] );
         Scout::index( $model, $this->ids( $items ) );
@@ -175,51 +180,45 @@ trait ManagesItems
 
 
     /**
-     * Locks and changes the items in chunks of 100 within one transaction.
+     * Locks and changes the items in chunks within one transaction.
      *
      * The items are locked in the order of their IDs to avoid deadlocks with concurrent requests.
      * They aren't synchronized with the search index, so the caller must update it afterwards.
      * The languages of the locked items and their latest versions must be writable by the user.
      *
      * @param array<string> $ids Item IDs
+     * @param Authenticatable|null $user Authenticated user whose writable languages are checked
+     * @param \Closure(EloquentCollection<int, T>): void $change Changes the locked items of one chunk
      * @param array<string> $fields Requested response fields, all columns if empty
      * @param array<string> $columns Columns required by the change in addition to the requested fields
-     * @param \Closure(EloquentCollection<int, T>): void $change Changes the locked items of one chunk
-     * @param Authenticatable|null $user Authenticated user whose writable languages are checked
      * @return Collection<int, T> Changed items
      * @throws \Aimeos\Cms\Exceptions\PermissionException If the language of an item isn't writable
      */
-    protected function change( array $ids, array $fields, array $columns, \Closure $change,
-        ?Authenticatable $user ) : Collection
+    protected function change( array $ids, ?Authenticatable $user, \Closure $change, array $fields = [], array $columns = [] ) : Collection
     {
         $model = $this->model();
         sort( $ids, SORT_STRING );
 
-        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::transaction( fn() => collect( $ids )->chunk( 100 )->reduce( function( Collection $result, Collection $chunk ) use ( $model, $fields, $columns, $change, $user ) {
-            $query = $model::withTrashed()->whereIn( 'id', $chunk->all() );
+        $run = function() use ( $ids, $user, $change, $fields, $columns ) {
+            $result = collect();
 
-            if( $fields )
+            foreach( array_chunk( $ids, self::LOCK_SIZE ) as $chunk )
             {
-                $instance = new $model();
-                $response = [...$instance->getVisible(), 'editor', 'created_at', 'updated_at'];
+                $items = $this->query( $fields, $columns )->whereIn( 'id', $chunk )->orderBy( 'id' )->lockForUpdate()->get();
 
-                $query->select( array_values( array_unique( [
-                    ...$instance->qualifyColumns( ['id', 'tenant_id', 'latest_id', 'lang', 'deleted_at', ...$columns] ),
-                    ...array_intersect( $response, $fields ),
-                ] ) ) );
+                if( $items->isNotEmpty() )
+                {
+                    Langs::authorize( $items, $user );
+                    $change( $items );
+                }
+
+                $result = $result->concat( $items );
             }
 
-            /** @var EloquentCollection<int, T> $items */
-            $items = $query->orderBy( 'id' )->lockForUpdate()->get();
+            return $result;
+        };
 
-            if( $items->isNotEmpty() )
-            {
-                Langs::authorize( $items, $user );
-                $change( $items );
-            }
-
-            return $result->concat( $items );
-        }, collect() ) ) ) );
+        return $model::locked( fn() => Scout::mute( [$model], fn() => DB::transaction( $run ) ) );
     }
 
 
@@ -249,4 +248,31 @@ trait ManagesItems
      * @return class-string<T> Model class
      */
     abstract protected function model() : string;
+
+
+    /**
+     * Returns the query for the items including trashed ones.
+     *
+     * @param array<string> $fields Requested response fields, all columns if empty
+     * @param array<string> $columns Columns required in addition to the requested fields
+     * @return Builder<T> Item query
+     */
+    protected function query( array $fields, array $columns ) : Builder
+    {
+        $model = $this->model();
+        $query = $model::withTrashed();
+
+        if( $fields )
+        {
+            $instance = new $model();
+            $response = [...$instance->getVisible(), 'editor', 'created_at', 'updated_at'];
+
+            $query->select( array_values( array_unique( [
+                ...$instance->qualifyColumns( ['id', 'tenant_id', 'latest_id', 'lang', 'deleted_at', ...$columns] ),
+                ...array_intersect( $response, $fields ),
+            ] ) ) );
+        }
+
+        return $query;
+    }
 }

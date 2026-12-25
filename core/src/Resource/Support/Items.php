@@ -8,6 +8,7 @@
 namespace Aimeos\Cms\Resource\Support;
 
 use Aimeos\Cms\Models\Base;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 
@@ -38,5 +39,23 @@ final class Items
         }
 
         return $item;
+    }
+
+
+    /**
+     * Returns the items in the order of the passed IDs.
+     *
+     * Databases like SQL Server sort UUIDs differently and return them in upper case.
+     *
+     * @template T of Base
+     * @param EloquentCollection<int, T> $items Items in any order
+     * @param array<string> $ids Item IDs in the required order
+     * @return EloquentCollection<int, T> Sorted items
+     */
+    public static function sort( EloquentCollection $items, array $ids ) : EloquentCollection
+    {
+        $order = array_flip( array_map( strtolower( ... ), $ids ) );
+
+        return $items->sortBy( fn( $item ) => $order[strtolower( (string) $item->id )] ?? PHP_INT_MAX )->values();
     }
 }
