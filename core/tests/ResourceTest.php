@@ -1685,10 +1685,10 @@ class ResourceTest extends CoreTestAbstract
             ], $this->user, parent: $this->root()->id )->id;
         }
 
-        // per 50 roots: subtree query; per 50 pages: prefetch latest refs; per page: load page and latest version, create version, update page
+        // per 50 roots: subtree query; per 50 pages: prefetch latest refs, load pages and latest versions; per page: create version, update page
         // settings are cached and not loaded by each request
         \Aimeos\Cms\Settings::get( 'cms.navdepth' );
-        $this->expectsDatabaseQueryCount( 215 );
+        $this->expectsDatabaseQueryCount( 117 );
 
         $saved = Pages::bulk( $ids, ['title' => 'Renamed'], $this->user, descendants: true );
 
@@ -1826,6 +1826,48 @@ class ResourceTest extends CoreTestAbstract
         Queue::assertPushed( PruneVersions::class, 1 );
         Queue::assertPushed( PruneVersions::class, fn( $job ) => $job->model === File::class
             && $job->ids === collect( $files->modelKeys() )->sort()->values()->all() );
+    }
+
+
+    public function testBulkFileKeepsOthersIfOneFails()
+    {
+        ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'third', 'mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []] )->add( 'test' );
+        $files = File::orderBy( 'id' )->limit( 3 )->get();
+        $ids = $files->reverse()->values()->modelKeys();
+        $latest = $files->pluck( 'latest_id', 'id' );
+        $failed = $ids[1];
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Aimeos\Cms\Models\Version::creating( function( $version ) use ( $failed ) {
+            if( $version->versionable_id === $failed ) {
+                throw new \RuntimeException( 'Test failure' );
+            }
+        } );
+
+        $saved = FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
+
+        // the files are saved once in the passed order and the failure is reported once
+        $this->assertSame( [$ids[0], $ids[2]], $saved->ids );
+        $this->assertSame( 1, $saved->failed );
+        $this->assertSame( $latest[$failed], File::findOrFail( $failed )->latest_id );
+        \Illuminate\Support\Facades\Exceptions::assertReportedCount( 1 );
+
+        foreach( $saved->ids as $id ) {
+            $this->assertSame( $saved->latest[$id], File::findOrFail( $id )->latest_id );
+            $this->assertSame( 'Bulk', File::findOrFail( $id )->latest->data->name );
+        }
+    }
+
+
+    public function testBulkFileStatements()
+    {
+        $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];
+        $ids = array_map( fn( $i ) => (string) ( new File() )->forceFill( ['id' => Str::uuid7()->toString(), 'name' => 'f' . $i] + $data )->add( 'test' )->id, range( 1, 100 ) );
+        Queue::fake();
+
+        // per 50 files: files and latest versions; per file: new version and update
+        $this->expectsDatabaseQueryCount( 204, config( 'cms.db', 'sqlite' ) );
+        FileResource::bulk( $ids, ['name' => 'Bulk'], $this->user );
     }
 
 

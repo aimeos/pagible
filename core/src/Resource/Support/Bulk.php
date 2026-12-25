@@ -19,6 +19,8 @@ use Aimeos\Cms\Resource\BulkResult;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 
 /**
@@ -31,16 +33,22 @@ final class Bulk
     /**
      * Saves the same input to several items of one type as a single best-effort batch.
      *
-     * @param class-string<Element>|class-string<File>|class-string<PageView> $model Model class being saved
+     * The items are saved in chunks within one transaction each. If saving a chunk fails, its
+     * items are saved one by one so the others are still saved.
+     *
+     * @template T of PageView|File|Element
+     * @param class-string<T> $model Model class being saved
      * @param array<string> $ids Item ids to save, in processing order
      * @param array<string, mixed> $input Shared fields applied to every item
      * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param \Closure(string, array<string, array<string, array<string>>>, string): (PageView|File|Element|null) $save Loads one locked row and applies the change using the prefetched references
+     * @param Builder<T> $query Query for loading the items with their latest versions
+     * @param \Closure(T, array<string, array<string>>|null, string): mixed $save Applies the change to the locked item using the
+     *  prefetched references of its latest version, must check the permissions before writing
      * @param string|null $lang Language of the saved page variants or NULL for the source variants
      * @return BulkResult
      */
-    public static function save( string $model, array $ids, array $input, ?Authenticatable $user, \Closure $save,
-        ?string $lang = null ) : BulkResult
+    public static function save( string $model, array $ids, array $input, ?Authenticatable $user, Builder $query,
+        \Closure $save, ?string $lang = null ) : BulkResult
     {
         if( empty( $ids ) || empty( $input ) ) {
             return new BulkResult();
@@ -52,7 +60,7 @@ final class Bulk
         $keys = $langs = [];
 
         // suppress Scout's per-save reindex; the whole batch is reindexed once below
-        $latest = Scout::mute( [$model], function() use ( $ids, $lang, $model, $save, $editor, &$keys, &$langs ) {
+        $latest = Scout::mute( [$model], function() use ( $ids, $lang, $model, $query, $save, $editor, &$keys, &$langs ) {
             $result = [];
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
@@ -60,23 +68,26 @@ final class Bulk
                 // references of the latest versions which are copied to the new ones
                 $prefetched = $model::refs( $chunk, $lang );
 
-                foreach( $chunk as $id )
+                $write = fn( array $ids ) => $model::locked( fn() => DB::transaction(
+                    fn() => self::write( clone $query, $ids, fn( $item ) => $save( $item, $prefetched[$item->latest_id ?? ''] ?? null, $editor ) )
+                ) );
+
+                try
                 {
-                    // failures are reported and counted instead of aborting the whole batch,
-                    // denied items are expected in mixed-language batches and aren't reported
-                    try {
-                        $item = $model::locked( fn() => DB::transaction( fn() => $save( $id, $prefetched, $editor ) ) );
-                    } catch( PermissionException ) {
-                        continue;
-                    } catch( \Exception $e ) {
-                        report( $e );
-                        continue;
-                    }
+                    $items = $write( $chunk );
+                }
+                catch( \Exception )
+                {
+                    $items = [];
 
-                    if( !$item ) {
-                        continue;
+                    // failures are reported and counted instead of aborting the whole batch
+                    foreach( $chunk as $id ) {
+                        array_push( $items, ...rescue( fn() => $write( [$id] ), [] ) );
                     }
+                }
 
+                foreach( $items as $item )
+                {
                     $result[(string) $item->id] = (string) $item->latest_id;
                     $keys[] = (string) ( $item->getVersionKey() ?? $item->id );
 
@@ -111,4 +122,38 @@ final class Bulk
         $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) );
 
         return $result;
-    }}
+    }
+
+
+    /**
+     * Locks and saves the items in the order of the passed IDs.
+     *
+     * @template T of PageView|File|Element
+     * @param Builder<T> $query Query for loading the items
+     * @param array<string> $ids Item IDs, missing items are skipped
+     * @param \Closure(T): mixed $save Applies the change to the item
+     * @return list<T> Saved items
+     */
+    private static function write( Builder $query, array $ids, \Closure $save ) : array
+    {
+        $order = array_flip( array_map( strtolower( ... ), $ids ) );
+        $saved = [];
+
+        // locked in the order of their IDs to avoid deadlocks with concurrent requests
+        /** @var Collection<int, T> $items */
+        $items = $query->whereKey( $ids )->orderBy( 'id' )->lockForUpdate()->get();
+
+        foreach( $items->sortBy( fn( $item ) => $order[strtolower( (string) $item->id )] ?? PHP_INT_MAX ) as $item )
+        {
+            // denied items are expected in mixed-language batches and aren't reported
+            try {
+                $save( $item );
+                $saved[] = $item;
+            } catch( PermissionException ) {
+                continue;
+            }
+        }
+
+        return $saved;
+    }
+}

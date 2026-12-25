@@ -150,14 +150,9 @@ class Elements
         Validation::limits( Element::class, $input );
         Langs::authorize( [], $user, $input );
 
-        return Bulk::save( Element::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user ) : ?Element {
-
-            if( !( $element = Element::withTrashed()->with( 'latest' )->lockForUpdate()->find( $id ) ) ) {
-                return null;
-            }
-
+        return Bulk::save( Element::class, $ids, $input, $user, Element::withTrashed()->with( 'latest' ), function( Element $element, ?array $refs, string $editor ) use ( $input, $user ) {
             Langs::authorize( $element, $user, $input );
-            return $this->apply( $element, $input, $editor, null, $user, $refs[$element->latest_id ?? ''] ?? null );
+            $this->apply( $element, $input, $editor, null, $user, $refs );
         } );
     }
 
