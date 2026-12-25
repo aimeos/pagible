@@ -281,14 +281,7 @@ class Files
     {
         Permission::check( 'file:save', $user );
 
-        if( isset( $input['path'] ) || isset( $input['previews'] ) ) {
-            throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
-        }
-
-        Validation::limits( File::class, $input );
-
-        // an explicit NULL language makes the files language-neutral
-        Permission::checkLang( $input['lang'] ?? null, $user, array_key_exists( 'lang', $input ) );
+        $this->checkInput( $input, $user );
 
         return Bulk::save( File::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user ) : ?File {
 
@@ -300,6 +293,50 @@ class Files
             return $this->apply( $file, $input, $editor );
         } );
     }
+
+
+    /**
+     * Saves different input to several files at once, either for all files or for none of them if saving fails.
+     *
+     * @param array<string, FileInput> $inputs Fields to update by file ID (e.g. ['<id>' => ['description' => ['en' => 'Beach']]])
+     * @param Authenticatable|null $user Authenticated user for editor tracking
+     * @param array<string, string|null> $latestIds Version IDs the editor was working on by file ID (for conflict detection)
+     * @return Collection<int, File> Saved files including trashed ones, IDs which don't exist are skipped
+     * @throws InvalidInputException If an input is invalid or carries "path" or "previews"
+     * @throws PermissionException If the language of a file isn't writable
+     */
+    public function saveMany( array $inputs, ?Authenticatable $user = null, array $latestIds = [] ) : Collection
+    {
+        Permission::check( 'file:save', $user );
+
+        foreach( $inputs as $input ) {
+            $this->checkInput( $input, $user );
+        }
+
+        // databases like SQL Server return the IDs in upper case
+        $inputs = array_change_key_case( $inputs );
+        $latestIds = array_change_key_case( $latestIds );
+        $ids = File::bulkIds( array_keys( $inputs ) );
+        $editor = Utils::editor( $user );
+
+        $items = File::locked( fn() => Scout::mute( [File::class], fn() => $this->change( File::class, $ids, [], [], function( $items ) use ( $inputs, $latestIds, $editor ) {
+            $items->load( 'latest' );
+
+            foreach( $items as $file )
+            {
+                $key = strtolower( (string) $file->id );
+                $this->apply( $file, $inputs[$key], $editor, $latestIds[$key] ?? null );
+            }
+
+            PruneVersions::dispatchChunked( File::class, $this->ids( $items ) );
+        }, $user ) ) );
+
+        File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] );
+        Scout::index( File::class, $this->ids( $items ) );
+
+        return $items;
+    }
+
 
     /**
      * Publishes or schedules the latest version of the file.
@@ -509,9 +546,28 @@ class Files
 
 
     /**
+     * Checks input for saving several files at once.
+     *
+     * @param array<string, mixed> $input File fields to update
+     * @param Authenticatable|null $user Authenticated user whose writable languages are checked
+     * @throws InvalidInputException If the input is invalid or carries the file-specific "path" or "previews"
+     * @throws PermissionException If the new language isn't writable
+     */
+    protected function checkInput( array $input, ?Authenticatable $user ) : void
+    {
+        if( isset( $input['path'] ) || isset( $input['previews'] ) ) {
+            throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
+        }
+
+        Validation::limits( File::class, $input );
+        Langs::authorize( [], $user, $input );
+    }
+
+
+    /**
      * Three-way merges input into an already loaded File and creates its new latest version.
      *
-     * Shared by save() (single) and bulk() (bulk). Must run inside a transaction.
+     * Shared by save(), saveMany() and bulk(). Must run inside a transaction.
      *
      * @param File $orig File model with the "latest" relation loaded
      * @param array<string, mixed> $input File fields to update (merged with latest version)

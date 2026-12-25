@@ -7,8 +7,10 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Tenancy;
+use Aimeos\Cms\Translation\Descriptions;
 use Aimeos\Prisma\Prisma;
 use Aimeos\Prisma\Responses\TextResponse;
 use Illuminate\Support\Facades\RateLimiter;
@@ -80,6 +82,19 @@ class TranslateFilesTest extends TranslateTestAbstract
             $this->assertEquals( 'Ein Testbild', $file->latest->aux->description->de );
             $this->assertEquals( 'Une image de test', $file->latest->aux->description->fr );
         }
+    }
+
+
+    public function testTranslateFilesChecksPermissionFirst()
+    {
+        $file = File::with( 'latest' )->firstOrFail();
+        $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+
+        $fake = Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        $this->user->cmsperms = ['text:translate'];
+
+        $this->assertThrows( fn() => Descriptions::translate( [$file->id], ['de'], $this->user ), PermissionException::class );
+        $this->assertCount( 0, $fake->calls() );
     }
 
 

@@ -398,6 +398,23 @@ class LanguagePermissionTest extends CoreTestAbstract
     }
 
 
+    public function testFilesSaveMany()
+    {
+        $user = $this->actor( ['de'] );
+        [$de, $fr] = array_map( fn( $lang ) => ( new File() )->forceFill( [
+            'id' => \Illuminate\Support\Str::uuid7()->toString(), 'name' => $lang, 'lang' => $lang, 'mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []
+        ] )->add( 'test' ), ['de', 'fr'] );
+
+        // the files, their drafts and the new language must be writable
+        foreach( [[$de->id => ['name' => 'x'], $fr->id => ['name' => 'x']], [$de->id => ['lang' => 'fr']], [$de->id => ['lang' => null]]] as $inputs ) {
+            $this->assertThrows( fn() => Files::saveMany( $inputs, $user ), PermissionException::class );
+        }
+
+        $this->assertSame( $de->latest_id, File::findOrFail( $de->id )->latest_id );
+        $this->assertCount( 1, Files::saveMany( [$de->id => ['name' => 'x']], $user ) );
+    }
+
+
     public function testElementFileReferences()
     {
         $user = $this->actor( ['de'] );

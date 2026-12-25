@@ -34,13 +34,15 @@ final class Descriptions
      * @param array<int, string> $langs Target language codes
      * @param Authenticatable|null $user User translating the files or NULL inside Permission::system()
      * @return array<int, File> Files with new drafts, missing and trashed files or files without anything to translate are skipped
-     * @throws PermissionException If the user isn't allowed to translate texts
+     * @throws PermissionException If the user isn't allowed to translate texts or save files
      * @throws ThrottledException If the rate limit of the tenant would be exceeded
      * @throws PrismaException If no provider is configured or the request fails
      */
     public static function translate( array $ids, array $langs, ?Authenticatable $user ) : array
     {
         Permission::check( 'text:translate', $user );
+        // checked before translating because translations which can't be saved are charged too
+        Permission::check( 'file:save', $user );
 
         $files = File::with( 'latest' )->whereIn( 'id', array_unique( $ids ) )->get()->keyBy( 'id' );
         $todo = self::missing( $files, array_unique( $langs ) );

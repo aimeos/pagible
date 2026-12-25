@@ -148,9 +148,7 @@ class Elements
         }
 
         Validation::limits( Element::class, $input );
-
-        // an explicit NULL language makes the elements language-neutral
-        Permission::checkLang( $input['lang'] ?? null, $user, array_key_exists( 'lang', $input ) );
+        Langs::authorize( [], $user, $input );
 
         return Bulk::save( Element::class, $ids, $input, $user, function( string $id, array $refs, string $editor ) use ( $input, $user ) : ?Element {
 
