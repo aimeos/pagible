@@ -11,6 +11,7 @@ use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Events\Saved;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\File;
+use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\Translation\Descriptions;
 use Aimeos\Prisma\Prisma;
@@ -19,6 +20,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -127,6 +129,26 @@ class TranslateFilesTest extends TranslateTestAbstract
             Sleep::fake( false );
             $lock->forceRelease();
         }
+    }
+
+
+    public function testTranslateFilesSavesOnceIfListenerFails()
+    {
+        $files = File::with( 'latest' )->take( 2 )->get();
+
+        foreach( $files as $file ) {
+            $file->latest->forceFill( ['aux' => ['description' => ['en' => 'Text']]] )->saveQuietly();
+        }
+
+        $count = Version::whereIn( 'versionable_id', $files->modelKeys() )->count();
+
+        Prisma::fake( [TextResponse::fromTexts( ['Ein Text'] )] );
+        Exceptions::fake();
+        Event::listen( Bulk::class, fn() => throw new \RuntimeException( 'Test failure' ) );
+
+        $this->assertCount( 2, Descriptions::translate( $files->modelKeys(), ['de'], $this->user ) );
+        $this->assertSame( $count + 2, Version::whereIn( 'versionable_id', $files->modelKeys() )->count() );
+        Exceptions::assertReportedCount( 1 );
     }
 
 

@@ -2013,6 +2013,25 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveManyFilesKeepsStoredTexts()
+    {
+        [$first, $second] = File::limit( 2 )->get()->all();
+        $long = str_repeat( 'a', 10001 );
+        $first->latest->forceFill( ['aux' => ['description' => ['en' => $long]]] )->saveQuietly();
+
+        // unchanged texts stored before they were limited are accepted like in save()
+        $saved = FileResource::saveMany( [$first->id => ['description' => ['en' => $long, 'de' => 'Neu']], $second->id => ['name' => 'New']], $this->user );
+        $this->assertCount( 2, $saved );
+        $this->assertSame( 'Neu', File::findOrFail( $first->id )->latest->aux->description->de );
+
+        // but not new ones
+        $latest = File::findOrFail( $second->id )->latest_id;
+        $input = [$second->id => ['name' => 'Other'], $first->id => ['description' => ['de' => $long]]];
+        $this->assertThrows( fn() => FileResource::saveMany( $input, $this->user ), InvalidInputException::class );
+        $this->assertSame( $latest, File::findOrFail( $second->id )->latest_id );
+    }
+
+
     public function testSaveManyFilesAnnouncesOnce()
     {
         $files = File::limit( 2 )->get();

@@ -281,6 +281,7 @@ class Files
         Permission::check( 'file:save', $user );
 
         $this->checkInput( $input, $user );
+        Validation::limits( File::class, $input );
 
         return Bulk::save( $ids, $input, $user, $this->file(),
             fn( File $file, ?array $refs, string $editor ) => $this->apply( $file, $input, $editor )
@@ -320,14 +321,17 @@ class Files
             foreach( $items as $file )
             {
                 $key = strtolower( (string) $file->id );
-                $this->apply( $file, $inputs[$key], $editor, $latestIds[$key] ?? null );
-            }
+                $latestId = $latestIds[$key] ?? null;
 
-            PruneVersions::dispatchChunked( File::class, $this->ids( $items ) );
+                Validation::changes( File::class, $inputs[$key], $latestId, fn() => $file );
+                $this->apply( $file, $inputs[$key], $editor, $latestId );
+            }
         } );
 
-        File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] );
-        Scout::index( File::class, $this->ids( $items ) );
+        // the files are saved already, so failures are only reported and callers don't save them again
+        rescue( fn() => PruneVersions::dispatchChunked( File::class, $this->ids( $items ) ) );
+        rescue( fn() => File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] ) );
+        rescue( fn() => Scout::index( File::class, $this->ids( $items ) ) );
 
         return $items;
     }
@@ -411,11 +415,11 @@ class Files
 
 
     /**
-     * Checks input for saving several files at once.
+     * Checks if the input can be used for saving several files at once, but not its limits.
      *
      * @param array<string, mixed> $input File fields to update
      * @param Authenticatable|null $user Authenticated user whose writable languages are checked
-     * @throws InvalidInputException If the input is invalid or carries the file-specific "path" or "previews"
+     * @throws InvalidInputException If the input carries the file-specific "path" or "previews"
      * @throws PermissionException If the new language isn't writable
      */
     protected function checkInput( array $input, ?Authenticatable $user ) : void
@@ -424,7 +428,6 @@ class Files
             throw new InvalidInputException( __( 'Bulk edits cannot change the path or previews of a file' ) );
         }
 
-        Validation::limits( File::class, $input );
         Langs::authorize( [], $user, $input );
     }
 
