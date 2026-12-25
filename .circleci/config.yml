@@ -63,8 +63,16 @@ commands:
           command: |
             TESTS="<< pipeline.parameters.tests >>"
             if [ "$TESTS" = ALL ]; then TESTS="$(sed -nE 's#.*<(file|directory)>\./(.*tests/.*)</.*#\2#p' phpunit.xml)"; fi
+            FILES="$(find $TESTS -name '*Test.php' | sort -u)"
+            # themes without own queries and the catalogs don't depend on the database
+            if [ "$DB_DRIVER" != sqlite ]; then
+              SKIP="theme/tests/AdminCatalogTest\.php"
+              for d in themes/*/; do if [ ! -d "${d}src/Actions" ]; then SKIP="$SKIP|$d"; fi; done
+              FILES="$(echo "$FILES" | grep -vE "^($SKIP)" || true)"
+            fi
+            if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
             # absolute paths like in the JUnit report, so the files are split by their previous run times
-            FILES="$(find $TESTS -name '*Test.php' | sort -u | sed "s#^#$PWD/#" | circleci tests split --split-by=timings)"
+            FILES="$(echo "$FILES" | sed "s#^#$PWD/#" | circleci tests split --split-by=timings)"
             if [ -z "$FILES" ]; then circleci-agent step halt; exit 0; fi
             ./vendor/bin/phpunit --log-junit test-results/phpunit/results.xml $FILES
       - store_test_results:
