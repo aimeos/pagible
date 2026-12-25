@@ -280,20 +280,21 @@ final class Publication
             $model->stage( $version );
             $columns = array_keys( $model->getDirty() );
 
-            if( $model instanceof PageView && array_intersect( ['lang', 'status'], $columns ) ) {
-                $synced[] = (string) $model->id;
-            }
-
-            if( $model instanceof PageView && in_array( 'lang', $columns, true ) )
+            if( $model instanceof PageView && array_intersect( ['lang', 'status'], $columns ) )
             {
-                // the source language follows the language of the source variant
-                if( $model->getRawOriginal( 'lang' ) === $model->getRawOriginal( 'source' ) ) {
-                    $sources[(string) $model->lang][] = $model;
-                }
+                $synced[] = (string) $model->id;
 
-                // the other variants are listed for the languages of the old and new fallback chains
-                $langs[(string) $model->id][] = (string) $model->getRawOriginal( 'lang' );
-                $langs[(string) $model->id][] = (string) $model->lang;
+                if( in_array( 'lang', $columns, true ) )
+                {
+                    // the source language follows the language of the source variant
+                    if( $model->getRawOriginal( 'lang' ) === $model->getRawOriginal( 'source' ) ) {
+                        $sources[(string) $model->lang][] = $model;
+                    }
+
+                    // the other variants are listed for the languages of the old and new fallback chains
+                    $langs[(string) $model->id][] = (string) $model->getRawOriginal( 'lang' );
+                    $langs[(string) $model->id][] = (string) $model->lang;
+                }
             }
 
             if( $update = self::dirtyRow( $model, $columns ) )

@@ -275,6 +275,18 @@ class PageBuilder extends Builder
 
 
     /**
+     * Returns the column without the name of the page view.
+     *
+     * @param mixed $column Column name or expression
+     * @return mixed Unqualified column name or the passed value for expressions and columns of other tables
+     */
+    protected static function column( mixed $column ) : mixed
+    {
+        return is_string( $column ) && str_starts_with( $column, self::VIEW . '.' ) ? substr( $column, strlen( self::VIEW ) + 1 ) : $column;
+    }
+
+
+    /**
      * Uses the variant of the first language of the fallback chain or the source variant if there is none.
      *
      * The page view is replaced by a derived table of the same name, so the columns used by the query stay
@@ -407,7 +419,6 @@ class PageBuilder extends Builder
      */
     protected static function tenantPages( array $wheres ) : bool
     {
-        $name = fn( mixed $col ) => is_string( $col ) && str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col;
         $found = false;
 
         foreach( $wheres as $where )
@@ -417,8 +428,8 @@ class PageBuilder extends Builder
             }
 
             $ok = match( $where['type'] ?? null ) {
-                'Basic' => $name( $where['column'] ) === 'tenant_id' && $where['operator'] === '=',
-                'Null' => $name( $where['column'] ) === 'deleted_at',
+                'Basic' => self::column( $where['column'] ) === 'tenant_id' && $where['operator'] === '=',
+                'Null' => self::column( $where['column'] ) === 'deleted_at',
                 default => false,
             };
 
@@ -452,9 +463,7 @@ class PageBuilder extends Builder
      */
     protected static function pageColumns( array $wheres ) : bool
     {
-        $page = fn( mixed $col ) => is_string( $col ) && in_array(
-            str_starts_with( $col, self::VIEW . '.' ) ? substr( $col, strlen( self::VIEW ) + 1 ) : $col, Page::FIELDS, true
-        );
+        $page = fn( mixed $col ) => in_array( self::column( $col ), Page::FIELDS, true );
 
         foreach( $wheres as $where )
         {

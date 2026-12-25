@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Aimeos\Cms\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\TestSeeder;
 use Aimeos\Cms\Models\PageView;
@@ -671,7 +672,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
 
     public function testAddPage()
     {
-        $this->expectsDatabaseQueryCount( 7 );
+        $this->expectsDatabaseQueryCount( 7 + $this->locks() );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {
                 addPage(input: {
@@ -744,7 +745,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
     {
         $root = PageView::where('tag', 'root')->firstOrFail();
 
-        $this->expectsDatabaseQueryCount( 8 );
+        $this->expectsDatabaseQueryCount( 8 + $this->locks() );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {
                 addPage(input: {
@@ -782,7 +783,7 @@ class GraphqlPageTest extends GraphqlTestAbstract
         $root = PageView::where('tag', 'root')->firstOrFail();
         $ref = PageView::where('tag', 'blog')->firstOrFail();
 
-        $this->expectsDatabaseQueryCount( 9 );
+        $this->expectsDatabaseQueryCount( 9 + $this->locks() );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {
                 addPage(input: {
@@ -1297,5 +1298,16 @@ class GraphqlPageTest extends GraphqlTestAbstract
         ' );
 
         $this->assertNull( PageView::where('tag', 'root')->first() );
+    }
+
+
+    /**
+     * Returns the number of queries locking the new page before its variant IDs are updated.
+     *
+     * @return int Number of queries, SQLite doesn't need locks because it has only one writer at a time
+     */
+    private function locks() : int
+    {
+        return DB::connection()->getDriverName() === 'sqlite' ? 0 : 1;
     }
 }

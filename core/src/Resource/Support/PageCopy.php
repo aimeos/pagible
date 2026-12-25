@@ -379,7 +379,8 @@ final class PageCopy
      * Loads the pages and variants of the subtree and the number of copied pages per page.
      *
      * @param string $id ID of the root page of the subtree
-     * @return array{0: string, 1: Collection<int, PageView>, 2: Collection<array-key, Collection<int, PageVariant>>, 3: array<string, int>} Root ID, pages in tree order, variants by page ID and copy sizes
+     * @return array{0: string, 1: Collection<int, PageView>, 2: Collection<array-key, Collection<int, PageVariant>>, 3: array<string, int>}
+     *  Root ID, pages in tree order, variants by page ID and copy sizes
      * @throws ConflictException If the root page has no variants
      */
     private function subtree( string $id ) : array
