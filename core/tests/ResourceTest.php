@@ -1859,6 +1859,31 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testBulkFileLocked()
+    {
+        $files = File::limit( 2 )->get();
+        $lock = \Illuminate\Support\Facades\Cache::lock( 'cms_storage_' . hash( 'sha256', \Aimeos\Cms\Tenancy::value() ), 60 );
+
+        \Illuminate\Support\Facades\Exceptions::fake();
+        \Illuminate\Support\Sleep::fake( syncWithCarbon: true );
+        $this->assertTrue( $lock->get() );
+
+        try {
+            $time = now();
+            $saved = FileResource::bulk( $files->modelKeys(), ['name' => 'Bulk'], $this->user );
+
+            // waits once for all files instead of once per file
+            $this->assertSame( 2, $saved->failed );
+            $this->assertLessThan( 60, $time->diffInSeconds( now() ) );
+            \Illuminate\Support\Facades\Exceptions::assertReportedCount( 1 );
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+            \Illuminate\Support\Sleep::fake( false );
+            $lock->forceRelease();
+        }
+    }
+
+
     public function testBulkFileStatements()
     {
         $data = ['mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => []];

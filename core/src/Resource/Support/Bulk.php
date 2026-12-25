@@ -19,6 +19,7 @@ use Aimeos\Cms\Resource\BulkResult;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -98,14 +99,16 @@ final class Bulk
         Base::announceBulk( ContentType::from( $model::PERM ), $result->ids, $result->latest, $result->data, $editor, langs: $langs );
 
         // versions belong to the version key, e.g. the page variant
-        $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) );
+        if( $keys ) {
+            $model::locked( fn() => PruneVersions::dispatchChunked( $model, $keys ) );
+        }
 
         return $result;
     }
 
 
     /**
-     * Saves the items within one transaction or one by one if that fails.
+     * Saves the items within one transaction or one by one if that fails, none if they can't be locked in time.
      *
      * @template T of PageView|File|Element
      * @param Builder<T> $query Query for loading the items
@@ -124,6 +127,12 @@ final class Bulk
         try
         {
             return $write( $ids );
+        }
+        catch( LockTimeoutException $e )
+        {
+            // each item would wait for the lock again
+            report( $e );
+            return [];
         }
         catch( \Exception )
         {

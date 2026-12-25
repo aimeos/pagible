@@ -291,6 +291,8 @@ class Files
     /**
      * Saves different input to several files at once, either for all files or for none of them if saving fails.
      *
+     * Other changes of files in the tenant wait until all files are saved, so pass many files in smaller groups.
+     *
      * @param array<string, FileInput> $inputs Fields to update by file ID (e.g. ['<id>' => ['description' => ['en' => 'Beach']]])
      * @param Authenticatable|null $user Authenticated user for editor tracking
      * @param array<string, string|null> $latestIds Version IDs the editor was working on by file ID (for conflict detection)
