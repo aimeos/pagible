@@ -244,6 +244,13 @@ class UtilsTest extends CoreTestAbstract
             $this->assertEquals( ['fr'], Utils::locales() );
             $this->assertEquals( 'fr', Utils::defaultLocale() );
             $this->assertEquals( ['de-CH'], Utils::chain( 'de-CH' ) );
+
+            // Laravel locales can use underscores
+            config( ['app.locale' => 'pt_BR'] );
+            $this->assertEquals( ['pt-BR'], Utils::locales() );
+
+            config( ['app.locale' => 'invalid locale'] );
+            $this->assertEquals( ['en'], Utils::locales() );
         } finally {
             config( ['app.locale' => 'en'] );
         }

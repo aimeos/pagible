@@ -344,7 +344,7 @@ class Utils
      * "cms.locales" contains comma separated language codes, each optionally followed by its
      * fallback languages after a colon, e.g. "en,de,lb:de|fr". Invalid and duplicate language
      * codes are skipped, the fallback languages are filtered by chain(). The application locale
-     * is used if no valid language is configured.
+     * is used if no valid language is configured, e.g. "pt-BR" for "pt_BR".
      *
      * @return non-empty-array<string, list<string>> Listed fallback languages by language code
      */
@@ -371,7 +371,14 @@ class Utils
             }
         }
 
-        return $cache[$value] ?: [(string) config( 'app.locale', 'en' ) => []];
+        if( $cache[$value] ) {
+            return $cache[$value];
+        }
+
+        // Laravel locales can use underscores like "pt_BR"
+        $locale = str_replace( '_', '-', (string) config( 'app.locale', 'en' ) );
+
+        return [self::isValidLang( $locale ) ? $locale : 'en' => []];
     }
 
 
