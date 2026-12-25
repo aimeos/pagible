@@ -100,13 +100,17 @@ final class Navigation
      * Returns the published variants of the current page for language switchers and hreflang links.
      *
      * Only variants which are enabled and don't redirect are listed, without fallbacks.
+     * They have the order of the configured languages, others follow ordered by language.
      *
-     * @return Collection<int, object{lang: string, url: string}&\stdClass> Variants with language and URL ordered by language
+     * @return Collection<int, object{lang: string, url: string}&\stdClass> Variants with language and URL
      */
     public function variants() : Collection
     {
+        $order = array_flip( Utils::locales() );
+
         return $this->variants ??= $this->page->variants
             ->filter( fn( PageVariant $variant ) => $variant->to === '' )
+            ->sortBy( fn( PageVariant $variant ) => $order[$variant->lang] ?? PHP_INT_MAX )
             ->map( fn( PageVariant $variant ) => (object) [
                 'lang' => $variant->lang,
                 'url' => cmsroute( 'cms.page', ['path' => $variant->path], $variant->domain ),
