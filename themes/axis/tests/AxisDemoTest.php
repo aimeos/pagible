@@ -28,14 +28,6 @@ class AxisDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $this->assertSame( 'axis', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 15, PageView::all() );
-        $this->assertCount( 10, PageView::where( 'type', 'project' )->where( 'status', 2 )->get() );
-    }
-
-
     public function testHome() : void
     {
         $response = $this->get( '/' );

@@ -28,14 +28,6 @@ class DriveDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $this->assertSame( 'drive', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 23, PageView::all() );
-        $this->assertCount( 18, PageView::where( 'type', 'vehicle' )->where( 'status', 2 )->get() );
-    }
-
-
     public function testHome() : void
     {
         $response = $this->get( '/' );

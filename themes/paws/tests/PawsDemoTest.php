@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\PawsDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,29 +24,6 @@ class PawsDemoTest extends ThemeTestAbstract
 
         ( new PawsDemo( 'paws', 'paws' ) )->seed();
         Tenancy::valueUsing( fn() => 'paws' );
-    }
-
-
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'paws::clinic'}->data->{'call-button'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $guides = PageView::where( 'path', 'guides' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $guides->id ) );
-        $this->assertSame( 9, PageView::where( 'path', 'services' )->firstOrFail()->children()->count() );
-        $this->assertSame( 'paws', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

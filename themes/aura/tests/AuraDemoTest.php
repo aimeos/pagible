@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\AuraDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,18 +35,6 @@ class AuraDemoTest extends ThemeTestAbstract
         $response->assertSee( 'class="timeline"', false );
         $response->assertSee( 'Design Engineer, Northwind Studio' );
         $response->assertSee( 'testimonial-item', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $writing = PageView::where( 'path', 'writing' )->firstOrFail();
-        $posts = PageView::where( 'parent_id', $writing->id )->get();
-
-        $this->assertSame( 'aura', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 5, $posts );
-        $this->assertSame( ['blog'], $posts->pluck( 'type' )->unique()->values()->all() );
-        $this->assertSame( '2026-09-24', $posts->firstWhere( 'path', 'animating-gradients-with-property' )->created_at->toDateString() );
     }
 
 

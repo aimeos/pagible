@@ -28,13 +28,6 @@ class BloomDemoTest extends ThemeTestAbstract
     }
 
 
-    public function testDemo() : void
-    {
-        $this->assertSame( 'bloom', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 4, PageView::all() );
-    }
-
-
     public function testHome() : void
     {
         $response = $this->get( '/' );

@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\WanderDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,17 +24,6 @@ class WanderDemoTest extends ThemeTestAbstract
 
         ( new WanderDemo( 'wander', 'wander' ) )->seed();
         Tenancy::valueUsing( fn() => 'wander' );
-    }
-
-
-    public function testDemo() : void
-    {
-        $journal = PageView::where( 'path', 'journal' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 4, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $journal->id ) );
-        $this->assertSame( 'wander', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

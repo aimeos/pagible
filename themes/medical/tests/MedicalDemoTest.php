@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\MedicalDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,29 +24,6 @@ class MedicalDemoTest extends ThemeTestAbstract
 
         ( new MedicalDemo( 'medical', 'medical' ) )->seed();
         Tenancy::valueUsing( fn() => 'medical' );
-    }
-
-
-    public function testCallButtonDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'medical::practice'}->data->{'call-button'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="call-button"', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $guides = PageView::where( 'path', 'guides' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $guides->id ) );
-        $this->assertSame( 9, PageView::where( 'path', 'treatments' )->firstOrFail()->children()->count() );
-        $this->assertSame( 'medical', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

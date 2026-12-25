@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\FolioDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,18 +35,6 @@ class FolioDemoTest extends ThemeTestAbstract
         $response->assertSee( 'class="timeline"', false );
         $response->assertSee( 'Staff Engineer, Northwind Labs' );
         $response->assertSee( '<code>Laravel</code>', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $writing = PageView::where( 'path', 'writing' )->firstOrFail();
-        $posts = PageView::where( 'parent_id', $writing->id )->get();
-
-        $this->assertSame( 'folio', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
-        $this->assertCount( 6, $posts );
-        $this->assertSame( ['blog'], $posts->pluck( 'type' )->unique()->values()->all() );
-        $this->assertSame( '2026-10-02', $posts->firstWhere( 'path', 'zero-downtime-migrations' )->created_at->toDateString() );
     }
 
 

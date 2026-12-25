@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\ShutterDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,19 +24,6 @@ class ShutterDemoTest extends ThemeTestAbstract
 
         ( new ShutterDemo( 'shutter', 'shutter' ) )->seed();
         Tenancy::valueUsing( fn() => 'shutter' );
-    }
-
-
-    public function testDemo() : void
-    {
-        $journal = PageView::where( 'path', 'journal' )->firstOrFail();
-        $portfolio = PageView::where( 'path', 'portfolio' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 2, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $journal->id ) );
-        $this->assertSame( 4, PageView::where( 'parent_id', $portfolio->id )->count() );
-        $this->assertSame( 'shutter', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

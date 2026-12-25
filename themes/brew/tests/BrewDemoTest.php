@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\BrewDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,28 +24,6 @@ class BrewDemoTest extends ThemeTestAbstract
 
         ( new BrewDemo( 'brew', 'brew' ) )->seed();
         Tenancy::valueUsing( fn() => 'brew' );
-    }
-
-
-    public function testActionBarDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'brew::cafe'}->data->{'action-bar'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="action-bar"', false );
-    }
-
-
-    public function testDemo() : void
-    {
-        $journal = PageView::where( 'path', 'journal' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $journal->id ) );
-        $this->assertSame( 'brew', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 

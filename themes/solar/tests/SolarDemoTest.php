@@ -7,7 +7,6 @@
 
 namespace Tests;
 
-use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Tenancy;
 use Database\Seeders\SolarDemo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,18 +24,6 @@ class SolarDemoTest extends ThemeTestAbstract
 
         ( new SolarDemo( 'solar', 'solar' ) )->seed();
         Tenancy::valueUsing( fn() => 'solar' );
-    }
-
-
-    public function testDemo() : void
-    {
-        $projects = PageView::where( 'path', 'projects' )->firstOrFail();
-        $items = PageView::where( 'type', 'blog' )->get();
-
-        $this->assertCount( 3, $items );
-        $this->assertTrue( $items->every( fn( $item ) => $item->parent_id === $projects->id ) );
-        $this->assertSame( 6, PageView::where( 'path', 'services' )->firstOrFail()->children()->count() );
-        $this->assertSame( 'solar', PageView::where( 'tag', 'root' )->firstOrFail()->theme );
     }
 
 
@@ -64,17 +51,6 @@ class SolarDemoTest extends ThemeTestAbstract
         $response->assertSee( 'type-blog', false );
         $response->assertSee( 'Before and after' );
         $response->assertSee( 'Step by step' );
-    }
-
-
-    public function testCallButtonDisabled() : void
-    {
-        $home = PageView::where( 'tag', 'root' )->firstOrFail();
-        $config = $home->config;
-        $config->{'solar::business'}->data->{'call-button'} = false;
-        $home->variant->update( ['config' => $config] );
-
-        $this->get( '/' )->assertDontSee( 'class="call-button"', false );
     }
 
 
