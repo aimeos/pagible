@@ -93,6 +93,13 @@ describe('listEcho()', () => {
     expect(m.patched[1].latest_id).to.equal('v2')
   })
 
+  it('flags the list outdated if several items were saved with different values', () => {
+    const m = vm()
+    listEcho(m, { ids: ['p1', 'p2'], data: { published: false, updated_at: '2026-06-18' }, latest: { p1: 'v1', p2: 'v2' } }, 'saved')
+    expect(m.outdated).to.be.true
+    expect(m.patched).to.be.empty
+  })
+
   it('reloads the list for purged events with several ids', () => {
     const m = vm()
     listEcho(m, { ids: ['p1', 'p2'] }, 'purged')

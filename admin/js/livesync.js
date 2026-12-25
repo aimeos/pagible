@@ -9,6 +9,9 @@ import { debounce, INPUT_DELAY } from './utils'
 // actions reloading a detail view when its own item is changed elsewhere
 const RELOADS = [...PATCH_ACTIONS, 'added', ...VARIANT_ACTIONS, RECONNECT]
 
+// fields of bulk events which only describe the state of the saved drafts
+const STATE_FIELDS = ['published', 'updated_at']
+
 /**
  * Builds the in-place row update a list/tree view applies from a patch event.
  */
@@ -55,6 +58,11 @@ export function listEcho(vm, event, name) {
   if (name === 'translated' && vm.refetchIds) { vm.refetchIds(event?.ids || []); return }
   if (event?.ids && name !== 'purged') {
     const data = sanitize(event.data)
+    // items saved with different values don't share changed fields, so the rows would be incomplete
+    if (name === 'saved' && !Object.keys(data || {}).some((key) => !STATE_FIELDS.includes(key))) {
+      vm.outdated = true
+      return
+    }
     vm.patchItems(event.ids.map((id) => bulkPatch(data, event, id)))
     return
   }
