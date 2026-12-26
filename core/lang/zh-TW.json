@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "無效的 :section 項目 \":key\"：data 必須是物件",
     "Invalid :section entry \":key\": entry must be an object": "無效的 :section 項目 \":key\"：項目必須是物件",
     "Invalid :section entry \":key\": expected type, data and files": "無效的 :section 項目 \":key\"：應包含 type、data 和 files",
-    "Invalid :section entry \":key\": files must be a list of strings": "無效的 :section 項目 \":key\"：files 必須是字串清單",
-    "Invalid :section entry \":key\": files must match data references": "無效的 :section 項目 \":key\"：files 必須與 data 中的參照一致",
     "Invalid :section entry \":key\": key and type must match": "無效的 :section 項目 \":key\"：鍵與類型必須一致",
     "Invalid :section structure: entries must be keyed by type": "無效的 :section 結構：項目必須以類型為鍵",
     "Invalid :section structure: expected an object keyed by type": "無效的 :section 結構：應為以類型為鍵的物件",

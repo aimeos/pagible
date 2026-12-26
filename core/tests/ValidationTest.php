@@ -591,18 +591,25 @@ class ValidationTest extends CoreTestAbstract
     }
 
 
-    public function testStructuredRejectsStaleFiles()
+    public function testStructuredDerivesFiles()
+    {
+        $entry = ['type' => 'logo', 'data' => ['file' => ['type' => 'file', 'id' => 'file-1']]];
+
+        // the passed list is ignored like the one of content elements
+        foreach( [[], ['files' => []], ['files' => ['stale-1']], ['files' => null]] as $files )
+        {
+            $result = Validation::structured( ['logo' => $entry + $files], 'config' );
+            $this->assertSame( ['file-1'], $result->logo->files );
+        }
+    }
+
+
+    public function testStructuredRequiresData()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'files must match data references' );
+        $this->expectExceptionMessage( 'expected type, data and files' );
 
-        Validation::structured( [
-            'logo' => [
-                'type' => 'logo',
-                'data' => ['file' => ['type' => 'file', 'id' => 'file-1']],
-                'files' => [],
-            ],
-        ], 'config' );
+        Validation::structured( ['logo' => ['type' => 'logo', 'files' => []]], 'config' );
     }
 
 

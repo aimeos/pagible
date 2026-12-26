@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Ogiltig :section-post \":key\": data måste vara ett objekt",
     "Invalid :section entry \":key\": entry must be an object": "Ogiltig :section-post \":key\": posten måste vara ett objekt",
     "Invalid :section entry \":key\": expected type, data and files": "Ogiltig :section-post \":key\": förväntade type, data och files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Ogiltig :section-post \":key\": files måste vara en lista med strängar",
-    "Invalid :section entry \":key\": files must match data references": "Ogiltig :section-post \":key\": files måste matcha referenserna i data",
     "Invalid :section entry \":key\": key and type must match": "Ogiltig :section-post \":key\": nyckel och typ måste stämma överens",
     "Invalid :section structure: entries must be keyed by type": "Ogiltig :section-struktur: posterna måste ha typen som nyckel",
     "Invalid :section structure: expected an object keyed by type": "Ogiltig :section-struktur: förväntade ett objekt med typer som nycklar",

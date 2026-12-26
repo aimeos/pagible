@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Ongeldige invoer \":key\" in :section: data moet een object zijn",
     "Invalid :section entry \":key\": entry must be an object": "Ongeldige invoer \":key\" in :section: invoer moet een object zijn",
     "Invalid :section entry \":key\": expected type, data and files": "Ongeldige invoer \":key\" in :section: type, data en files verwacht",
-    "Invalid :section entry \":key\": files must be a list of strings": "Ongeldige invoer \":key\" in :section: files moet een lijst met tekenreeksen zijn",
-    "Invalid :section entry \":key\": files must match data references": "Ongeldige invoer \":key\" in :section: files moet overeenkomen met de verwijzingen in data",
     "Invalid :section entry \":key\": key and type must match": "Ongeldige invoer \":key\" in :section: key en type moeten overeenkomen",
     "Invalid :section structure: entries must be keyed by type": "Ongeldige structuur van :section: items moeten het type als sleutel hebben",
     "Invalid :section structure: expected an object keyed by type": "Ongeldige structuur van :section: object met het type als sleutel verwacht",

@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Nederīgs :section ieraksts \":key\": datiem jābūt objektam",
     "Invalid :section entry \":key\": entry must be an object": "Nederīgs :section ieraksts \":key\": ierakstam jābūt objektam",
     "Invalid :section entry \":key\": expected type, data and files": "Nederīgs :section ieraksts \":key\": gaidīts tips, dati un faili",
-    "Invalid :section entry \":key\": files must be a list of strings": "Nederīgs :section ieraksts \":key\": failiem jābūt virkņu sarakstam",
-    "Invalid :section entry \":key\": files must match data references": "Nederīgs :section ieraksts \":key\": failiem jāatbilst datu atsaucēm",
     "Invalid :section entry \":key\": key and type must match": "Nederīgs :section ieraksts \":key\": atslēgai un tipam jāsakrīt",
     "Invalid :section structure: entries must be keyed by type": "Nederīga :section struktūra: ierakstu atslēgām jābūt tipiem",
     "Invalid :section structure: expected an object keyed by type": "Nederīga :section struktūra: gaidīts objekts ar tipiem kā atslēgām",

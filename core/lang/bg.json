@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Невалиден запис в :section \":key\": данните трябва да са обект",
     "Invalid :section entry \":key\": entry must be an object": "Невалиден запис в :section \":key\": записът трябва да е обект",
     "Invalid :section entry \":key\": expected type, data and files": "Невалиден запис в :section \":key\": очакват се тип, данни и файлове",
-    "Invalid :section entry \":key\": files must be a list of strings": "Невалиден запис в :section \":key\": файловете трябва да са списък от низове",
-    "Invalid :section entry \":key\": files must match data references": "Невалиден запис в :section \":key\": файловете трябва да съответстват на препратките в данните",
     "Invalid :section entry \":key\": key and type must match": "Невалиден запис в :section \":key\": ключът и типът трябва да съвпадат",
     "Invalid :section structure: entries must be keyed by type": "Невалидна структура на :section: записите трябва да са с ключ по тип",
     "Invalid :section structure: expected an object keyed by type": "Невалидна структура на :section: очаква се обект с ключове по тип",

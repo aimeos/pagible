@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "רשומת :section \":key\" לא חוקית: הנתונים חייבים להיות אובייקט",
     "Invalid :section entry \":key\": entry must be an object": "רשומת :section \":key\" לא חוקית: הרשומה חייבת להיות אובייקט",
     "Invalid :section entry \":key\": expected type, data and files": "רשומת :section \":key\" לא חוקית: צפויים סוג, נתונים וקבצים",
-    "Invalid :section entry \":key\": files must be a list of strings": "רשומת :section \":key\" לא חוקית: הקבצים חייבים להיות רשימת מחרוזות",
-    "Invalid :section entry \":key\": files must match data references": "רשומת :section \":key\" לא חוקית: הקבצים חייבים להתאים להפניות בנתונים",
     "Invalid :section entry \":key\": key and type must match": "רשומת :section \":key\" לא חוקית: המפתח והסוג חייבים להתאים",
     "Invalid :section structure: entries must be keyed by type": "מבנה :section לא חוקי: הרשומות חייבות להיות ממופתחות לפי סוג",
     "Invalid :section structure: expected an object keyed by type": "מבנה :section לא חוקי: צפוי אובייקט הממופתח לפי סוג",

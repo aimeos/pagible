@@ -1003,7 +1003,6 @@ class PageToolsTest extends McpTestAbstract
             'meta-tags' => [
                 'type' => 'meta-tags',
                 'data' => ['description' => $description],
-                'files' => [],
             ],
         ];
     }
