@@ -140,14 +140,16 @@ export default {
         this.references = {}
         this.versions = []
 
-        if (!id || !this.user.can(this.type + ':view')) {
+        const file = this.type === 'file'
+        const pages = this.user.can('page:view')
+        const elements = file && this.user.can('element:view')
+
+        // nothing to fetch if the user may not see any of the references
+        if (!id || !this.user.can(this.type + ':view') || !(pages || elements)) {
           this.latest.cancel()
           return
         }
 
-        const pages = this.user.can('page:view')
-        const elements = this.user.can('element:view')
-        const file = this.type === 'file'
         // the versions using a file belong to pages and elements
         const variables = { id, pages, versions: pages && (!file || elements), ...(file && { elements }) }
 

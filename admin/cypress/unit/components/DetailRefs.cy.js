@@ -97,7 +97,7 @@ for (const type of ['element', 'file']) {
         expect(query.lastCall.args[0].variables).to.include({ pages: true, versions: true, ...(file && { elements: true }) })
       })
       mount({}).then(() => {
-        expect(query.lastCall.args[0].variables).to.include({ pages: false, versions: false })
+        expect(query).to.have.been.calledTwice
       })
     })
 
@@ -113,7 +113,7 @@ for (const type of ['element', 'file']) {
           mocks: { $apollo: { query } },
           plugins: [{
             install() {
-              useUserStore().me = { permission: { [type + ':view']: true } }
+              useUserStore().me = { permission: { [type + ':view']: true, 'page:view': true } }
             }
           }],
         },

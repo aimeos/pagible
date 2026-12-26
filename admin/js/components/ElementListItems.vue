@@ -35,9 +35,6 @@ const ADD_ELEMENT = gql`
 const FETCH_ELEMENTS = listQuery(
   'element',
   `${ELEMENT_FIELDS}
-  files @include(if: $files) {
-    ...CmsFileFields
-  }
   latest {
     ${LATEST_FIELDS}
     files @include(if: $files) {
@@ -133,7 +130,7 @@ export default {
 
       return Object.assign(item, {
         ...versionMeta(entry),
-        files: Object.freeze((latest?.files || entry.files || []).map(normalizeFile))
+        files: Object.freeze((latest?.files || []).map(normalizeFile))
       })
     },
 
