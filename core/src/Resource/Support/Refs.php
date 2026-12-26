@@ -26,6 +26,25 @@ use Illuminate\Support\Str;
 final class Refs
 {
     /**
+     * Checks that the user may use the files and elements added to a page version.
+     *
+     * Only needed for content submitted by users, not for content taken over from other versions.
+     *
+     * @param array<string, mixed> $aux Merged aux with "content" (list) and "meta"/"config" (keyed objects)
+     * @param Authenticatable|null $user Authenticated user accepting the references
+     * @param array<string, mixed> $old Aux data of the latest version, its references don't need the permissions again
+     */
+    public static function check( array $aux, ?Authenticatable $user, array $old = [] ) : void
+    {
+        [$files, $elements] = self::collect( $aux );
+        [$oldFiles, $oldElements] = self::collect( $old );
+
+        Permission::check( 'file:view', $user, (bool) array_diff( $files, $oldFiles ) );
+        Permission::check( 'element:view', $user, (bool) array_diff( $elements, $oldElements ) );
+    }
+
+
+    /**
      * Returns the available file IDs referenced by an element's field data.
      *
      * @param array<string, mixed> $data Element version data (fields stored under "data")
@@ -49,19 +68,14 @@ final class Refs
      * Collects the file IDs and element refids referenced by a page version's aux data.
      *
      * @param array<string, mixed> $aux Merged aux with "content" (list) and "meta"/"config" (keyed objects)
-     * @param Authenticatable|null $user Authenticated user accepting the references
-     * @param array<string, mixed> $old Aux data of the latest version, its references don't need the permissions again
      * @return array{files: array<string>, elements: array<string>}
+     * @throws ConflictException If any referenced file or element is no longer available
      */
-    public static function page( array $aux, ?Authenticatable $user = null, array $old = [] ) : array
+    public static function page( array $aux ) : array
     {
         [$files, $elements] = self::collect( $aux );
-        [$oldFiles, $oldElements] = self::collect( $old );
 
         PageView::checkBulk( count( $files ) + count( $elements ) );
-
-        Permission::check( 'file:view', $user, (bool) array_diff( $files, $oldFiles ) );
-        Permission::check( 'element:view', $user, (bool) array_diff( $elements, $oldElements ) );
 
         return [
             'files' => self::available( File::class, $files ),

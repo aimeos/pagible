@@ -99,7 +99,8 @@ class Pages
                 'meta' => $input['meta'] ?? [],
                 'config' => $input['config'] ?? [],
             ];
-            $refs = Refs::page( $aux, $user );
+            Refs::check( $aux, $user );
+            $refs = Refs::page( $aux );
 
             $page = new PageView();
             $page->setUniqueIds();
@@ -222,7 +223,7 @@ class Pages
         // the copies are mostly inserted in bulk, so all of them are indexed once after the transaction including their access rules
         // the lock is released after copying, its lifetime only protects large subtrees until then
         [$copy, $ids] = Scout::mute( [PageView::class], fn() => DB::lockedTransaction(
-            fn() => $this->copyTree( $id, $ref, $parent, $editor, $user ), 300
+            fn() => $this->copyTree( $id, $ref, $parent, $editor ), 300
         ) );
 
         Scout::index( PageView::class, $ids );
@@ -457,10 +458,9 @@ class Pages
      * @param string|null $ref Sibling page ID to insert before
      * @param string|null $parent Parent page ID to append to
      * @param string $editor Name of the editor
-     * @param Authenticatable|null $user Authenticated user for the references of variants without versions
      * @return array{0: PageView, 1: array<int, string>} Copy of the root page and IDs of the copied pages
      */
-    protected function copyTree( string $id, ?string $ref, ?string $parent, string $editor, ?Authenticatable $user ) : array
+    protected function copyTree( string $id, ?string $ref, ?string $parent, string $editor ) : array
     {
         [$rootId, $pages, $variants, $sizes] = $this->copySubtree( $id );
         [$known, $loaded] = Paths::known( $variants->collapse() );
@@ -487,7 +487,7 @@ class Pages
                 // the source variant first because the page gets its language as source, otherwise the first one
                 foreach( $list->sortBy( fn( $v ) => $v->lang !== $orig->source ) as $variant )
                 {
-                    [$data, $aux, $refs] = $this->copyData( $variant, $versions->get( (string) $variant->latest_id ), $known, $loaded, $user );
+                    [$data, $aux, $refs] = $this->copyData( $variant, $versions->get( (string) $variant->latest_id ), $known, $loaded );
 
                     if( !$page && $oid === $rootId )
                     {
@@ -634,10 +634,9 @@ class Pages
      * @param Version|null $version Latest version of the variant with its file and element references
      * @param array<string, array<string, bool>> $known Used paths by domain, updated with the path of the copy
      * @param array<string, array<string, string>> $loaded Languages by domain and path whose candidates are all in $known
-     * @param Authenticatable|null $user Authenticated user for the references of variants without versions
      * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, array<int, string>>} Data, aux and references
      */
-    protected function copyData( PageVariant $variant, ?Version $version, array &$known, array $loaded, ?Authenticatable $user ) : array
+    protected function copyData( PageVariant $variant, ?Version $version, array &$known, array $loaded ) : array
     {
         $data = (array) ( $version->data ?? $variant->only( PageVariant::DATA_FIELDS ) );
         $aux = (array) ( $version->aux ?? PageVariant::select( 'id', 'content', 'meta', 'config' )
@@ -651,7 +650,7 @@ class Pages
         $refs = $version ? [
             'files' => $version->files->pluck( 'id' )->all(),
             'elements' => $version->elements->pluck( 'id' )->all(),
-        ] : Refs::page( $aux, $user );
+        ] : Refs::page( $aux );
 
         return [$data, $aux, $refs];
     }

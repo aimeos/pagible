@@ -383,7 +383,7 @@ class Variants
                 [$domain, $path] = $this->variantPath( $source, $lang, $path );
                 $data = array_replace( $result['data'], ['domain' => $domain, 'path' => $path] );
 
-                $refs = Refs::page( $result['aux'], $user );
+                $refs = Refs::page( $result['aux'] );
                 return PageRows::addVersion( PageRows::insert( $source, $data, $hashes, $stale, $editor ), $data, $result['aux'], $editor, $refs );
             }
 
@@ -405,7 +405,7 @@ class Variants
             // merges with drafts saved by editors in the meantime
             [$data, $aux, $diffs] = Merge::page( $page, $result['data'], $result['aux'], $variant->latest_id, $user );
 
-            PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux, $user ), $diffs, $lang );
+            PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux ), $diffs, $lang );
 
             // the saved variant is reindexed after the commit, which includes the new stale flag
             Sync::state( $page, $hashes, $stale, index: false );
