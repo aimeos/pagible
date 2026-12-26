@@ -198,6 +198,67 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageOnlyChecksNewReferences()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $element = Element::firstOrFail();
+        $shared = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Other', 'data' => ['text' => 'Other']], $this->user );
+        $user = new \App\Models\User( [
+            'name' => 'Restricted page editor',
+            'cmsperms' => ['page:view', 'page:save'],
+        ] );
+
+        $image = fn( File $file ) => ['type' => 'image', 'data' => ['file' => ['id' => $file->id, 'type' => 'file']]];
+        $ref = fn( Element $element ) => ['type' => 'reference', 'refid' => $element->id, 'group' => 'main'];
+        $heading = ['type' => 'heading', 'data' => ['title' => 'Changed']];
+
+        $page = $this->page( [$image( $file ), $ref( $element )] );
+        $page = Pages::save( $page->id, ['content' => [$heading, $ref( $element ), $image( $file )]], $user, $page->latest_id );
+
+        $this->assertSame( 'Changed', $page->latest->aux->content[0]->data->title );
+        $this->assertSame( [$file->id], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+        $this->assertSame( [$element->id], $page->latest->elements()->pluck( 'cms_elements.id' )->all() );
+
+        foreach( [$image( $other ), $ref( $shared )] as $entry )
+        {
+            $content = [$image( $file ), $ref( $element ), $entry];
+            $this->assertThrows( fn() => Pages::save( $page->id, ['content' => $content], $user ), PermissionException::class );
+        }
+
+        // the "refid" of other elements isn't a reference
+        $entry = ['id' => 'other', 'type' => 'heading', 'data' => ['title' => 'Other'], 'refid' => $shared->id, 'group' => 'main'];
+        $page = Pages::save( $page->id, ['content' => [$image( $file ), $ref( $element ), $entry]], $user );
+        $this->assertSame( [$element->id], $page->latest->elements()->pluck( 'cms_elements.id' )->all() );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$ref( $shared )]], $user ), PermissionException::class );
+
+        // removed references are new ones afterwards
+        $page = Pages::save( $page->id, ['content' => [$heading]], $user );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$image( $file )]], $user ), PermissionException::class );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$ref( $element )]], $user ), PermissionException::class );
+    }
+
+
+    public function testSaveElementOnlyChecksNewReferences()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $data = fn( File $file, string $text ) => ['file' => ['id' => $file->id, 'type' => 'file'], 'text' => $text];
+        $user = new \App\Models\User( [
+            'name' => 'Restricted element editor',
+            'cmsperms' => ['element:view', 'element:save'],
+        ] );
+
+        $element = Elements::add( [
+            'lang' => 'en', 'type' => 'image-text', 'name' => 'Shared image', 'data' => $data( $file, 'Text' ),
+        ], $this->user );
+        $element = Elements::save( $element->id, ['data' => $data( $file, 'Changed' )], $user, $element->latest_id );
+
+        $this->assertSame( 'Changed', $element->latest->data->data->text );
+        $this->assertSame( [$file->id], $element->latest->files()->pluck( 'cms_files.id' )->all() );
+
+        $this->assertThrows( fn() => Elements::save( $element->id, ['data' => $data( $other, 'Other' )], $user ), PermissionException::class );
+    }
+
+
     public function testSavePageMergesFromStaleVersion()
     {
         $page = $this->page( [] );

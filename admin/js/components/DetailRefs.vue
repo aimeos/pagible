@@ -14,22 +14,23 @@ const views = {
   Page: () => import('../views/PageDetail.vue')
 }
 
-// returns the cached query for the pages, elements (files only) and versions referencing the item
+// returns the cached query for the pages, elements (files only) and versions referencing the item,
+// which are only fetched if the user may see them
 function query(type) {
   if (!queries.has(type)) {
     queries.set(type, gql`
-      query ($id: ID!) {
+      query ($id: ID!, $pages: Boolean!, $versions: Boolean!${type === 'file' ? ', $elements: Boolean!' : ''}) {
         ${type}(id: $id) {
           id
-          bypages {
+          bypages @include(if: $pages) {
             id
             lang
             path
             name
             restricted
           }
-          ${type === 'file' ? 'byelements { id type name }' : ''}
-          byversions {
+          ${type === 'file' ? 'byelements @include(if: $elements) { id type name }' : ''}
+          byversions @include(if: $versions) {
             id
             versionable_id
             versionable_type
@@ -74,11 +75,11 @@ export default {
 
       return [{
         key: 'pages', type: 'Page', title: this.$gettext('Pages'),
-        rows: this.user.can('page:view') && this.references.bypages,
+        rows: this.references.bypages,
         cols: { id, path: this.$gettext('URL'), name }
       }, {
         key: 'elements', type: 'Element', title: this.$gettext('Elements'),
-        rows: this.user.can('element:view') && this.references.byelements,
+        rows: this.references.byelements,
         cols: { id, type, name }
       }, {
         key: 'versions', title: this.$gettext('Versions'),
@@ -144,16 +145,17 @@ export default {
           return
         }
 
-        this.latest(this.$apollo.query({ query: query(this.type), fetchPolicy: 'no-cache', variables: { id } }))
+        const pages = this.user.can('page:view')
+        const elements = this.user.can('element:view')
+        const file = this.type === 'file'
+        // the versions using a file belong to pages and elements
+        const variables = { id, pages, versions: pages && (!file || elements), ...(file && { elements }) }
+
+        this.latest(this.$apollo.query({ query: query(this.type), fetchPolicy: 'no-cache', variables }))
           .then((result) => {
             // frozen objects aren't made reactive and their nested objects are returned as they are
             this.references = Object.freeze(result.data?.[this.type] || {})
-            this.versions = Object.freeze((this.references.byversions || [])
-              .map(this.mapVersion)
-              .filter((item) => {
-                return this.user.can(item.type.toLowerCase() + ':view')
-              })
-            )
+            this.versions = Object.freeze((this.references.byversions || []).map(this.mapVersion))
           })
           .catch((error) => {
             this.messages.error(this.$gettext('Error fetching references'), error, this.item)

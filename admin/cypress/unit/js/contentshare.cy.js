@@ -45,6 +45,18 @@ describe('contentShare', () => {
     })
   })
 
+  it('only fetches the files of the shared element if the user may see them', () => {
+    const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: '{}' } } })
+    const vm = share([{ id: 'c1', type: 'text', data: {} }], true, mutate)
+    vm.user.can = (action) => action !== 'file:view'
+
+    return vm.share(0).then(() => {
+      expect(mutate.firstCall.args[0].variables.files).to.equal(false)
+      expect(vm.messages.error).not.to.have.been.called
+      expect(vm.$emit.firstCall.args[1][0]).to.include({ type: 'reference', refid: 'e2' })
+    })
+  })
+
   it('marks the local copy of a shared element as changed', () => {
     const vm = share([{ id: 'c1', type: 'reference', refid: 'e1' }])
 

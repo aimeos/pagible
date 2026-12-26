@@ -60,17 +60,17 @@ const PAGE_DETAIL_FIELDS = `
   publish_at
   created_at
   editor
-  files {
+  files @include(if: $files) {
     ...CmsFileFields
   }
-  elements {
+  elements @include(if: $elements) {
     id
     type
     name
     data
     editor
     updated_at
-    files {
+    files @include(if: $files) {
       ...CmsFileFields
     }
   }
@@ -78,7 +78,7 @@ const PAGE_DETAIL_FIELDS = `
 
 const FETCH_PAGE = gql`
   ${FILE_FIELDS}
-  query($id: ID!, $lang: String, $access: Boolean!) {
+  query($id: ID!, $lang: String, $access: Boolean!, $elements: Boolean!, $files: Boolean!) {
     page(id: $id, lang: $lang) {
       id
       lang
@@ -102,7 +102,7 @@ const FETCH_PAGE = gql`
 
 const FETCH_PAGE_VERSIONS = gql`
   ${FILE_FIELDS}
-  query($id: ID!, $lang: String) {
+  query($id: ID!, $lang: String, $elements: Boolean!, $files: Boolean!) {
     page(id: $id, lang: $lang) {
       id
       versions {
@@ -653,9 +653,15 @@ export default {
       else this.restored = true
     },
 
-    // the latest version is fetched with the access rules if the user may see them
+    // the shared elements, files and, for the latest version, access rules are only fetched if the user may see them,
+    // the page can't be loaded otherwise
     variables(latest) {
-      return latest ? { lang: this.langParam, access: this.user.can('page:access') } : { lang: this.langParam }
+      return {
+        lang: this.langParam,
+        elements: this.user.can('element:view'),
+        files: this.user.can('file:view'),
+        ...(latest && { access: this.user.can('page:access') })
+      }
     },
 
     // files of the shared elements win over the version files
@@ -831,7 +837,7 @@ export default {
       <FieldsAside
         v-if="aside === 'editor' && editorElement"
         :actions="editorActions && canWrite('save')"
-        :element="editorElement.type === 'reference' ? elements[editorElement.refid] : editorElement"
+        :element="elements[editorElement.refid] || editorElement"
         :entry="editorElement"
         :lang="item.lang"
         :preview-size="previewSize"

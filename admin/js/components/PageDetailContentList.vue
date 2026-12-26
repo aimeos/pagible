@@ -112,7 +112,7 @@ export default {
       const list = [
         ...this.actionsFor(at, { copy: count, cut: count, paste: { badge: () => this.clipCount } }),
         { key: 'share', group: 'type', icon: mdiLink, label: this.$gettext('Make shared'), applies: (el) => !el._error && el.type !== 'reference' && this.user.can('element:add'), run: (el) => this.share(at(el)) },
-        { key: 'unshare', group: 'type', icon: mdiLinkOff, label: this.$gettext('Replace with local copy'), applies: (el) => el.type === 'reference', run: (el) => this.unshare(at(el)) },
+        { key: 'unshare', group: 'type', icon: mdiLinkOff, label: this.$gettext('Replace with local copy'), applies: (el) => el.type === 'reference' && !!this.elements[el.refid], run: (el) => this.unshare(at(el)) },
         { key: 'change', group: 'type', icon: mdiSwapHorizontal, label: this.$gettext('Change to'), applies: (el) => el.type !== 'reference', run: (el) => this.change(at(el)) },
         { key: 'split', group: 'type', icon: mdiSetSplit, label: this.$pgettext('text element', 'Split'), applies: (el) => el.type === 'text', run: (el) => this.split(at(el)) },
         { key: 'merge', group: 'type', icon: mdiSetMerge, label: this.$gettext('Merge'), applies: (el) => this.selected.has(el) && this.checkedCount > 1, run: () => this.merge() }
@@ -181,6 +181,14 @@ export default {
       } else if (!id || item) {
         this.messages.add(this.$gettext('Content element not found'), 'error')
       }
+    },
+
+    // title of the entry, shared elements may not be available, e.g. if the user may not see them
+    name(el) {
+      if (el.type !== 'reference') return this.title(el)
+
+      const shared = this.elements[el.refid]
+      return shared ? shared.name : this.$gettext('Shared element')
     },
 
     // moves the dropped entry next to its new neighbours in the shown entries, so entries hidden by
@@ -408,7 +416,7 @@ export default {
               v-if="canSave"
               :model-value="selected.has(el)"
               @click.stop="select(el)"
-              :aria-label="$gettext('Select %{name}', { name: (el.type === 'reference' ? elements[el.refid]?.name : title(el)) || $gettext('New') })"
+              :aria-label="$gettext('Select %{name}', { name: name(el) || $gettext('New') })"
             />
 
             <span class="btn-actions">
@@ -426,7 +434,7 @@ export default {
             />
 
             <div class="element-title">
-              {{ el.type === 'reference' ? elements[el.refid]?.name : title(el) }}
+              {{ name(el) }}
             </div>
             <div class="element-type">{{ typeLabel(el.type) }}</div>
           </v-expansion-panel-title>

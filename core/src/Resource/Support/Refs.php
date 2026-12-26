@@ -30,15 +30,16 @@ final class Refs
      *
      * @param array<string, mixed> $data Element version data (fields stored under "data")
      * @param Authenticatable|null $user Authenticated user accepting the references
+     * @param array<string, mixed> $old Data of the latest version, its references don't need the permission again
      * @return array<string> File IDs confirmed to exist
      * @throws ConflictException If any referenced file is no longer available
      */
-    public static function element( array $data, ?Authenticatable $user = null ) : array
+    public static function element( array $data, ?Authenticatable $user = null, array $old = [] ) : array
     {
         $files = Validation::files( $data['data'] ?? [] );
         File::checkBulk( count( $files ) );
 
-        Permission::check( 'file:view', $user, (bool) $files );
+        Permission::check( 'file:view', $user, (bool) array_diff( $files, Validation::files( $old['data'] ?? [] ) ) );
 
         return self::available( File::class, $files );
     }
@@ -49,42 +50,41 @@ final class Refs
      *
      * @param array<string, mixed> $aux Merged aux with "content" (list) and "meta"/"config" (keyed objects)
      * @param Authenticatable|null $user Authenticated user accepting the references
+     * @param array<string, mixed> $old Aux data of the latest version, its references don't need the permissions again
      * @return array{files: array<string>, elements: array<string>}
      */
-    public static function page( array $aux, ?Authenticatable $user = null ) : array
+    public static function page( array $aux, ?Authenticatable $user = null, array $old = [] ) : array
     {
-        $files = [];
-        $elements = [];
-
-        foreach( (array) ( $aux['content'] ?? [] ) as $block )
-        {
-            $block = (array) $block;
-
-            if( $block['type'] === 'reference' ) {
-                $elements[] = $block['refid'];
-            } else {
-                array_push( $files, ...( $block['files'] ?? [] ) );
-            }
-        }
-
-        foreach( ['meta', 'config'] as $section )
-        {
-            foreach( (array) ( $aux[$section] ?? [] ) as $entry ) {
-                array_push( $files, ...( (array) $entry )['files'] );
-            }
-        }
-
-        $files = array_values( array_unique( $files ) );
-        $elements = array_values( array_unique( $elements ) );
+        [$files, $elements] = self::collect( $aux );
+        [$oldFiles, $oldElements] = self::collect( $old );
 
         PageView::checkBulk( count( $files ) + count( $elements ) );
 
-        Permission::check( 'file:view', $user, (bool) $files );
-        Permission::check( 'element:view', $user, (bool) $elements );
+        Permission::check( 'file:view', $user, (bool) array_diff( $files, $oldFiles ) );
+        Permission::check( 'element:view', $user, (bool) array_diff( $elements, $oldElements ) );
 
         return [
             'files' => self::available( File::class, $files ),
             'elements' => self::available( Element::class, $elements ),
+        ];
+    }
+
+
+    /**
+     * Returns the unique file IDs and element refids used in the aux data of a page version.
+     *
+     * @param array<string, mixed> $aux Aux data with "content" (list) and "meta"/"config" (keyed objects)
+     * @return array{0: array<string>, 1: array<string>} File IDs and element refids
+     */
+    private static function collect( array $aux ) : array
+    {
+        $content = (array) ( $aux['content'] ?? [] );
+        // other elements can contain a "refid" too
+        $refs = array_filter( $content, fn( $block ) => ( ( (array) $block )['type'] ?? null ) === 'reference' );
+
+        return [
+            Validation::files( [array_column( $content, 'data' ), $aux['meta'] ?? [], $aux['config'] ?? []] ),
+            array_values( array_unique( array_column( $refs, 'refid' ) ) ),
         ];
     }
 

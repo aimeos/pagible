@@ -47,7 +47,8 @@ export default {
     },
 
     rules() {
-      return [(v) => !this.config.required || !!v?.path || this.$gettext('File is required')]
+      // files the user may not see have no path
+      return [(v) => !this.config.required || !!(v?.path || v?.id) || this.$gettext('File is required')]
     }
   },
 
@@ -83,12 +84,16 @@ export default {
     load() {
       const id = this.modelValue?.id || null
 
-      if (!this.file.uploading && (this.file.id || null) !== id && (!id || this.assets[id])) {
-        revokeBlob(this.file)
-        this.file = id ? this.assets[id] : {}
-        this.protect = this.file.disk === 'private'
-        this.protectSet = false
-      }
+      if (this.file.uploading || (this.file.id || null) === id) return
+
+      // shown when it's added to the assets, but files the user may not see are never loaded
+      if (id && !this.assets[id] && this.user.can('file:view')) return
+
+      revokeBlob(this.file)
+      // only the ID is known of files the user may not see
+      this.file = id ? this.assets[id] || { id } : {}
+      this.protect = this.file.disk === 'private'
+      this.protectSet = false
     },
 
     remove() {
@@ -209,17 +214,17 @@ export default {
             controls
           />
           <button
-            v-else-if="kind === 'file' || file.path"
+            v-else
             type="button"
             class="file-preview"
-            :aria-label="$gettext('Edit %{name}', { name: file.name || $gettext('New') })"
+            :aria-label="$gettext('Edit %{name}', { name: file.name || $gettext('File') })"
             :title="$gettext('Edit')"
             :disabled="!user.can('file:view')"
             @click="open(file)"
           >
-            <template v-if="kind === 'file'">
+            <template v-if="kind === 'file' || !file.path">
               <v-icon :icon="mdiFileOutline" />
-              {{ file.name }}
+              {{ file.name || $gettext('File') }}
             </template>
             <v-img
               v-else

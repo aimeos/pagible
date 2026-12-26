@@ -9,7 +9,7 @@ import { frozenParse } from './json'
 
 const ADD_ELEMENT = gql`
   ${FILE_FIELDS}
-  mutation ($input: ElementInput!) {
+  mutation ($input: ElementInput!, $files: Boolean!) {
     addElement(input: $input) {
       id
       type
@@ -18,7 +18,7 @@ const ADD_ELEMENT = gql`
       data
       editor
       updated_at
-      files {
+      files @include(if: $files) {
         ...CmsFileFields
       }
     }
@@ -80,7 +80,8 @@ export const contentShare = {
               lang: this.item.lang,
               name: this.title(entry),
               data: JSON.stringify(entry.data || {})
-            }
+            },
+            files: this.user.can('file:view')
           }
         })
         .then((result) => {

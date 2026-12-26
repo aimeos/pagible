@@ -35,16 +35,17 @@ const ADD_ELEMENT = gql`
 const FETCH_ELEMENTS = listQuery(
   'element',
   `${ELEMENT_FIELDS}
-  files {
+  files @include(if: $files) {
     ...CmsFileFields
   }
   latest {
     ${LATEST_FIELDS}
-    files {
+    files @include(if: $files) {
       ...CmsFileFields
     }
   }`,
-  FILE_FIELDS
+  FILE_FIELDS,
+  '$files: Boolean!'
 )
 
 const SORT_OPTIONS = Object.freeze([
@@ -134,6 +135,11 @@ export default {
         ...versionMeta(entry),
         files: Object.freeze((latest?.files || entry.files || []).map(normalizeFile))
       })
+    },
+
+    // the files are only fetched if the user may see them
+    queryVars() {
+      return { files: this.user.can('file:view') }
     },
 
     // not as mixin, its title() would replace the one of the list

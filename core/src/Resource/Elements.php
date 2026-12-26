@@ -203,11 +203,15 @@ class Elements
         [$data, , $diffs] = Merge::model( $element, $input, [], $latestId );
 
         // without new data, the file references of the previous version are copied
+        $refs = array_key_exists( 'data', $input )
+            ? ['files' => Refs::element( $data, $user, (array) $element->latest?->data )]
+            : $refs;
+
         $element->draft( [
             'data' => $data,
             'editor' => $editor,
             'lang' => array_key_exists( 'lang', $input ) ? $input['lang'] : $element->latest?->lang,
-        ], array_key_exists( 'data', $input ) ? ['files' => Refs::element( $data, $user )] : $refs, $diffs );
+        ], $refs, $diffs );
 
         return $element;
     }

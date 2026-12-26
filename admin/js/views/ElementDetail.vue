@@ -19,14 +19,14 @@ const ELEMENT_FIELDS = `
   data
   editor
   created_at
-  files {
+  files @include(if: $files) {
     ...CmsFileFields
   }
 `
 
 const FETCH_ELEMENT = gql`
   ${FILE_FIELDS}
-  query ($id: ID!) {
+  query ($id: ID!, $files: Boolean!) {
     element(id: $id) {
       id
       latest {
@@ -48,7 +48,7 @@ const SAVE_ELEMENT = gql`
 
 const FETCH_ELEMENT_VERSIONS = gql`
   ${FILE_FIELDS}
-  query ($id: ID!) {
+  query ($id: ID!, $files: Boolean!) {
     element(id: $id) {
       id
       versions {
@@ -136,6 +136,11 @@ export default {
         this.savedResult(el, this.$gettext('Element saved successfully'), quiet, edited, sent)
         this.saved(el?.latest, sent)
       }, this.$gettext('Error saving element'))
+    },
+
+    // the files are only fetched if the user may see them, the element can't be loaded otherwise
+    variables() {
+      return { files: this.user.can('file:view') }
     },
 
     versionFiles(version) {
