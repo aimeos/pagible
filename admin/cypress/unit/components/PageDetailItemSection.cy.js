@@ -125,7 +125,7 @@ describe('PageDetailItemSection', () => {
       vm.add({ type: 'colors' })
 
       expect(item.config).to.deep.equal({})
-      expect(onPatch.lastCall.args[0]).to.deep.equal({ config: { colors: { type: 'colors', data: {}, files: [] } } })
+      expect(onPatch.lastCall.args[0]).to.deep.equal({ config: { colors: { type: 'colors', data: {} } } })
     })
   })
 
@@ -141,7 +141,7 @@ describe('PageDetailItemSection', () => {
         expect(modal.props).to.deep.equal({ elements: false, type: 'config' })
         close({ type: 'colors' })
       })
-      cy.wrap(item).its('config.colors').should('deep.equal', { type: 'colors', data: {}, files: [] }).then(() => {
+      cy.wrap(item).its('config.colors').should('deep.equal', { type: 'colors', data: {} }).then(() => {
         expect(vm.panel).to.deep.equal(['colors'])
         expect(modal.show).to.equal(false)
       })

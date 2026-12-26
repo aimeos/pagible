@@ -291,7 +291,7 @@ export default {
     },
 
     // removes internal properties and data not defined by the schema of the elements,
-    // the referenced files are derived from the remaining data
+    // the server derives the "files" lists of the entries from the remaining data
     clean(data, type) {
       if (!data || !type) return data
 
@@ -303,10 +303,6 @@ export default {
           cleaned.data = Object.fromEntries(Object.entries(cleaned.data).filter(([name]) => {
             return fields[name] || (name.endsWith('-rel') && fields[name.slice(0, -4)]?.rel)
           }))
-        }
-
-        if (cleaned.data && cleaned.type !== 'reference') {
-          cleaned.files = references(cleaned.data)
         }
 
         return cleaned
@@ -348,10 +344,11 @@ export default {
 
     // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
     fileIds(content, meta, config) {
-      const files = new Set()
+      const entries = [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]
+      // only the data because entries of the "file" type look like file references
+      const files = new Set(references(entries.map((entry) => entry.data)))
 
-      for (const entry of [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]) {
-        for (const id of entry.files || []) files.add(id)
+      for (const entry of entries) {
         for (const file of this.elements[entry.refid]?.files || []) files.add(file.id)
       }
 

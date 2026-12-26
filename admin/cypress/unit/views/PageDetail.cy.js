@@ -583,7 +583,7 @@ describe('PageDetail', () => {
       })
     })
 
-    it('derives the files of the entries from their remaining data', () => {
+    it('finds the files of the remaining data instead of the listed ones', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
         vm.schemas.content = {
@@ -608,30 +608,7 @@ describe('PageDetail', () => {
         ], 'content')
         const meta = vm.clean({ seo: { type: 'seo', data: { image: { id: 'new', type: 'file' } }, files: ['old'] } }, 'meta')
 
-        expect(content[0].files).to.deep.equal(['shared', 'pasted'])
-        expect(content[1]).not.to.have.property('files')
-        expect(meta.seo.files).to.deep.equal(['new'])
-      })
-    })
-
-    it('saves the files derived from the data instead of the stale lists', () => {
-      const mutate = cy.stub().resolves({ data: { savePage: { id: '1', latest: { id: 'v2', published: false, data: '{}', created_at: '2026-01-01 00:00:00' } } } })
-      const item = {
-        content: [{ id: 'c1', type: 'hero', group: 'main', data: { cards: [] }, files: ['removed'] }],
-        meta: { seo: { type: 'seo', data: { image: { id: 'new', type: 'file' } }, files: [] } },
-      }
-
-      mountDetail({ 'page:save': true }, item, { mutate }).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        vm.schemas.content = { hero: { fields: { cards: { type: 'items' } } } }
-        vm.schemas.meta = { seo: { fields: { image: { type: 'image' } } } }
-        vm.dirty = { content: true }
-        return vm.save(true)
-      }).then(() => {
-        const input = mutate.getCalls().find((c) => c.args[0].variables.input).args[0].variables.input
-
-        expect(JSON.parse(input.content)[0].files).to.deep.equal([])
-        expect(JSON.parse(input.meta).seo.files).to.deep.equal(['new'])
+        expect(vm.fileIds(content, meta)).to.deep.equal(['shared', 'pasted', 'new'])
       })
     })
 
@@ -643,7 +620,7 @@ describe('PageDetail', () => {
         const file = { id: 'f1', type: 'file' }
         const result = vm.clean([{ id: 'c1', type: 'hero', files: ['f1'], data: { image: null, gallery: [file] } }], 'content')
 
-        expect(result[0].files).to.deep.equal(['f1'])
+        expect(vm.fileIds(result)).to.deep.equal(['f1'])
       })
     })
   })
@@ -651,6 +628,13 @@ describe('PageDetail', () => {
   describe('fileIds()', () => {
     const image = (id) => ({ id, type: 'file' })
     const ids = (vm) => vm.fileIds(vm.clean(vm.item.content || [], 'content'), vm.clean(vm.item.meta || {}, 'meta'), vm.clean(vm.item.config || {}, 'config'))
+
+    it('does not mix up elements of the "file" type with file references', () => {
+      mountDetail().then(() => {
+        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+        expect(vm.fileIds([{ id: 'c1', type: 'file', data: { file: image('f1') } }])).to.deep.equal(['f1'])
+      })
+    })
 
     it('returns empty array when content/meta/config have no files', () => {
       mountDetail().then(() => {

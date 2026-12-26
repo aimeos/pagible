@@ -72,7 +72,7 @@ export default {
         return
       }
 
-      this.patch({ ...this.entries, [item.type]: { type: item.type, data: {}, files: [] } })
+      this.patch({ ...this.entries, [item.type]: { type: item.type, data: {} } })
       this.panel.push(item.type)
     },
 
