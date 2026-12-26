@@ -43,7 +43,7 @@
     "Invalid :label upload": "ការផ្ទុកឡើង :label មិនត្រឹមត្រូវ",
     "Invalid :section entry \":key\": data must be an object": "ធាតុ :section \":key\" មិនត្រឹមត្រូវ៖ ទិន្នន័យត្រូវតែជាវត្ថុ",
     "Invalid :section entry \":key\": entry must be an object": "ធាតុ :section \":key\" មិនត្រឹមត្រូវ៖ ធាតុត្រូវតែជាវត្ថុ",
-    "Invalid :section entry \":key\": expected type, data and files": "ធាតុ :section \":key\" មិនត្រឹមត្រូវ៖ រំពឹងថាមានប្រភេទ ទិន្នន័យ និងឯកសារ",
+    "Invalid :section entry \":key\": expected type and data": "ធាតុ :section \":key\" មិនត្រឹមត្រូវ៖ រំពឹងថាមានប្រភេទ និងទិន្នន័យ",
     "Invalid :section entry \":key\": key and type must match": "ធាតុ :section \":key\" មិនត្រឹមត្រូវ៖ កូនសោ និងប្រភេទត្រូវតែដូចគ្នា",
     "Invalid :section structure: entries must be keyed by type": "រចនាសម្ព័ន្ធ :section មិនត្រឹមត្រូវ៖ ធាតុត្រូវតែប្រើប្រភេទជាកូនសោ",
     "Invalid :section structure: expected an object keyed by type": "រចនាសម្ព័ន្ធ :section មិនត្រឹមត្រូវ៖ រំពឹងថាជាវត្ថុដែលប្រើប្រភេទជាកូនសោ",

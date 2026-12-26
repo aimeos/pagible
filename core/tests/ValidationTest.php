@@ -477,7 +477,7 @@ class ValidationTest extends CoreTestAbstract
     public function testStructuredRejectsId()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Validation::structured( [
             'meta-tags' => [
@@ -493,7 +493,7 @@ class ValidationTest extends CoreTestAbstract
     public function testStructuredRejectsGroup()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Validation::structured( [
             'meta-tags' => [
@@ -583,7 +583,7 @@ class ValidationTest extends CoreTestAbstract
     public function testStructuredRejectsCompactInput()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Validation::structured( [
             'meta-tags' => ['description' => 'Test'],
@@ -607,7 +607,7 @@ class ValidationTest extends CoreTestAbstract
     public function testStructuredRequiresData()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Validation::structured( ['logo' => ['type' => 'logo', 'files' => []]], 'config' );
     }

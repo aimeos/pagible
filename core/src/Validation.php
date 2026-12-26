@@ -418,7 +418,7 @@ class Validation
 
             // the "files" list is optional because it's derived from the data
             if( !isset( $value['type'], $value['data'] ) || array_diff_key( $value, ['type' => 1, 'data' => 1, 'files' => 1] ) ) {
-                throw new InvalidInputException( __( 'Invalid :section entry ":key": expected type, data and files', ['section' => $section, 'key' => $key] ) );
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": expected type and data', ['section' => $section, 'key' => $key] ) );
             }
 
             $entryType = $value['type'];

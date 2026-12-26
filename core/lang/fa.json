@@ -43,7 +43,7 @@
     "Invalid :label upload": "بارگذاری نامعتبر :label",
     "Invalid :section entry \":key\": data must be an object": "ورودی نامعتبر :section \":key\": data باید یک شیء باشد",
     "Invalid :section entry \":key\": entry must be an object": "ورودی نامعتبر :section \":key\": ورودی باید یک شیء باشد",
-    "Invalid :section entry \":key\": expected type, data and files": "ورودی نامعتبر :section \":key\": type، data و files انتظار می‌رفت",
+    "Invalid :section entry \":key\": expected type and data": "ورودی نامعتبر :section \":key\": type و data انتظار می‌رفت",
     "Invalid :section entry \":key\": key and type must match": "ورودی نامعتبر :section \":key\": کلید و نوع باید یکسان باشند",
     "Invalid :section structure: entries must be keyed by type": "ساختار نامعتبر :section: ورودی‌ها باید با نوع کلیدگذاری شوند",
     "Invalid :section structure: expected an object keyed by type": "ساختار نامعتبر :section: شیئی با نوع به‌عنوان کلید انتظار می‌رفت",

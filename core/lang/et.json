@@ -43,7 +43,7 @@
     "Invalid :label upload": "Vigane :label üleslaadimine",
     "Invalid :section entry \":key\": data must be an object": "Vigane :section kirje \":key\": data peab olema objekt",
     "Invalid :section entry \":key\": entry must be an object": "Vigane :section kirje \":key\": kirje peab olema objekt",
-    "Invalid :section entry \":key\": expected type, data and files": "Vigane :section kirje \":key\": oodati välju type, data ja files",
+    "Invalid :section entry \":key\": expected type and data": "Vigane :section kirje \":key\": oodati välju type ja data",
     "Invalid :section entry \":key\": key and type must match": "Vigane :section kirje \":key\": võti ja tüüp peavad ühtima",
     "Invalid :section structure: entries must be keyed by type": "Vigane :section struktuur: kirjete võtmeks peab olema tüüp",
     "Invalid :section structure: expected an object keyed by type": "Vigane :section struktuur: oodati objekti, mille võtmeks on tüüp",

@@ -43,7 +43,7 @@
     "Invalid :label upload": "Ongeldige :label-oplaai",
     "Invalid :section entry \":key\": data must be an object": "Ongeldige :section-inskrywing \":key\": data moet 'n objek wees",
     "Invalid :section entry \":key\": entry must be an object": "Ongeldige :section-inskrywing \":key\": inskrywing moet 'n objek wees",
-    "Invalid :section entry \":key\": expected type, data and files": "Ongeldige :section-inskrywing \":key\": tipe, data en lêers verwag",
+    "Invalid :section entry \":key\": expected type and data": "Ongeldige :section-inskrywing \":key\": tipe en data verwag",
     "Invalid :section entry \":key\": key and type must match": "Ongeldige :section-inskrywing \":key\": sleutel en tipe moet ooreenstem",
     "Invalid :section structure: entries must be keyed by type": "Ongeldige :section-struktuur: inskrywings moet volgens tipe gesleutel wees",
     "Invalid :section structure: expected an object keyed by type": "Ongeldige :section-struktuur: 'n objek gesleutel volgens tipe verwag",

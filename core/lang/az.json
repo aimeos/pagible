@@ -43,7 +43,7 @@
     "Invalid :label upload": "Yanlış :label yükləməsi",
     "Invalid :section entry \":key\": data must be an object": "Yanlış :section qeydi \":key\": məlumat obyekt olmalıdır",
     "Invalid :section entry \":key\": entry must be an object": "Yanlış :section qeydi \":key\": qeyd obyekt olmalıdır",
-    "Invalid :section entry \":key\": expected type, data and files": "Yanlış :section qeydi \":key\": növ, məlumat və fayllar gözlənilir",
+    "Invalid :section entry \":key\": expected type and data": "Yanlış :section qeydi \":key\": növ və məlumat gözlənilir",
     "Invalid :section entry \":key\": key and type must match": "Yanlış :section qeydi \":key\": açar və növ uyğun olmalıdır",
     "Invalid :section structure: entries must be keyed by type": "Yanlış :section strukturu: qeydlər növə görə açarlanmalıdır",
     "Invalid :section structure: expected an object keyed by type": "Yanlış :section strukturu: növə görə açarlanmış obyekt gözlənilir",

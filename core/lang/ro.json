@@ -43,7 +43,7 @@
     "Invalid :label upload": "Încărcare invalidă pentru :label",
     "Invalid :section entry \":key\": data must be an object": "Intrare invalidă \":key\" în :section: data trebuie să fie un obiect",
     "Invalid :section entry \":key\": entry must be an object": "Intrare invalidă \":key\" în :section: intrarea trebuie să fie un obiect",
-    "Invalid :section entry \":key\": expected type, data and files": "Intrare invalidă \":key\" în :section: se așteptau type, data și files",
+    "Invalid :section entry \":key\": expected type and data": "Intrare invalidă \":key\" în :section: se așteptau type și data",
     "Invalid :section entry \":key\": key and type must match": "Intrare invalidă \":key\" în :section: key și type trebuie să coincidă",
     "Invalid :section structure: entries must be keyed by type": "Structură invalidă pentru :section: intrările trebuie să aibă tipul drept cheie",
     "Invalid :section structure: expected an object keyed by type": "Structură invalidă pentru :section: se aștepta un obiect cu tipul drept cheie",

@@ -434,7 +434,7 @@ class ResourceTest extends CoreTestAbstract
     public function testAddPageRejectsCompactMeta()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Pages::add( [
             'lang' => 'en', 'name' => 'Invalid', 'title' => 'Invalid', 'path' => 'invalid-meta',

@@ -43,7 +43,7 @@
     "Invalid :label upload": "رفع :label غير صالح",
     "Invalid :section entry \":key\": data must be an object": "إدخال :section غير صالح \":key\": يجب أن تكون البيانات كائنًا",
     "Invalid :section entry \":key\": entry must be an object": "إدخال :section غير صالح \":key\": يجب أن يكون الإدخال كائنًا",
-    "Invalid :section entry \":key\": expected type, data and files": "إدخال :section غير صالح \":key\": المتوقع النوع والبيانات والملفات",
+    "Invalid :section entry \":key\": expected type and data": "إدخال :section غير صالح \":key\": المتوقع النوع والبيانات",
     "Invalid :section entry \":key\": key and type must match": "إدخال :section غير صالح \":key\": يجب أن يتطابق المفتاح والنوع",
     "Invalid :section structure: entries must be keyed by type": "بنية :section غير صالحة: يجب أن تكون الإدخالات مفهرسة حسب النوع",
     "Invalid :section structure: expected an object keyed by type": "بنية :section غير صالحة: المتوقع كائن مفهرس حسب النوع",

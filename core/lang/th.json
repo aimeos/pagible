@@ -43,7 +43,7 @@
     "Invalid :label upload": "การอัปโหลด :label ไม่ถูกต้อง",
     "Invalid :section entry \":key\": data must be an object": "รายการ :section \":key\" ไม่ถูกต้อง: data ต้องเป็นออบเจ็กต์",
     "Invalid :section entry \":key\": entry must be an object": "รายการ :section \":key\" ไม่ถูกต้อง: รายการต้องเป็นออบเจ็กต์",
-    "Invalid :section entry \":key\": expected type, data and files": "รายการ :section \":key\" ไม่ถูกต้อง: ต้องมี type, data และ files",
+    "Invalid :section entry \":key\": expected type and data": "รายการ :section \":key\" ไม่ถูกต้อง: ต้องมี type และ data",
     "Invalid :section entry \":key\": key and type must match": "รายการ :section \":key\" ไม่ถูกต้อง: คีย์และประเภทต้องตรงกัน",
     "Invalid :section structure: entries must be keyed by type": "โครงสร้าง :section ไม่ถูกต้อง: รายการต้องใช้ประเภทเป็นคีย์",
     "Invalid :section structure: expected an object keyed by type": "โครงสร้าง :section ไม่ถูกต้อง: ต้องเป็นออบเจ็กต์ที่ใช้ประเภทเป็นคีย์",

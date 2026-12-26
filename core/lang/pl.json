@@ -43,7 +43,7 @@
     "Invalid :label upload": "Nieprawidłowe przesłanie dla :label",
     "Invalid :section entry \":key\": data must be an object": "Nieprawidłowy wpis \":key\" w :section: data musi być obiektem",
     "Invalid :section entry \":key\": entry must be an object": "Nieprawidłowy wpis \":key\" w :section: wpis musi być obiektem",
-    "Invalid :section entry \":key\": expected type, data and files": "Nieprawidłowy wpis \":key\" w :section: oczekiwano type, data i files",
+    "Invalid :section entry \":key\": expected type and data": "Nieprawidłowy wpis \":key\" w :section: oczekiwano type i data",
     "Invalid :section entry \":key\": key and type must match": "Nieprawidłowy wpis \":key\" w :section: key i type muszą być zgodne",
     "Invalid :section structure: entries must be keyed by type": "Nieprawidłowa struktura :section: wpisy muszą mieć typ jako klucz",
     "Invalid :section structure: expected an object keyed by type": "Nieprawidłowa struktura :section: oczekiwano obiektu z typem jako kluczem",

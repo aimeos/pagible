@@ -43,7 +43,7 @@
     "Invalid :label upload": "Geçersiz yükleme: :label",
     "Invalid :section entry \":key\": data must be an object": "Geçersiz :section girişi \":key\": veri bir nesne olmalıdır",
     "Invalid :section entry \":key\": entry must be an object": "Geçersiz :section girişi \":key\": giriş bir nesne olmalıdır",
-    "Invalid :section entry \":key\": expected type, data and files": "Geçersiz :section girişi \":key\": tür, veri ve dosyalar bekleniyor",
+    "Invalid :section entry \":key\": expected type and data": "Geçersiz :section girişi \":key\": tür ve veri bekleniyor",
     "Invalid :section entry \":key\": key and type must match": "Geçersiz :section girişi \":key\": anahtar ve tür eşleşmelidir",
     "Invalid :section structure: entries must be keyed by type": "Geçersiz :section yapısı: girişlerin anahtarı tür olmalıdır",
     "Invalid :section structure: expected an object keyed by type": "Geçersiz :section yapısı: türe göre anahtarlanmış bir nesne bekleniyor",

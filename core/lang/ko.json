@@ -43,7 +43,7 @@
     "Invalid :label upload": "잘못된 :label 업로드입니다",
     "Invalid :section entry \":key\": data must be an object": "잘못된 :section 항목 \":key\": 데이터는 객체여야 합니다",
     "Invalid :section entry \":key\": entry must be an object": "잘못된 :section 항목 \":key\": 항목은 객체여야 합니다",
-    "Invalid :section entry \":key\": expected type, data and files": "잘못된 :section 항목 \":key\": 유형, 데이터, 파일이 필요합니다",
+    "Invalid :section entry \":key\": expected type and data": "잘못된 :section 항목 \":key\": 유형과 데이터가 필요합니다",
     "Invalid :section entry \":key\": key and type must match": "잘못된 :section 항목 \":key\": 키와 유형이 일치해야 합니다",
     "Invalid :section structure: entries must be keyed by type": "잘못된 :section 구조: 항목은 유형을 키로 해야 합니다",
     "Invalid :section structure: expected an object keyed by type": "잘못된 :section 구조: 유형을 키로 하는 객체가 필요합니다",

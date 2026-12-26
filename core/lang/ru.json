@@ -43,7 +43,7 @@
     "Invalid :label upload": "Недопустимая загрузка :label",
     "Invalid :section entry \":key\": data must be an object": "Недопустимая запись :section \":key\": данные должны быть объектом",
     "Invalid :section entry \":key\": entry must be an object": "Недопустимая запись :section \":key\": запись должна быть объектом",
-    "Invalid :section entry \":key\": expected type, data and files": "Недопустимая запись :section \":key\": ожидаются type, data и files",
+    "Invalid :section entry \":key\": expected type and data": "Недопустимая запись :section \":key\": ожидаются type и data",
     "Invalid :section entry \":key\": key and type must match": "Недопустимая запись :section \":key\": ключ и тип должны совпадать",
     "Invalid :section structure: entries must be keyed by type": "Недопустимая структура :section: записи должны иметь тип в качестве ключа",
     "Invalid :section structure: expected an object keyed by type": "Недопустимая структура :section: ожидается объект с типами в качестве ключей",

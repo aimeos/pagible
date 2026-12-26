@@ -43,7 +43,7 @@
     "Invalid :label upload": "Неважеће отпремање :label",
     "Invalid :section entry \":key\": data must be an object": "Неважећи унос :section \":key\": data мора бити објекат",
     "Invalid :section entry \":key\": entry must be an object": "Неважећи унос :section \":key\": унос мора бити објекат",
-    "Invalid :section entry \":key\": expected type, data and files": "Неважећи унос :section \":key\": очекују се type, data и files",
+    "Invalid :section entry \":key\": expected type and data": "Неважећи унос :section \":key\": очекују се type и data",
     "Invalid :section entry \":key\": key and type must match": "Неважећи унос :section \":key\": кључ и тип морају се поклапати",
     "Invalid :section structure: entries must be keyed by type": "Неважећа структура :section: уноси морају имати тип као кључ",
     "Invalid :section structure: expected an object keyed by type": "Неважећа структура :section: очекује се објекат са типовима као кључевима",

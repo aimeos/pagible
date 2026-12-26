@@ -43,7 +43,7 @@
     "Invalid :label upload": "Neveljavno nalaganje :label",
     "Invalid :section entry \":key\": data must be an object": "Neveljaven vnos :section \":key\": data mora biti objekt",
     "Invalid :section entry \":key\": entry must be an object": "Neveljaven vnos :section \":key\": vnos mora biti objekt",
-    "Invalid :section entry \":key\": expected type, data and files": "Neveljaven vnos :section \":key\": pričakovani so type, data in files",
+    "Invalid :section entry \":key\": expected type and data": "Neveljaven vnos :section \":key\": pričakovana sta type in data",
     "Invalid :section entry \":key\": key and type must match": "Neveljaven vnos :section \":key\": ključ in vrsta se morata ujemati",
     "Invalid :section structure: entries must be keyed by type": "Neveljavna struktura :section: vnosi morajo imeti vrsto kot ključ",
     "Invalid :section structure: expected an object keyed by type": "Neveljavna struktura :section: pričakovan je objekt z vrstami kot ključi",
