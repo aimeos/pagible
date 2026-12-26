@@ -54,6 +54,8 @@ class AddPage extends Tool
         $v['path'] = $v['path'] ?? Utils::slugify( $v['title'] );
         // Raw input preserves the element order, see SavePage
         $v['content'] = $request->get( 'content' );
+        // validate() only returns the entries which have own rules
+        $v['meta'] = $request->get( 'meta' );
         $v['status'] = 0;
 
         $input = array_diff_key( $v, array_flip( ['parent_id', 'ref'] ) );
