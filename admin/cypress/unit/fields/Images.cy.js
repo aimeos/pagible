@@ -341,6 +341,28 @@ describe('Images', () => {
     cy.get('@open').should('have.been.calledOnce')
   })
 
+  it('only moves and removes images whose files have been deleted', () => {
+    const onUpdate = cy.spy().as('update')
+
+    mountImages({
+      modelValue: [{ id: '9', type: 'file' }, { id: '1', type: 'file' }],
+      assets: imageAssets,
+      'onUpdate:modelValue': onUpdate
+    }, { 'file:view': true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+      cy.stub(vm.viewStack, 'openView').as('openView')
+
+      expect(vm.editable(vm.images[0])).to.equal(false)
+      expect(vm.editable(vm.images[1])).to.equal(true)
+    })
+
+    cy.get('.image-preview').first().should('have.class', 'static').and('not.be.disabled').click()
+    cy.get('.image-preview').last().should('not.have.class', 'static')
+    cy.get('.image-preview').first().trigger('keydown', { key: 'ArrowRight', altKey: true })
+    cy.get('@update').should('have.been.calledWith', [{ id: '1', type: 'file' }, { id: '9', type: 'file' }])
+    cy.get('@openView').should('not.have.been.called')
+  })
+
   it('uses a native button for each editable image preview', () => {
     mountImages({
       modelValue: [{ id: '1', type: 'file' }],
@@ -532,13 +554,30 @@ describe('Images', () => {
     cy.get('.add').should('exist')
   })
 
+  it('does not change the protection of files the user may not see', () => {
+    const mutate = cy.stub()
+
+    mountImages({
+      modelValue: [{ id: '1', type: 'file' }, { id: '9', type: 'file' }],
+      assets: { '1': { ...imageAssets['1'], disk: 'private' } }
+    }, { 'file:relocate': true }, { mutate }).then(async ({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+
+      await vm.setProtect(true)
+      await vm.setProtect(false)
+      expect(mutate).not.to.have.been.called
+      expect(vm.protect).to.equal(false)
+    })
+    cy.get('.protect input').should('be.disabled').and('not.be.checked')
+  })
+
   it('only protects the loaded files', () => {
     const mutate = cy.stub().resolves({ data: { relocateFile: [{ id: '1', disk: 'private' }] } })
 
     mountImages({
       modelValue: [{ id: '1', type: 'file' }, { id: '9', type: 'file' }],
       assets: imageAssets
-    }, { 'file:relocate': true }, { mutate }).then(({ wrapper }) => {
+    }, { 'file:relocate': true, 'file:view': true }, { mutate }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(ImagesField).vm
 
       cy.wrap(null).then(() => vm.setProtect(true)).then(() => {

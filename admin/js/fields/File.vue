@@ -41,6 +41,11 @@ export default {
       return profiles[this.kind]
     },
 
+    // the disk of files the user may not see is unknown
+    unknown() {
+      return !!this.file.id && !this.file.disk
+    },
+
     // the loaded file is validated, not the reference in the value
     hasError() {
       return !this.rules.every((rule) => rule(this.file) === true)
@@ -133,7 +138,7 @@ export default {
 
     async setProtect(value) {
       if (this.readonly) return
-      if (!this.user.can('file:relocate')) return this.messages.denied()
+      if (!this.user.can('file:relocate') || this.unknown) return this.messages.denied()
 
       this.protect = Boolean(value)
 
@@ -177,6 +182,7 @@ export default {
 
 <template>
   <FileProtect
+    :disabled="unknown"
     :labelled="!!label || !!$slots.label"
     :loading="protecting"
     :model-value="protect"

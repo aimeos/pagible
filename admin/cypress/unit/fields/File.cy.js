@@ -387,6 +387,22 @@ describe('File', () => {
     cy.get('@error').its('lastCall').should('have.been.calledWith', true)
   })
 
+  it('does not change the protection of files the user may not see', () => {
+    const addAssets = cy.stub()
+    const mutate = cy.stub()
+
+    mountFile({ assets: {}, modelValue: { id: '9', type: 'file' } }, { 'file:relocate': true }, { mutate }, { addAssets })
+    cy.get('.protect input').should('be.disabled').then(async () => {
+      const vm = Cypress.vueWrapper.findComponent(FileField).vm
+
+      await vm.setProtect(true)
+      await vm.setProtect(false)
+      expect(mutate).not.to.have.been.called
+      expect(addAssets).not.to.have.been.called
+      expect(vm.protect).to.equal(false)
+    })
+  })
+
   it('reports required files which are missing if the user may see files', () => {
     const onError = cy.spy().as('error')
 

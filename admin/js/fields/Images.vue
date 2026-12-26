@@ -43,7 +43,7 @@ export default {
   computed: {
     allPrivate() {
       const images = this.images.filter((item) => item.path)
-      return images.length > 0 && images.every((item) => item.disk === 'private')
+      return !this.unknown && images.length > 0 && images.every((item) => item.disk === 'private')
     },
 
     // pending images count towards the maximum
@@ -54,6 +54,11 @@ export default {
     // images from other fields can't be dropped if the maximum is reached or the image is already shown
     group() {
       return { name: 'images', put: (to, from, el) => !this.full && !this.images.some((item) => item.id === el.dataset.id) }
+    },
+
+    // the disk of files the user may not see is unknown, other files which aren't loaded have been deleted
+    unknown() {
+      return !this.user.can('file:view') && this.images.some((item) => item.id && !item.disk)
     },
 
     isPrivate() {
@@ -125,6 +130,11 @@ export default {
     // pending uploads have no ID yet and are added after they are finished
     change() {
       this.$emit('update:modelValue', this.images.filter((item) => item.id).map(({ id }) => ({ id, type: 'file' })))
+    },
+
+    // files which have been deleted or which the user may not see can't be opened
+    editable(item) {
+      return !!item.path && this.user.can('file:view')
     },
 
     // moves the image by keyboard, the image keeps the focus
@@ -227,7 +237,7 @@ export default {
 
     async setProtect(value) {
       if (this.readonly) return
-      if (!this.user.can('file:relocate')) return this.messages.denied()
+      if (!this.user.can('file:relocate') || this.unknown) return this.messages.denied()
 
       const protect = Boolean(value)
 
@@ -301,6 +311,7 @@ export default {
 
 <template>
   <FileProtect
+    :disabled="unknown"
     :labelled="!!label || !!$slots.label"
     :loading="protecting"
     :model-value="protect"
@@ -335,11 +346,11 @@ export default {
       <button
         type="button"
         class="image-preview"
-        :class="{ static: !user.can('file:view') }"
+        :class="{ static: !editable(item) }"
         :aria-label="$gettext('Edit %{name}', { name: item.name || $gettext('File') })"
         :aria-keyshortcuts="readonly ? undefined : 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'"
         :disabled="!item.id"
-        @click="user.can('file:view') && open(item)"
+        @click="editable(item) && open(item)"
         @keydown="move($event, idx)"
       >
         <video
@@ -364,7 +375,7 @@ export default {
 
       <FileActionMenu
         v-if="item.id && !readonly"
-        :editable="user.can('file:view')"
+        :editable="editable(item)"
         @edit="open(item)"
         @remove="remove(idx)"
       />

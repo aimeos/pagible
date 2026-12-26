@@ -43,6 +43,12 @@ export const contentShare = {
   },
 
   methods: {
+    // the files of the shared element would be new ones in the page, which require the permission to see them
+    canUnshare(entry) {
+      const element = entry.type === 'reference' && this.elements[entry.refid]
+      return !!element && (this.user.can('file:view') || !references(element.data).length)
+    },
+
     share(idx) {
       if (!this.canSave || !this.user.can('element:add')) return this.messages.denied()
 
@@ -130,6 +136,8 @@ export const contentShare = {
         this.messages.add(this.$gettext('Element is not shared'), 'error')
         return
       }
+
+      if (!this.canUnshare(entry)) return this.messages.denied()
 
       const element = this.elements[entry.refid]
       const copy = {

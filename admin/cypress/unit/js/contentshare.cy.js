@@ -36,6 +36,24 @@ describe('contentShare', () => {
     expect(vm.$emit).not.to.have.been.called
   })
 
+  it('only unshares elements with files if the user may see files', () => {
+    const vm = share([{ id: 'c1', type: 'reference', refid: 'e1' }, { id: 'c2', type: 'reference', refid: 'e2' }])
+    vm.elements.e2 = { type: 'image', data: { file: { id: 'f1', type: 'file' } } }
+
+    expect(vm.canUnshare(vm.content[1])).to.equal(true)
+
+    vm.user.can = (action) => action !== 'file:view'
+    expect(vm.canUnshare(vm.content[0])).to.equal(true)
+    expect(vm.canUnshare(vm.content[1])).to.equal(false)
+
+    vm.unshare(1)
+    expect(vm.messages.denied).to.have.been.calledOnce
+    expect(vm.$emit).not.to.have.been.called
+
+    vm.unshare(0)
+    expect(vm.$emit).to.have.been.calledOnce
+  })
+
   it('marks the reference of the shared element as changed', () => {
     const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: '{}' } } })
     const vm = share([{ id: 'c1', type: 'text', data: {} }], true, mutate)
