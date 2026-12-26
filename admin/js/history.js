@@ -2,6 +2,7 @@
 
 import equal from 'fast-deep-equal'
 import { diffArrays } from 'diff'
+import { fileIds } from './files'
 import { UNSAFE_KEYS as SKIP } from './json'
 import { empty } from './utils'
 
@@ -19,18 +20,6 @@ const same = (a, b) => equal(a, b) || (empty(a) && empty(b))
 const object = value => value != null && typeof value === 'object' && !Array.isArray(value)
 const filedata = file => file && { path: file.path, name: file.name, mime: file.mime, previews: file.previews || {} }
 const reference = value => value == null || typeof value === 'string' || value?.type === 'file' || (Array.isArray(value) && value.every(reference))
-
-function fileids(value, files, ids = new Set()) {
-  if (typeof value === 'string') {
-    if (files?.[value]) ids.add(value)
-  } else if (Array.isArray(value)) {
-    value.forEach(value => fileids(value, files, ids))
-  } else if (value && typeof value === 'object') {
-    if (value.type === 'file' && typeof value.id === 'string' && value.id && (!files || files[value.id])) ids.add(value.id)
-    else Object.values(value).forEach(value => fileids(value, files, ids))
-  }
-  return ids
-}
 
 // Occurrences keep repeated references distinct; legacy blocks without IDs use their position.
 function indexed(items = []) {
@@ -231,19 +220,6 @@ export function filepairs(before = [], after = []) {
   })
 }
 
-export function references(data) {
-  return [...fileids(data)]
-}
-
-// IDs of the files used by the entries and their shared elements
-export function usedFiles(entries, elements = {}) {
-  // only the data because entries of the "file" type look like file references
-  const ids = references(entries.map((entry) => entry.data))
-  const shared = entries.flatMap((entry) => elements[entry.refid]?.files || [])
-
-  return [...new Set([...ids, ...shared.map((file) => file.id)])]
-}
-
 function set(target, path, value) {
   const [key, ...rest] = path
   if (!key || SKIP.includes(key)) return
@@ -423,7 +399,7 @@ export function filechanges(before = {}, after = {}, diffs = {}) {
     const fields = section === 'content' ? entries.flatMap(block => block.fields) : entries
     for (const field of fields) {
       field.media = Object.fromEntries(['before', 'after'].map(side => [side, reference(field.before) && reference(field.after)
-        ? [...fileids(field[side], files[side])].map(id => files[side][id]) : []]))
+        ? [...fileIds(field[side], files[side])].map(id => files[side][id]) : []]))
       for (const side of ['before', 'after']) field.media[side].forEach(file => used.add(`${side}:${file.id}`))
     }
   }

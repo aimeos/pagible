@@ -1,4 +1,4 @@
-import { blocks, cards, definition, filechanges, filepairs, lineRows, plaintext, restore, sections, tableRows, usedFiles, words } from '../../../js/history'
+import { blocks, cards, definition, filechanges, filepairs, lineRows, plaintext, restore, sections, tableRows, words } from '../../../js/history'
 import { detailBase } from '../../../js/detail'
 
 const block = (id, text = id) => ({ id, type: 'text', group: 'main', data: { text } })
@@ -361,28 +361,4 @@ describe('History version loading', () => {
       expect(vm.messages.add).not.to.have.been.called
     })
   }
-})
-
-describe('usedFiles()', () => {
-  const image = (id) => ({ id, type: 'file' })
-
-  it('returns no IDs for entries without files', () => {
-    expect(usedFiles([])).to.deep.equal([])
-    expect(usedFiles([{ type: 'text', data: { text: 'f1' } }, { type: 'reference', refid: 'e1' }])).to.deep.equal([])
-  })
-
-  it('does not mix up elements of the "file" type with file references', () => {
-    expect(usedFiles([{ id: 'c1', type: 'file', data: { file: image('f1') } }])).to.deep.equal(['f1'])
-  })
-
-  it('returns each file of the entries and their shared elements once', () => {
-    const entries = [
-      { id: 'c1', type: 'text', data: { a: image('f1'), b: [image('f2')] } },
-      { id: 'c2', type: 'text', data: { a: image('f1') } },
-      { id: 'c3', type: 'reference', refid: 'e1' },
-    ]
-    const elements = { e1: { files: [{ id: 'f2' }, { id: 'f3' }] }, e2: { files: [{ id: 'f4' }] } }
-
-    expect(usedFiles(entries, elements)).to.deep.equal(['f1', 'f2', 'f3'])
-  })
 })

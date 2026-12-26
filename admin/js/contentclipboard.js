@@ -3,7 +3,7 @@
  */
 
 import { toRaw } from 'vue'
-import { usedFiles } from './history'
+import { usedFiles } from './files'
 import { clone, uid } from './utils'
 
 /**

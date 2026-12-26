@@ -3,8 +3,8 @@
  */
 
 import gql from 'graphql-tag'
+import { references } from './files'
 import { invalidateList } from './graphql'
-import { references } from './history'
 import { frozenParse } from './json'
 
 const ADD_ELEMENT = gql`
