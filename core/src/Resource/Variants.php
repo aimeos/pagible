@@ -405,10 +405,7 @@ class Variants
             // merges with drafts saved by editors in the meantime
             [$data, $aux, $diffs] = Merge::page( $page, $result['data'], $result['aux'], $variant->latest_id, $user );
 
-            PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux ), $diffs, $lang );
-
-            // the saved variant is reindexed after the commit, which includes the new stale flag
-            Sync::state( $page, $hashes, $stale, index: false );
+            PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux ), $diffs, $lang, ['hashes' => $hashes, 'stale' => $stale] );
             $page->announce( Action::Saved, $editor );
 
             return $page;

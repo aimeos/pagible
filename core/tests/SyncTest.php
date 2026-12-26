@@ -23,6 +23,7 @@ use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -258,6 +259,17 @@ class SyncTest extends CoreTestAbstract
             $this->assertSame( [$file->id], $de->latest->files()->pluck( 'cms_files.id' )->all() );
             $this->assertSame( [$element->id], $de->latest->elements()->pluck( 'cms_elements.id' )->all() );
         }
+
+        // the translation state is saved together with the new version
+        Pages::save( $page->id, ['title' => 'Third'], $this->user );
+        $updates = 0;
+        DB::connection( config( 'cms.db' ) )->listen( function( $query ) use ( &$updates ) {
+            $updates += (int) preg_match( '/^update \W?cms_page_variants\W/i', $query->sql );
+        } );
+        Variants::translate( $page->id, 'de', $user, $this->translator() );
+
+        $this->assertSame( 1, $updates );
+        $this->assertFalse( PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->value( 'stale' ) );
 
         // but users can't add references to the variant themselves
         $other = File::where( 'id', '!=', $file->id )->firstOrFail();
