@@ -300,7 +300,6 @@ class StreetDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'street::truck' => [
                 'type' => 'street::truck',
-                'files' => [],
                 'data' => [
                     'name' => 'Brasa Taco Truck',
                     'cuisine' => 'Mexican, Tacos, Street food',

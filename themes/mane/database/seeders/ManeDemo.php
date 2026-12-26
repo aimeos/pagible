@@ -791,7 +791,6 @@ class ManeDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'mane::salon' => [
                 'type' => 'mane::salon',
-                'files' => [],
                 'data' => [
                     'name' => 'Mane Atelier',
                     'business-type' => 'HairSalon',

@@ -731,7 +731,6 @@ class LaunchDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'launch::product' => [
                 'type' => 'launch::product',
-                'files' => [],
                 'data' => [
                     'name' => 'Relay',
                     'category' => 'DeveloperApplication',

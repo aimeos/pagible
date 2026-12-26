@@ -468,7 +468,6 @@ class WanderDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'wander::blog' => [
                 'type' => 'wander::blog',
-                'files' => [$photoId],
                 'data' => [
                     'name' => 'Lena & Jonas',
                     'photo' => ['id' => $photoId, 'type' => 'file'],

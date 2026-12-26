@@ -693,7 +693,6 @@ class CounselDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'counsel::firm' => [
                 'type' => 'counsel::firm',
-                'files' => [],
                 'data' => [
                     'name' => 'Arndt & Keller Rechtsanwälte',
                     'business-type' => 'LegalService',

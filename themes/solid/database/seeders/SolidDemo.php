@@ -376,7 +376,6 @@ class SolidDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'solid::business' => [
                 'type' => 'solid::business',
-                'files' => [],
                 'data' => [
                     'name' => 'Courseline Build & Renovation Ltd',
                     'business-type' => 'GeneralContractor',

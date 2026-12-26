@@ -592,7 +592,6 @@ class MedicalDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'medical::practice' => [
                 'type' => 'medical::practice',
-                'files' => [],
                 'data' => [
                     'name' => 'Lindenhof Dental',
                     'business-type' => 'Dentist',

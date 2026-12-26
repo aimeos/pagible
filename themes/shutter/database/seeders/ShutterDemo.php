@@ -658,7 +658,6 @@ class ShutterDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'shutter::studio' => [
                 'type' => 'shutter::studio',
-                'files' => [$photoId],
                 'data' => [
                     'name' => 'Noor Halden',
                     'specialty' => 'Portraits, weddings & landscapes',

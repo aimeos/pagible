@@ -58,6 +58,8 @@ class DemoTest extends ThemeTestAbstract
         $logoId = $home->config->logo->data->file->id ?? null;
         $this->assertIsString( $logoId );
         $this->assertTrue( $home->files->has( $logoId ) );
+        $this->assertSame( [$logoId], $home->config->logo->files );
+        $this->assertSame( [$logoId], $home->latest->aux->config->logo->files );
         $this->assertNull( PageCache::response( '' ) );
         $response = $this->get( '/' );
         $response->assertSee( 'meridian-works-logo.svg', false );

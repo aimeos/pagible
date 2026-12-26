@@ -737,7 +737,6 @@ class FadeDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'fade::shop' => [
                 'type' => 'fade::shop',
-                'files' => [],
                 'data' => [
                     'name' => 'Kingsley Barber Co.',
                     'business-type' => 'BarberShop',

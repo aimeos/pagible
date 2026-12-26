@@ -283,7 +283,6 @@ SVG;
             'website' => Validation::entry( 'website', ['title' => 'Lena Hartmann'], 'config' ),
             'folio::profile' => [
                 'type' => 'folio::profile',
-                'files' => [$fileId],
                 'data' => [
                     'name' => 'Lena Hartmann',
                     'job' => 'Staff Engineer',

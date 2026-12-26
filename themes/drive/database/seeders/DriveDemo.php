@@ -459,7 +459,6 @@ class DriveDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'drive::dealer' => [
                 'type' => 'drive::dealer',
-                'files' => [],
                 'data' => [
                     'name' => 'Halden Automobile',
                     'street-address' => 'Ingolstädter Straße 88',

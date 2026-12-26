@@ -308,7 +308,6 @@ class TasteDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'taste::restaurant' => [
                 'type' => 'taste::restaurant',
-                'files' => [],
                 'data' => [
                     'name' => 'Sumi Noodle Bar',
                     'street-address' => 'Kastanienallee 48',

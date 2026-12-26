@@ -896,7 +896,6 @@ class BrewDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'brew::cafe' => [
                 'type' => 'brew::cafe',
-                'files' => [],
                 'data' => [
                     'name' => 'Tamper & Crumb',
                     'business-type' => 'CafeOrCoffeeShop',

@@ -763,7 +763,6 @@ class GroveDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'grove::garden' => [
                 'type' => 'grove::garden',
-                'files' => [],
                 'data' => [
                     'name' => 'Bramble & Oak Gardens',
                     'business-type' => 'HomeAndConstructionBusiness',

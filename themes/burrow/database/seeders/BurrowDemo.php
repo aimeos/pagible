@@ -384,7 +384,6 @@ class BurrowDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'burrow::boarding' => [
                 'type' => 'burrow::boarding',
-                'files' => [],
                 'data' => [
                     'name' => 'Hazel & Hound Pet Lodge',
                     'street-address' => 'Wasserburger Landstraße 210',
