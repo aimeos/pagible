@@ -616,10 +616,10 @@ input PageInput {
   "Type of the page for using different theme templates"
   type: String
 
-  "Canonical meta entries keyed by type; each entry requires type, data and files"
+  "Canonical meta entries keyed by type; each entry requires type and data, the files are derived from the data"
   meta: JSON
 
-  "Canonical configuration entries keyed by type; each entry requires type, data and files"
+  "Canonical configuration entries keyed by type; each entry requires type and data, the files are derived from the data"
   config: JSON
 
   "List of content"

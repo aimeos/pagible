@@ -50,6 +50,10 @@ export default {
 
   emits: ['update:rel'],
 
+  setup() {
+    return { user: useUserStore() }
+  },
+
   data() {
     return {
       loading: false,
@@ -133,7 +137,7 @@ export default {
 
     search(value) {
       // external URLs, anchors and query strings can never match a page path
-      if (!value || this.config.absolute || !useUserStore().can('page:view') || /^([a-z][a-z0-9+.-]*:|\/\/|[#?])/i.test(value)) {
+      if (!value || this.config.absolute || !this.user.can('page:view') || /^([a-z][a-z0-9+.-]*:|\/\/|[#?])/i.test(value)) {
         this.latest.cancel()
         this.pages = []
         this.loading = false
