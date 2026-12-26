@@ -56,11 +56,12 @@ class Merge
             }
             elseif( $b == $i )
             {
-                $result[] = $c ?? $i;
-
+                // unchanged blocks removed by the other editor stay removed
                 if( $c !== null ) {
-                    $diff[$key] = ['previous' => $b, 'current' => $c];
+                    $result[] = $c;
                 }
+
+                $diff[$key] = ['previous' => $b, 'current' => $c];
             }
             elseif( $b !== null && $c !== null )
             {

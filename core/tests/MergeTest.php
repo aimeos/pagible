@@ -214,6 +214,25 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    public function testContentBlockRemovedByCurrent()
+    {
+        $a = ['id' => 'a', 'type' => 'text', 'data' => ['text' => 'old']];
+        $b = ['id' => 'b', 'type' => 'text', 'data' => ['text' => 'removed']];
+
+        // unchanged blocks stay removed and the removal is reported
+        [$result, $diff] = Merge::content( [$a, $b], [$a], [['data' => ['text' => 'new']] + $a, $b] );
+
+        $this->assertEquals( ['a'], array_column( $result, 'id' ) );
+        $this->assertEquals( 'new', $result[0]['data']['text'] );
+        $this->assertEquals( ['b' => ['previous' => $b, 'current' => null]], $diff );
+
+        // blocks changed in the meantime are kept
+        [$result] = Merge::content( [$a, $b], [$a], [$a, ['data' => ['text' => 'changed']] + $b] );
+
+        $this->assertEquals( ['a', 'b'], array_column( $result, 'id' ) );
+    }
+
+
     public function testContentWithRefid()
     {
         $base = [['refid' => 'r1', 'type' => 'reference']];
