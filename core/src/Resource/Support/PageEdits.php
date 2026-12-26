@@ -191,7 +191,7 @@ final class PageEdits
         // without new content, meta or config, the references of the previous version are copied
         if( $accepts )
         {
-            Refs::check( $aux, $user, (array) $page->latest?->aux );
+            Refs::checkPage( $aux, $user, (array) $page->latest?->aux );
             $refs = Refs::page( $aux );
         }
 

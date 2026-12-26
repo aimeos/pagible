@@ -34,6 +34,7 @@ use Aimeos\Cms\Jobs\PruneVersions;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Publication;
 use Aimeos\Cms\Resource\BulkResult;
+use Aimeos\Cms\Resource\Support\PageRows;
 use Aimeos\Cms\Facades\Elements;
 use Aimeos\Cms\Facades\Files as FileResource;
 use Aimeos\Cms\Facades\Pages;
@@ -238,6 +239,27 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageKeepsFilesOnlyListed()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $element = Element::firstOrFail();
+        $page = $this->page( [] );
+
+        // imported articles can have a preview file which isn't part of their data, the lists of references aren't used
+        $aux = (array) $page->latest->aux;
+        $aux['content'] = [
+            ['id' => 'a', 'type' => 'article', 'group' => 'main', 'data' => ['text' => 'Intro'], 'files' => [$file->id]],
+            ['id' => 'b', 'type' => 'reference', 'group' => 'main', 'refid' => $element->id, 'files' => [$other->id]],
+        ];
+        PageRows::addVersion( $page, (array) $page->latest->data, $aux, 'import', ['files' => [$file->id], 'elements' => [$element->id]] );
+
+        $meta = ['meta-tags' => ['type' => 'meta-tags', 'data' => ['description' => 'Changed']]];
+        $page = Pages::save( $page->id, ['meta' => $meta], $this->user );
+
+        $this->assertSame( [$file->id], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+    }
+
+
     public function testSaveElementOnlyChecksNewReferences()
     {
         [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
@@ -256,6 +278,10 @@ class ResourceTest extends CoreTestAbstract
         $this->assertSame( [$file->id], $element->latest->files()->pluck( 'cms_files.id' )->all() );
 
         $this->assertThrows( fn() => Elements::save( $element->id, ['data' => $data( $other, 'Other' )], $user ), PermissionException::class );
+
+        // removed files are new ones afterwards
+        $element = Elements::save( $element->id, ['data' => ['text' => 'No file']], $user );
+        $this->assertThrows( fn() => Elements::save( $element->id, ['data' => $data( $file, 'Restored' )], $user ), PermissionException::class );
     }
 
 

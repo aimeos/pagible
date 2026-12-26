@@ -34,7 +34,7 @@ final class Refs
      * @param Authenticatable|null $user Authenticated user accepting the references
      * @param array<string, mixed> $old Aux data of the latest version, its references don't need the permissions again
      */
-    public static function check( array $aux, ?Authenticatable $user, array $old = [] ) : void
+    public static function checkPage( array $aux, ?Authenticatable $user, array $old = [] ) : void
     {
         [$files, $elements] = self::collect( $aux );
         [$oldFiles, $oldElements] = self::collect( $old );
@@ -45,20 +45,31 @@ final class Refs
 
 
     /**
-     * Returns the available file IDs referenced by an element's field data.
+     * Checks that the user may use the files added to an element version.
      *
      * @param array<string, mixed> $data Element version data (fields stored under "data")
      * @param Authenticatable|null $user Authenticated user accepting the references
      * @param array<string, mixed> $old Data of the latest version, its references don't need the permission again
+     */
+    public static function checkElement( array $data, ?Authenticatable $user, array $old = [] ) : void
+    {
+        $files = Validation::files( $data['data'] ?? [] );
+
+        Permission::check( 'file:view', $user, (bool) array_diff( $files, Validation::files( $old['data'] ?? [] ) ) );
+    }
+
+
+    /**
+     * Returns the available file IDs referenced by an element's field data.
+     *
+     * @param array<string, mixed> $data Element version data (fields stored under "data")
      * @return array<string> File IDs confirmed to exist
      * @throws ConflictException If any referenced file is no longer available
      */
-    public static function element( array $data, ?Authenticatable $user = null, array $old = [] ) : array
+    public static function element( array $data ) : array
     {
         $files = Validation::files( $data['data'] ?? [] );
         File::checkBulk( count( $files ) );
-
-        Permission::check( 'file:view', $user, (bool) array_diff( $files, Validation::files( $old['data'] ?? [] ) ) );
 
         return self::available( File::class, $files );
     }
@@ -95,9 +106,12 @@ final class Refs
         $content = (array) ( $aux['content'] ?? [] );
         // other elements can contain a "refid" too
         $refs = array_filter( $content, fn( $block ) => ( ( (array) $block )['type'] ?? null ) === 'reference' );
+        // imported elements can have files which are only part of their "files" list, the lists of references aren't validated
+        $lists = array_map( fn( $list ) => (array) $list, array_column( array_diff_key( $content, $refs ), 'files' ) );
+        $files = Validation::files( [array_column( $content, 'data' ), $aux['meta'] ?? [], $aux['config'] ?? []] );
 
         return [
-            Validation::files( [array_column( $content, 'data' ), $aux['meta'] ?? [], $aux['config'] ?? []] ),
+            array_values( array_unique( array_merge( $files, ...$lists ) ) ),
             array_values( array_unique( array_column( $refs, 'refid' ) ) ),
         ];
     }

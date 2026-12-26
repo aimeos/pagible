@@ -69,7 +69,8 @@ class Elements
 
         return DB::transaction( function() use ( $input, $editor, $user ) {
 
-            $fileIds = Refs::element( $input, $user );
+            Refs::checkElement( $input, $user );
+            $fileIds = Refs::element( $input );
 
             $element = new Element();
             $element->setUniqueIds();
@@ -203,9 +204,11 @@ class Elements
         [$data, , $diffs] = Merge::model( $element, $input, [], $latestId );
 
         // without new data, the file references of the previous version are copied
-        $refs = array_key_exists( 'data', $input )
-            ? ['files' => Refs::element( $data, $user, (array) $element->latest?->data )]
-            : $refs;
+        if( array_key_exists( 'data', $input ) )
+        {
+            Refs::checkElement( $data, $user, (array) $element->latest?->data );
+            $refs = ['files' => Refs::element( $data )];
+        }
 
         $element->draft( [
             'data' => $data,

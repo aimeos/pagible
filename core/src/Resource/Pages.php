@@ -99,7 +99,7 @@ class Pages
                 'meta' => $input['meta'] ?? [],
                 'config' => $input['config'] ?? [],
             ];
-            Refs::check( $aux, $user );
+            Refs::checkPage( $aux, $user );
             $refs = Refs::page( $aux );
 
             $page = new PageView();
