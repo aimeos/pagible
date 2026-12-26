@@ -239,6 +239,30 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageKeepsRemovedReferencesRemoved()
+    {
+        $file = File::where( 'mime', 'like', 'image/%' )->firstOrFail();
+        $user = new \App\Models\User( ['name' => 'Restricted page editor', 'cmsperms' => ['page:view', 'page:save']] );
+        $heading = fn( string $title ) => ['id' => 'a', 'type' => 'heading', 'group' => 'main', 'data' => ['title' => $title]];
+        $image = ['id' => 'b', 'type' => 'image', 'group' => 'main', 'data' => ['file' => ['id' => $file->id, 'type' => 'file']]];
+
+        $page = $this->page( [$heading( 'Old' ), $image] );
+        $latestId = $page->latest_id;
+
+        // another editor removes the image before the page is saved
+        Pages::save( $page->id, ['content' => [$heading( 'Old' )]], $this->user, $latestId );
+        $page = Pages::save( $page->id, ['content' => [$heading( 'New' ), $image]], $user, $latestId );
+
+        $this->assertSame( ['a'], array_column( (array) $page->latest->aux->content, 'id' ) );
+        $this->assertSame( 'New', $page->latest->aux->content[0]->data->title );
+        $this->assertSame( 0, $page->latest->files()->count() );
+
+        // the removal is reported, so the block is removed from the open editor too
+        $this->assertSame( ['b'], array_keys( $page->changed['content'] ) );
+        $this->assertNull( $page->changed['content']['b']['current'] );
+    }
+
+
     public function testSavePageKeepsFilesOnlyListed()
     {
         [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
