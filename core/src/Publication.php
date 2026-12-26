@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms;
 
+use Aimeos\Cms\Database\PageLangs;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Events\Event;
@@ -267,6 +268,7 @@ final class Publication
         $langs = [];
         $paths = [];
         $sources = [];
+        $synced = [];
 
         foreach( $items as [$model, $version] )
         {
@@ -278,16 +280,21 @@ final class Publication
             $model->stage( $version );
             $columns = array_keys( $model->getDirty() );
 
-            if( $model instanceof PageView && in_array( 'lang', $columns, true ) )
+            if( $model instanceof PageView && array_intersect( ['lang', 'status'], $columns ) )
             {
-                // the source language follows the language of the source variant
-                if( $model->getRawOriginal( 'lang' ) === $model->getRawOriginal( 'source' ) ) {
-                    $sources[] = $model;
-                }
+                $synced[] = (string) $model->id;
 
-                // the other variants are listed for the languages of the old and new fallback chains
-                $langs[(string) $model->id][] = (string) $model->getRawOriginal( 'lang' );
-                $langs[(string) $model->id][] = (string) $model->lang;
+                if( in_array( 'lang', $columns, true ) )
+                {
+                    // the source language follows the language of the source variant
+                    if( $model->getRawOriginal( 'lang' ) === $model->getRawOriginal( 'source' ) ) {
+                        $sources[(string) $model->lang][] = $model;
+                    }
+
+                    // the other variants are listed for the languages of the old and new fallback chains
+                    $langs[(string) $model->id][] = (string) $model->getRawOriginal( 'lang' );
+                    $langs[(string) $model->id][] = (string) $model->lang;
+                }
             }
 
             if( $update = self::dirtyRow( $model, $columns ) )
@@ -317,10 +324,17 @@ final class Publication
             DB::updateRows( $group['table'], $group['rows'], $group['columns'] );
         }
 
-        foreach( $sources as $page )
+        PageLangs::sync( $synced );
+
+        foreach( $sources as $lang => $pages )
         {
-            Page::withTrashed()->whereKey( $page->id )->toBase()->update( ['source' => $page->lang] );
-            $page->setAttribute( 'source', $page->lang );
+            foreach( array_chunk( $pages, DB::IN_SIZE ) as $chunk ) {
+                Page::withTrashed()->whereKey( array_column( $chunk, 'id' ) )->toBase()->update( ['source' => $lang] );
+            }
+
+            foreach( $pages as $page ) {
+                $page->setAttribute( 'source', $lang );
+            }
         }
 
         if( $langs ) {

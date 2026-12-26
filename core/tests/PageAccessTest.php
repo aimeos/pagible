@@ -12,9 +12,9 @@ use Aimeos\Cms\Exception;
 use Aimeos\Cms\Events\AccessChanged;
 use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Jobs\IndexModels;
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageAccess;
 use Aimeos\Cms\Scout;
@@ -698,8 +698,8 @@ class PageAccessTest extends CoreTestAbstract
      */
     protected function insertViewRows( array $rows ) : void
     {
-        Page::query()->insert( array_map( fn( $row ) => PageBuilder::pageValues( $row ), $rows ) );
-        PageVariant::query()->insert( array_map( fn( $row ) => PageBuilder::variantValues( $row, true )
+        Page::query()->insert( array_map( fn( $row ) => PageViewSchema::pageValues( $row ), $rows ) );
+        PageVariant::query()->insert( array_map( fn( $row ) => PageViewSchema::variantValues( $row, true )
             + ['page_id' => $row['id'], 'tenant_id' => $row['tenant_id']], $rows ) );
     }
 }

@@ -239,6 +239,15 @@ class LifecycleSearchTest extends CoreTestAbstract
 
         $this->assertArrayNotHasKey( File::class, $this->engine->documents );
         $this->assertSame( 'private', $file->refresh()->disk );
+
+        // trashed files aren't added to the index again
+        $file->delete();
+        $this->engine->documents = [];
+
+        Files::relocateMany( [$file->id], 'public', $this->user );
+
+        $this->assertArrayNotHasKey( File::class, $this->engine->documents );
+        $this->assertSame( 'public', File::onlyTrashed()->findOrFail( $file->id )->disk );
     }
 }
 

@@ -15,6 +15,7 @@ use Aimeos\Cms\Concerns\PrunesTrashed;
 use Aimeos\Cms\Concerns\SecondTimestamps;
 use Aimeos\Cms\Concerns\Tenancy as HasTenancy;
 use Aimeos\Cms\DB;
+use Aimeos\Cms\Query\VariantQuery;
 use Aimeos\Cms\Scout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Events\ModelsPruned;
@@ -237,6 +238,21 @@ class PageVariant extends Model
 
 
     /**
+     * Creates a new Eloquent query builder for the model.
+     *
+     * @param \Illuminate\Database\Query\Builder $query
+     * @return VariantQuery<self>
+     */
+    public function newEloquentBuilder( $query ) : VariantQuery
+    {
+        /** @var VariantQuery<self> $builder */
+        $builder = new VariantQuery( $query );
+
+        return $builder;
+    }
+
+
+    /**
      * Relation to the page the variant belongs to, including trashed pages.
      *
      * @return BelongsTo<Page, $this>
@@ -327,7 +343,7 @@ class PageVariant extends Model
         static::purgeVersions( $ids );
 
         foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            $count += static::withoutGlobalScopes()->whereKey( $chunk )->toBase()->delete();
+            $count += static::withoutGlobalScopes()->whereKey( $chunk )->forceDelete();
         }
 
         return $count;

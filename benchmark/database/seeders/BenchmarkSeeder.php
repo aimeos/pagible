@@ -7,6 +7,7 @@
 
 namespace Database\Seeders;
 
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Translation\Hashes;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Models\Element;
@@ -15,7 +16,6 @@ use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Utils;
 
@@ -349,7 +349,7 @@ class BenchmarkSeeder
             $split = array_map( fn( $page ) => $this->split( $page ), $rows['pages'] );
 
             Page::withoutGlobalScopes()->toBase()->insert( array_column( $split, 0 ) );
-            PageVariant::withoutGlobalScopes()->toBase()->insert( array_column( $split, 1 ) );
+            PageVariant::withoutGlobalScopes()->insert( array_column( $split, 1 ) );
 
             if( $this->onProgress ) {
                 ( $this->onProgress )( count( $rows['pages'] ) );
@@ -452,7 +452,7 @@ class BenchmarkSeeder
 
         foreach( array_chunk( $variants, $this->chunk ) as $chunk )
         {
-            PageVariant::withoutGlobalScopes()->toBase()->insert( $chunk );
+            PageVariant::withoutGlobalScopes()->insert( $chunk );
 
             if( $this->onProgress ) {
                 ( $this->onProgress )( count( $chunk ) );
@@ -692,8 +692,8 @@ class BenchmarkSeeder
      */
     protected function split( array $row ): array
     {
-        $page = ['source' => $row['lang']] + PageBuilder::pageValues( $row );
-        $variant = PageBuilder::variantValues( $row, true ) + ['page_id' => $row['id'], 'tenant_id' => $row['tenant_id']];
+        $page = ['source' => $row['lang']] + PageViewSchema::pageValues( $row );
+        $variant = PageViewSchema::variantValues( $row, true ) + ['page_id' => $row['id'], 'tenant_id' => $row['tenant_id']];
 
         return [$page, $variant + PageVariant::DEFAULTS];
     }

@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Commands;
 
+use Aimeos\Cms\Database\PageLangs;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Cms\FileStorage;
@@ -978,6 +979,9 @@ class Restore extends Command
                 $count = $this->import( $zip, $db, $table, $cols, $table . '.ndjson', $tenant, $sourceTenant, $merge, $files );
                 $this->line( sprintf( '  %s: %d records', $table, $count ), null, 'v' );
             }
+
+            // archives of older versions contain no variant IDs and restored variants can get new ones
+            PageLangs::rebuild( $tenant );
 
             $after?->__invoke();
         } );

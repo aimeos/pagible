@@ -287,7 +287,7 @@ class VariantSearchTest extends CoreTestAbstract
         // "de-CH" falls back to "de", so the variants of "fr" keep their languages
         $variant = Permission::system( fn() => Variants::add( $page->id, 'de-CH' ) );
 
-        $this->assertEqualsCanonicalizing( [$page->variant_id, $de->variant_id, $variant->variant_id], array_unique( $this->engine->updates ) );
+        $this->assertEqualsCanonicalizing( [$page->variant_id, $de->variant_id, $variant->variant_id], array_values( array_unique( $this->engine->updates ) ) );
         $this->assertSame( ['de'], $this->engine->documents[$de->variant_id]['langs'] ?? null );
         $this->assertNotContains( $fr->variant_id, $this->engine->updates );
     }

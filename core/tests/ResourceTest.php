@@ -26,6 +26,7 @@ use Aimeos\Cms\Jobs\InvalidatePages;
 use Laravel\Scout\Jobs\RemoveFromSearch;
 use Database\Seeders\TestSeeder;
 use Aimeos\Cms\Exception;
+use Aimeos\Cms\Database\PageViewSchema;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Exceptions\PermissionException;
@@ -47,7 +48,6 @@ use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\FileStorage;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
-use Aimeos\Cms\Query\PageBuilder;
 use Aimeos\Cms\Models\Page;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
@@ -1298,6 +1298,49 @@ class ResourceTest extends CoreTestAbstract
         Event::fake( [PageInvalidated::class] );
         FileResource::relocateMany( [$file->id], 'public', $this->user );
         Event::assertNotDispatched( PageInvalidated::class );
+    }
+
+
+    public function testRelocateTrashedFile()
+    {
+        config( [
+            'cms.disks.public.name' => 'trashed-public',
+            'cms.disks.private.name' => 'trashed-private',
+        ] );
+        Storage::fake( 'trashed-public' );
+        Storage::fake( 'trashed-private' );
+
+        $files = collect( ['trashed', 'other'] )->map( function( $name ) {
+            $file = new File();
+            $file->setUniqueIds();
+            $path = $file->dir() . '/' . $name . '.txt';
+            Storage::disk( 'trashed-public' )->put( $path, $name );
+
+            return File::forceCreate( [
+                'id' => $file->id, 'disk' => 'public', 'mime' => 'text/plain',
+                'name' => $name . '.txt', 'path' => $path, 'editor' => 'test',
+            ] );
+        } );
+        $trashed = $files->firstOrFail();
+        $trashed->delete();
+
+        // files moved to the trash meanwhile don't prevent moving the other ones
+        $moved = FileResource::relocateMany( $files->pluck( 'id' )->all(), 'private', $this->user );
+        $this->assertSame( ['private', 'private'], $moved->pluck( 'disk' )->all() );
+
+        foreach( $files as $file )
+        {
+            $this->assertSame( 'private', File::withTrashed()->findOrFail( $file->id )->disk );
+            Storage::disk( 'trashed-public' )->assertMissing( $file->path );
+            Storage::disk( 'trashed-private' )->assertExists( $file->path );
+        }
+
+        $this->assertNull( File::find( $trashed->id ) );
+
+        // available again after restoring it
+        FileResource::restore( $trashed->id, $this->user );
+        $this->assertSame( 'private', File::findOrFail( $trashed->id )->disk );
+        $this->assertSame( 'trashed', Storage::disk( 'trashed-private' )->get( $trashed->path ) );
     }
 
 
@@ -3791,8 +3834,8 @@ class ResourceTest extends CoreTestAbstract
      */
     protected function insertViewRows( array $rows ) : void
     {
-        Page::query()->insert( array_map( fn( $row ) => PageBuilder::pageValues( $row ), $rows ) );
-        PageVariant::query()->insert( array_map( fn( $row ) => PageBuilder::variantValues( $row, true )
+        Page::query()->insert( array_map( fn( $row ) => PageViewSchema::pageValues( $row ), $rows ) );
+        PageVariant::query()->insert( array_map( fn( $row ) => PageViewSchema::variantValues( $row, true )
             + ['page_id' => $row['id'], 'tenant_id' => $row['tenant_id']], $rows ) );
     }
 

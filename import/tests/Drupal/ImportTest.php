@@ -3591,7 +3591,9 @@ class ImportTest extends ImportTestAbstract
         DB::disableQueryLog();
 
         $news = PageView::where( 'name', 'Latest news' )->firstOrFail();
-        $selects = array_filter( DB::getQueryLog(), fn( $query ) => str_starts_with( $query['query'], 'select' ) && in_array( $news->id, $query['bindings'], true ) );
+        // the page itself is locked before its variant IDs are updated
+        $selects = array_filter( DB::getQueryLog(), fn( $query ) => preg_match( '/^select .*cms_page_v(iew|ariants)/s', $query['query'] )
+            && in_array( $news->id, $query['bindings'], true ) );
 
         // the variants of the just created placeholder page aren't fetched, the translation is created nevertheless
         $this->assertSame( 'Neuigkeiten', PageView::language( 'de' )->findOrFail( $news->id )->name );
