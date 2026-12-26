@@ -3,13 +3,12 @@
  */
 
 import gql from 'graphql-tag'
-import { FILE_FIELDS, normalizeFile } from './files'
 import { invalidateList } from './graphql'
+import { references } from './history'
 import { frozenParse } from './json'
 
 const ADD_ELEMENT = gql`
-  ${FILE_FIELDS}
-  mutation ($input: ElementInput!, $files: Boolean!) {
+  mutation ($input: ElementInput!) {
     addElement(input: $input) {
       id
       type
@@ -18,9 +17,6 @@ const ADD_ELEMENT = gql`
       data
       editor
       updated_at
-      files @include(if: $files) {
-        ...CmsFileFields
-      }
     }
   }
 `
@@ -80,19 +76,16 @@ export const contentShare = {
               lang: this.item.lang,
               name: this.title(entry),
               data: JSON.stringify(entry.data || {})
-            },
-            files: this.user.can('file:view')
+            }
           }
         })
         .then((result) => {
           const element = result.data.addElement
 
-          const files = (element.files || []).map(normalizeFile)
-
           element.data = frozenParse(element.data)
-          element.files = Object.freeze(files)
+          // the page editor already knows the files the user may see
+          element.files = Object.freeze(references(element.data).map((id) => this.edit?.assets?.[id]).filter(Boolean))
 
-          this.edit?.addAssets(files)
           this.edit?.addElements(element)
           invalidateList('elements')
 

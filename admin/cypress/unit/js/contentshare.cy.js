@@ -37,7 +37,7 @@ describe('contentShare', () => {
   })
 
   it('marks the reference of the shared element as changed', () => {
-    const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: '{}', files: [] } } })
+    const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: '{}' } } })
     const vm = share([{ id: 'c1', type: 'text', data: {} }], true, mutate)
 
     return vm.share(0).then(() => {
@@ -45,14 +45,16 @@ describe('contentShare', () => {
     })
   })
 
-  it('only fetches the files of the shared element if the user may see them', () => {
-    const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: '{}' } } })
-    const vm = share([{ id: 'c1', type: 'text', data: {} }], true, mutate)
-    vm.user.can = (action) => action !== 'file:view'
+  it('uses the known files of the page for the shared element', () => {
+    const data = { file: { id: 'f1', type: 'file' }, other: { id: 'hidden', type: 'file' } }
+    const mutate = cy.stub().resolves({ data: { addElement: { id: 'e2', data: JSON.stringify(data) } } })
+    const vm = share([{ id: 'c1', type: 'text', data }], true, mutate)
+    const file = { id: 'f1', path: 'draft.jpg' }
+    vm.edit = { assets: { f1: file, f2: { id: 'f2' } }, addElements: cy.stub() }
 
     return vm.share(0).then(() => {
-      expect(mutate.firstCall.args[0].variables.files).to.equal(false)
       expect(vm.messages.error).not.to.have.been.called
+      expect(vm.edit.addElements.firstCall.args[0].files).to.deep.equal([file])
       expect(vm.$emit.firstCall.args[1][0]).to.include({ type: 'reference', refid: 'e2' })
     })
   })
