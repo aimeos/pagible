@@ -864,7 +864,7 @@ type Version {
   elements: [Element!]! @belongsToMany @cmsPermission(action: "element:view")
 
   "List of files used in the data or content property"
-  files: [File!] @cmsPermission(action: "file:view")
+  files: [File!] @belongsToMany @cmsPermission(action: "file:view")
 
   "If versioned is currently published or not"
   published: Boolean!
