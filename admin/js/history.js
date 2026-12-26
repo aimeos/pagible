@@ -235,6 +235,15 @@ export function references(data) {
   return [...fileids(data)]
 }
 
+// IDs of the files used by the entries and their shared elements
+export function usedFiles(entries, elements = {}) {
+  // only the data because entries of the "file" type look like file references
+  const ids = references(entries.map((entry) => entry.data))
+  const shared = entries.flatMap((entry) => elements[entry.refid]?.files || [])
+
+  return [...new Set([...ids, ...shared.map((file) => file.id)])]
+}
+
 function set(target, path, value) {
   const [key, ...rest] = path
   if (!key || SKIP.includes(key)) return

@@ -14,7 +14,7 @@ import { detailVariants } from '../variants'
 import { detailBase, useDetail } from '../detail'
 import { realtime } from '../echo'
 import { FILE_FIELDS, fileMap } from '../files'
-import { references } from '../history'
+import { usedFiles } from '../history'
 import { defineAsyncComponent, markRaw } from 'vue'
 import { frozenParse, safeParse } from '../json'
 import { setAccess } from '../pages'
@@ -344,15 +344,7 @@ export default {
 
     // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
     fileIds(content, meta, config) {
-      const entries = [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]
-      // only the data because entries of the "file" type look like file references
-      const files = new Set(references(entries.map((entry) => entry.data)))
-
-      for (const entry of entries) {
-        for (const file of this.elements[entry.refid]?.files || []) files.add(file.id)
-      }
-
-      return [...files]
+      return usedFiles([...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})], this.elements)
     },
 
     files(entries, elements = {}) {
