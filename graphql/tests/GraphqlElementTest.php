@@ -9,7 +9,10 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\TestSeeder;
+use Aimeos\Cms\Facades\Elements;
 use Aimeos\Cms\Models\Element;
+use Aimeos\Cms\Models\File;
+use Illuminate\Support\Facades\DB;
 
 
 class GraphqlElementTest extends GraphqlTestAbstract
@@ -31,6 +34,39 @@ class GraphqlElementTest extends GraphqlTestAbstract
             'password' => 'secret',
             'cmsperms' => \Aimeos\Cms\Permission::all()
         ]);
+    }
+
+
+    public function testVersionFilesBatched()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $add = fn( string $name ) => Elements::add( [
+            'lang' => 'en', 'type' => 'image', 'name' => $name,
+            'data' => ['file' => ['id' => $file->id, 'type' => 'file']],
+        ], $this->user );
+
+        $count = function( int $size ) use ( $file ) {
+            $db = DB::connection( config( 'cms.db', 'sqlite' ) );
+            $db->flushQueryLog();
+            $db->enableQueryLog();
+
+            $response = $this->actingAs( $this->user )->graphQL( '{
+                elements(filter: {type: "image"}, first: 10) { data { latest { files { id } } } }
+            }' );
+            $queries = count( $db->getQueryLog() );
+            $db->disableQueryLog();
+
+            $items = $response->assertGraphQLErrorFree()->json( 'data.elements.data' );
+            $this->assertSame( array_fill( 0, $size, ['latest' => ['files' => [['id' => $file->id]]]] ), $items );
+
+            return $queries;
+        };
+
+        $add( 'First' );
+        $queries = $count( 1 );
+
+        array_map( $add, ['Second', 'Third', 'Fourth'] );
+        $this->assertSame( $queries, $count( 4 ) );
     }
 
 
