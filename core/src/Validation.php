@@ -381,7 +381,8 @@ class Validation
      * Validates canonical structured meta/config objects.
      *
      * Only accepts entries keyed by type in the canonical shape
-     * {type, data, files}. The type key is the stable identity; structured
+     * {type, data}, the "files" list is always derived from the data and a
+     * passed one is ignored. The type key is the stable identity; structured
      * meta/config entries deliberately don't carry a separate ID. Legacy shapes
      * are handled exclusively by the data migration and are rejected at runtime.
      * Entries of types missing in the schema section are never rendered unsanitized:
@@ -414,11 +415,10 @@ class Validation
             }
 
             $value = (array) $value;
-            $keys = array_keys( $value );
-            sort( $keys );
 
-            if( $keys !== ['data', 'files', 'type'] ) {
-                throw new InvalidInputException( __( 'Invalid :section entry ":key": expected type, data and files', ['section' => $section, 'key' => $key] ) );
+            // the "files" list is optional because it's derived from the data
+            if( !isset( $value['type'], $value['data'] ) || array_diff_key( $value, ['type' => 1, 'data' => 1, 'files' => 1] ) ) {
+                throw new InvalidInputException( __( 'Invalid :section entry ":key": expected type and data', ['section' => $section, 'key' => $key] ) );
             }
 
             $entryType = $value['type'];
@@ -440,19 +440,7 @@ class Validation
                 throw new InvalidInputException( __( 'Invalid :section entry ":key": data must be an object', ['section' => $section, 'key' => $key] ) );
             }
 
-            if( !is_array( $value['files'] ) || !array_is_list( $value['files'] )
-                || array_filter( $value['files'], fn( $id ) => !is_string( $id ) )
-            ) {
-                throw new InvalidInputException( __( 'Invalid :section entry ":key": files must be a list of strings', ['section' => $section, 'key' => $key] ) );
-            }
-
-            $entry = self::entry( $entryType, $value['data'], $section, $schemas );
-
-            if( $entry->files !== $value['files'] ) {
-                throw new InvalidInputException( __( 'Invalid :section entry ":key": files must match data references', ['section' => $section, 'key' => $key] ) );
-            }
-
-            $result->{$entryType} = $entry;
+            $result->{$entryType} = self::entry( $entryType, $value['data'], $section, $schemas );
         }
 
         return $result;

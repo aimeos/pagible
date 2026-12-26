@@ -182,6 +182,34 @@ export function fetchFileDisks(ids) {
   )
 }
 
+// IDs of the file references in the data, also of plain ID strings if the known files are passed
+export function fileIds(value, files, ids = new Set()) {
+  if (typeof value === 'string') {
+    if (files?.[value]) ids.add(value)
+  } else if (Array.isArray(value)) {
+    value.forEach((entry) => fileIds(entry, files, ids))
+  } else if (value && typeof value === 'object') {
+    if (value.type === 'file' && typeof value.id === 'string' && value.id && (!files || files[value.id])) ids.add(value.id)
+    else Object.values(value).forEach((entry) => fileIds(entry, files, ids))
+  }
+  return ids
+}
+
+// IDs of the files referenced in the data
+export function references(data) {
+  return [...fileIds(data)]
+}
+
+// IDs of the files used by the entries and their shared elements
+export function usedFiles(entries, elements = {}) {
+  // only the data because entries of the "file" type look like file references
+  const ids = references(entries.map((entry) => entry.data))
+  // other elements can contain a "refid" too
+  const shared = entries.flatMap((entry) => (entry.type === 'reference' && elements[entry.refid]?.files) || [])
+
+  return [...new Set([...ids, ...shared.map((file) => file.id)])]
+}
+
 export function fileMap(entries) {
   const map = {}
   for (const entry of entries) map[entry.id] = normalizeFile(entry)

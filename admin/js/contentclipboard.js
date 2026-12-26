@@ -3,7 +3,7 @@
  */
 
 import { toRaw } from 'vue'
-import { references } from './history'
+import { usedFiles } from './files'
 import { clone, uid } from './utils'
 
 /**
@@ -35,11 +35,7 @@ export const contentClipboard = {
 
       // shared elements and files used by the copied elements, pasting on another page needs them too
       const elements = list.map((el) => el.type === 'reference' && this.elements?.[el.refid]).filter(Boolean)
-      const ids = new Set([
-        ...list.flatMap((el) => (el.type !== 'reference' ? references(el.data || {}) : [])),
-        ...elements.flatMap((el) => (el.files || []).map((file) => file.id))
-      ])
-      const files = [...ids].map((id) => this.edit?.assets?.[id]).filter(Boolean)
+      const files = usedFiles(list, this.elements).map((id) => this.edit?.assets?.[id]).filter(Boolean)
 
       if (!this.clipboard.put(key, { elements, files })) {
         return null

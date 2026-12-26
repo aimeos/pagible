@@ -76,6 +76,31 @@ for (const type of ['element', 'file']) {
       cy.get('.v-table.pages tbody tr').should('have.length', 1).and('contain', '/used')
     })
 
+    it('only fetches the references the user may see', () => {
+      const query = Cypress.sinon.stub().resolves({ data: { [type]: {} } })
+      const mount = (perms) => cy.mount(DetailRefs, {
+        props: { item: { id: 'item-1' }, type },
+        global: {
+          stubs,
+          mocks: { $apollo: { query } },
+          plugins: [{ install: () => (useUserStore().me = { permission: { [type + ':view']: true, ...perms } }) }],
+        },
+      })
+      const file = type === 'file'
+
+      mount({ 'page:view': true }).then(() => {
+        expect(query.lastCall.args[0].variables).to.deep.equal(file
+          ? { id: 'item-1', pages: true, elements: false, versions: false }
+          : { id: 'item-1', pages: true, versions: true })
+      })
+      mount({ 'page:view': true, 'element:view': true }).then(() => {
+        expect(query.lastCall.args[0].variables).to.include({ pages: true, versions: true, ...(file && { elements: true }) })
+      })
+      mount({}).then(() => {
+        expect(query).to.have.been.calledTwice
+      })
+    })
+
     it('fetches the references again only for another item', () => {
       const query = Cypress.sinon.stub().resolves({ data: { [type]: {} } })
 
@@ -88,13 +113,13 @@ for (const type of ['element', 'file']) {
           mocks: { $apollo: { query } },
           plugins: [{
             install() {
-              useUserStore().me = { permission: { [type + ':view']: true } }
+              useUserStore().me = { permission: { [type + ':view']: true, 'page:view': true } }
             }
           }],
         },
       }).then(async () => {
         expect(query).to.have.been.calledOnce
-        expect(query.firstCall.args[0].variables).to.deep.equal({ id: 'item-1' })
+        expect(query.firstCall.args[0].variables).to.include({ id: 'item-1' })
 
         // the detail view replaces the item object after saving
         item.value = { id: 'item-1', name: 'saved' }
@@ -104,7 +129,7 @@ for (const type of ['element', 'file']) {
         item.value = { id: 'item-2', name: 'other' }
         await nextTick()
         expect(query).to.have.been.calledTwice
-        expect(query.secondCall.args[0].variables).to.deep.equal({ id: 'item-2' })
+        expect(query.secondCall.args[0].variables).to.include({ id: 'item-2' })
       })
     })
 

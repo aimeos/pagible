@@ -396,7 +396,6 @@ class FeastDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'feast::caterer' => [
                 'type' => 'feast::caterer',
-                'files' => [],
                 'data' => [
                     'name' => 'Tafel & Thyme Catering',
                     'cuisine' => 'Modern European, Bavarian, Seasonal',

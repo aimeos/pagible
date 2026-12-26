@@ -813,39 +813,37 @@ describe('PageDetailContentList', () => {
     })
   })
 
-  it('keeps normalized files when making content shared', () => {
-    let owner
-    const mutate = cy.stub().resolves({
-      data: {
-        addElement: {
-          id: 'element-1',
-          data: '{}',
-          files: [{
-            disk: 'private',
-            id: 'file-1',
-            path: 'published.jpg',
-            previews: '{}',
-            latest: {
-              data: '{"path":"draft.jpg","previews":{"500":"draft-500.webp"}}',
-              aux: '{}',
-            },
-          }],
-        },
-      },
-    })
-    const item = { id: 'c1', type: 'heading', group: 'main', data: {} }
+  it('names shared elements which are not available and does not offer to unshare them', () => {
+    const refs = [
+      { id: 'c1', type: 'reference', refid: 'e1', group: 'main' },
+      { id: 'c2', type: 'reference', refid: 'e2', group: 'main' },
+    ]
 
-    mountList({ content: [item] }, { 'element:add': true, 'page:save': true }, { mutate }).then((mounted) => {
+    mountList({ content: refs, elements: { e1: { id: 'e1', name: 'Footer', type: 'text', data: {}, files: [] } } }, { 'page:save': true }).then(({ vm }) => {
+      const unshare = vm.actions.find((action) => action.key === 'unshare')
+
+      expect(unshare.applies(refs[0])).to.equal(true)
+      expect(unshare.applies(refs[1])).to.equal(false)
+    })
+    cy.get('.element-title').eq(0).should('contain', 'Footer')
+    cy.get('.element-title').eq(1).should('contain', 'Shared element')
+    cy.get('[aria-label="Select Shared element"]').should('exist')
+  })
+
+  it('keeps the files of the page when making content shared', () => {
+    let owner
+    const data = { file: { id: 'file-1', type: 'file' } }
+    const file = { id: 'file-1', path: 'draft.jpg', previews: { 500: 'draft-500.webp' } }
+    const mutate = cy.stub().resolves({ data: { addElement: { id: 'element-1', data: JSON.stringify(data) } } })
+    const item = { id: 'c1', type: 'heading', group: 'main', data }
+
+    mountList({ content: [item], assets: { 'file-1': file } }, { 'element:add': true, 'page:save': true }, { mutate }).then((mounted) => {
       owner = mounted.owner
       mounted.vm.share(0)
     })
 
     cy.wrap(null).should(() => {
-      const value = owner.elements
-
-      expect(value['element-1'].files[0].path).to.equal('draft.jpg')
-      expect(value['element-1'].files[0].previews).to.deep.equal({ 500: 'draft-500.webp' })
-      expect(owner.assets['file-1']).to.deep.equal(value['element-1'].files[0])
+      expect(owner.elements['element-1'].files).to.deep.equal([file])
       expect(owner.content[0]).to.deep.include({ id: 'c1', type: 'reference', refid: 'element-1' })
     })
   })

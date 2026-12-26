@@ -3,12 +3,11 @@
  */
 
 import gql from 'graphql-tag'
-import { FILE_FIELDS, normalizeFile } from './files'
+import { references } from './files'
 import { invalidateList } from './graphql'
 import { frozenParse } from './json'
 
 const ADD_ELEMENT = gql`
-  ${FILE_FIELDS}
   mutation ($input: ElementInput!) {
     addElement(input: $input) {
       id
@@ -18,9 +17,6 @@ const ADD_ELEMENT = gql`
       data
       editor
       updated_at
-      files {
-        ...CmsFileFields
-      }
     }
   }
 `
@@ -47,6 +43,12 @@ export const contentShare = {
   },
 
   methods: {
+    // the files of the shared element would be new ones in the page, which require the permission to see them
+    canUnshare(entry) {
+      const element = entry.type === 'reference' && this.elements[entry.refid]
+      return !!element && (this.user.can('file:view') || !references(element.data).length)
+    },
+
     share(idx) {
       if (!this.canSave || !this.user.can('element:add')) return this.messages.denied()
 
@@ -86,12 +88,10 @@ export const contentShare = {
         .then((result) => {
           const element = result.data.addElement
 
-          const files = (element.files || []).map(normalizeFile)
-
           element.data = frozenParse(element.data)
-          element.files = Object.freeze(files)
+          // the page editor already knows the files the user may see
+          element.files = Object.freeze(references(element.data).map((id) => this.edit?.assets?.[id]).filter(Boolean))
 
-          this.edit?.addAssets(files)
           this.edit?.addElements(element)
           invalidateList('elements')
 
@@ -136,6 +136,8 @@ export const contentShare = {
         this.messages.add(this.$gettext('Element is not shared'), 'error')
         return
       }
+
+      if (!this.canUnshare(entry)) return this.messages.denied()
 
       const element = this.elements[entry.refid]
       const copy = {

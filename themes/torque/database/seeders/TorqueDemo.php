@@ -967,7 +967,6 @@ class TorqueDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'torque::garage' => [
                 'type' => 'torque::garage',
-                'files' => [],
                 'data' => [
                     'name' => 'Kraft Autoservice',
                     'business-type' => 'AutoRepair',

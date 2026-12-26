@@ -200,12 +200,10 @@ abstract class AbstractDemo
         return [
             'logo' => [
                 'type' => 'logo',
-                'files' => [$logoId],
                 'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
             ],
             'logo-alternative' => [
                 'type' => 'logo-alternative',
-                'files' => [$logoId],
                 'data' => ['file' => ['id' => $logoId, 'type' => 'file']],
             ],
         ];
@@ -404,6 +402,11 @@ abstract class AbstractDemo
      */
     protected function storePage( Page $node, array $data, array $aux ) : PageView
     {
+        // adds the "files" lists to the entries
+        foreach( array_intersect_key( $aux, ['meta' => 1, 'config' => 1] ) as $section => $entries ) {
+            $aux[$section] = Validation::structured( $entries, $section, true );
+        }
+
         $data += ['theme' => $this->theme];
         $page = $node->variants()->create( $data + $aux + ['editor' => 'demo'] )->view;
 

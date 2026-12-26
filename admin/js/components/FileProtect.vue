@@ -6,6 +6,8 @@ import { useUserStore } from '../stores'
 
 export default {
   props: {
+    // the protection can't be changed, e.g. if the current one is unknown
+    disabled: { type: Boolean, default: false },
     labelled: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
     modelValue: { type: Boolean, default: false },
@@ -44,6 +46,7 @@ export default {
       <span class="protect-label">{{ $gettext('Protect access') }}</span>
       <!-- stays mounted while loading so it keeps the focus, toggling waits for the running move -->
       <v-switch
+        :disabled="disabled"
         :loading="loading"
         :readonly="loading"
         :model-value="modelValue"

@@ -254,7 +254,6 @@ SVG;
             'website' => Validation::entry( 'website', ['title' => 'Noa Lindqvist'], 'config' ),
             'aura::profile' => [
                 'type' => 'aura::profile',
-                'files' => [$fileId],
                 'data' => [
                     'name' => 'Noa Lindqvist',
                     'job' => 'Design Engineer',

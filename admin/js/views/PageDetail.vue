@@ -13,8 +13,7 @@ import { ask } from '../modal'
 import { detailVariants } from '../variants'
 import { detailBase, useDetail } from '../detail'
 import { realtime } from '../echo'
-import { FILE_FIELDS, fileMap } from '../files'
-import { references } from '../history'
+import { FILE_FIELDS, fileMap, usedFiles } from '../files'
 import { defineAsyncComponent, markRaw } from 'vue'
 import { frozenParse, safeParse } from '../json'
 import { setAccess } from '../pages'
@@ -60,17 +59,17 @@ const PAGE_DETAIL_FIELDS = `
   publish_at
   created_at
   editor
-  files {
+  files @include(if: $files) {
     ...CmsFileFields
   }
-  elements {
+  elements @include(if: $elements) {
     id
     type
     name
     data
     editor
     updated_at
-    files {
+    files @include(if: $files) {
       ...CmsFileFields
     }
   }
@@ -78,7 +77,7 @@ const PAGE_DETAIL_FIELDS = `
 
 const FETCH_PAGE = gql`
   ${FILE_FIELDS}
-  query($id: ID!, $lang: String, $access: Boolean!) {
+  query($id: ID!, $lang: String, $access: Boolean!, $elements: Boolean!, $files: Boolean!) {
     page(id: $id, lang: $lang) {
       id
       lang
@@ -102,7 +101,7 @@ const FETCH_PAGE = gql`
 
 const FETCH_PAGE_VERSIONS = gql`
   ${FILE_FIELDS}
-  query($id: ID!, $lang: String) {
+  query($id: ID!, $lang: String, $elements: Boolean!, $files: Boolean!) {
     page(id: $id, lang: $lang) {
       id
       versions {
@@ -291,7 +290,7 @@ export default {
     },
 
     // removes internal properties and data not defined by the schema of the elements,
-    // the referenced files are derived from the remaining data
+    // the server derives the "files" lists of the entries from the remaining data
     clean(data, type) {
       if (!data || !type) return data
 
@@ -303,10 +302,6 @@ export default {
           cleaned.data = Object.fromEntries(Object.entries(cleaned.data).filter(([name]) => {
             return fields[name] || (name.endsWith('-rel') && fields[name.slice(0, -4)]?.rel)
           }))
-        }
-
-        if (cleaned.data && cleaned.type !== 'reference') {
-          cleaned.files = references(cleaned.data)
         }
 
         return cleaned
@@ -346,18 +341,6 @@ export default {
       return true
     },
 
-    // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
-    fileIds(content, meta, config) {
-      const files = new Set()
-
-      for (const entry of [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]) {
-        for (const id of entry.files || []) files.add(id)
-        for (const file of this.elements[entry.refid]?.files || []) files.add(file.id)
-      }
-
-      return [...files]
-    },
-
     files(entries, elements = {}) {
       const map = fileMap(entries)
 
@@ -380,7 +363,9 @@ export default {
       const meta = this.clean(item.meta, 'meta')
       const config = this.clean(item.config, 'config')
       const content = this.clean(item.content, 'content')
-      const refids = new Set((item.content || []).map(block => block.refid).filter(Boolean))
+      const entries = [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]
+      // other elements can contain a "refid" too
+      const refids = new Set((item.content || []).filter(block => block.type === 'reference').map(block => block.refid))
 
       return markRaw({
         data: Object.freeze({
@@ -401,7 +386,7 @@ export default {
           content
         }),
         elements: Object.values(this.elements).filter(element => refids.has(element.id)),
-        files: this.used(this.fileIds(content, meta, config))
+        files: this.used(usedFiles(entries, this.elements))
       })
     },
 
@@ -653,9 +638,15 @@ export default {
       else this.restored = true
     },
 
-    // the latest version is fetched with the access rules if the user may see them
+    // the shared elements, files and, for the latest version, access rules are only fetched if the user may see them,
+    // the page can't be loaded otherwise
     variables(latest) {
-      return latest ? { lang: this.langParam, access: this.user.can('page:access') } : { lang: this.langParam }
+      return {
+        lang: this.langParam,
+        elements: this.user.can('element:view'),
+        files: this.user.can('file:view'),
+        ...(latest && { access: this.user.can('page:access') })
+      }
     },
 
     // files of the shared elements win over the version files
@@ -831,11 +822,11 @@ export default {
       <FieldsAside
         v-if="aside === 'editor' && editorElement"
         :actions="editorActions && canWrite('save')"
-        :element="editorElement.type === 'reference' ? elements[editorElement.refid] : editorElement"
+        :element="editorElement.type === 'reference' && elements[editorElement.refid] || editorElement"
         :entry="editorElement"
         :lang="item.lang"
         :preview-size="previewSize"
-        :readonly="!canWrite('save') || !!editorElement.refid"
+        :readonly="!canWrite('save') || editorElement.type === 'reference'"
         :save-count="savecnt"
         @close="drawer.aside = false"
         @edit="editorSelect"

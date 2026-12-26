@@ -69,7 +69,8 @@ export default {
 
     blockLabel(card, block) {
       const item = block.after || block.before
-      const element = Object.values((block.after ? card.after : card.before).elements || {}).find(element => element.id === item?.refid)
+      // other elements can contain a "refid" too
+      const element = item?.type === 'reference' && Object.values((block.after ? card.after : card.before).elements || {}).find(element => element.id === item.refid)
       const title = plaintext(element?.name || item?.data?.title || item?.data?.text || '').replace(/\s+/g, ' ').slice(0, MAX_TITLE_LENGTH)
       const type = item?.type === 'reference' ? this.$gettext('Shared element')
         : item?.type ? this.typeLabel(this.schemas.content?.[item.type]?.label || item.type) : this.$gettext('Content block')

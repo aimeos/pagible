@@ -95,7 +95,8 @@ class Pages
                 'meta' => $input['meta'] ?? [],
                 'config' => $input['config'] ?? [],
             ];
-            $refs = Refs::page( $aux, $user );
+            Refs::checkPage( $aux, $user );
+            $refs = Refs::page( $aux );
 
             $page = new PageView();
             $page->setUniqueIds();
@@ -218,7 +219,7 @@ class Pages
         // the copies are mostly inserted in bulk, so all of them are indexed once after the transaction including their access rules
         // the lock is released after copying, its lifetime only protects large subtrees until then
         [$copy, $ids] = Scout::mute( [PageView::class], fn() => DB::lockedTransaction(
-            fn() => ( new PageCopy( $this->create( ... ), $editor, $user ) )->tree( $id, $ref, $parent ), 300
+            fn() => ( new PageCopy( $this->create( ... ), $editor ) )->tree( $id, $ref, $parent ), 300
         ) );
 
         Scout::index( PageView::class, $ids );

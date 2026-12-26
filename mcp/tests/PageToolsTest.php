@@ -382,10 +382,19 @@ class PageToolsTest extends McpTestAbstract
             'content' => [
                 ['type' => 'text', 'group' => 'main', 'data' => ['text' => 'Content']],
             ],
-            'meta' => $this->meta( 'SEO description' ),
+            'meta' => $this->meta( 'SEO description' ) + [
+                'canonical' => ['type' => 'canonical', 'data' => ['url' => 'https://example.com/']],
+            ],
+            'config' => ['logo' => ['type' => 'logo', 'data' => ['title' => 'Logo']]],
         ] );
 
         $response->assertOk()->assertSee( ['Full page', 'nav-start'] );
+
+        $aux = PageView::where( 'name', 'Full page' )->firstOrFail()->latest->aux;
+
+        $this->assertSame( 'SEO description', $aux->meta->{'meta-tags'}->data->description );
+        $this->assertSame( 'https://example.com/', $aux->meta->canonical->data->url );
+        $this->assertSame( 'Logo', $aux->config->logo->data->title );
     }
 
 
@@ -432,6 +441,28 @@ class PageToolsTest extends McpTestAbstract
         ] );
 
         $response->assertOk()->assertSee( ['Updated Home'] );
+    }
+
+
+    public function testSavePageRejectsInvalidEntries()
+    {
+        $page = PageView::where( 'name', 'Home' )->first();
+        $entries = [
+            'expected type and data' => ['canonical' => ['type' => 'canonical', 'data' => [], 'other' => 1]],
+            'key and type must match' => ['canonical' => ['type' => 'robots', 'data' => []]],
+            'data must be an object' => ['canonical' => ['type' => 'canonical', 'data' => 'text']],
+        ];
+
+        foreach( $entries as $message => $meta )
+        {
+            CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\SavePage::class, [
+                'id' => $page->id,
+                'latest_id' => $page->latest_id,
+                'meta' => $meta,
+            ] )->assertStructuredContent( ['error' => 'Invalid meta entry "canonical": ' . $message] );
+        }
+
+        $this->assertSame( $page->latest_id, $page->refresh()->latest_id );
     }
 
 
@@ -1003,7 +1034,6 @@ class PageToolsTest extends McpTestAbstract
             'meta-tags' => [
                 'type' => 'meta-tags',
                 'data' => ['description' => $description],
-                'files' => [],
             ],
         ];
     }

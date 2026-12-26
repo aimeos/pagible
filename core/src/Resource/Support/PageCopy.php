@@ -19,7 +19,6 @@ use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\Version;
 use Aimeos\Cms\Tenancy;
 use Aimeos\Nestedset\NestedSet;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 
 
@@ -56,9 +55,8 @@ final class PageCopy
      *
      * @param \Closure(PageView, string|null, string|null): Page $create Inserts the copy of the root page before the sibling or below the parent page
      * @param string $editor Name of the editor
-     * @param Authenticatable|null $user Authenticated user for the references of variants without versions
      */
-    public function __construct( private \Closure $create, private string $editor, private ?Authenticatable $user )
+    public function __construct( private \Closure $create, private string $editor )
     {
     }
 
@@ -190,7 +188,7 @@ final class PageCopy
         $refs = $version ? [
             'files' => $version->files->pluck( 'id' )->all(),
             'elements' => $version->elements->pluck( 'id' )->all(),
-        ] : Refs::page( $aux, $this->user );
+        ] : Refs::page( $aux );
 
         return [$data, $aux, $refs];
     }

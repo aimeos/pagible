@@ -35,6 +35,7 @@ use Aimeos\Cms\Jobs\PruneVersions;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Publication;
 use Aimeos\Cms\Resource\BulkResult;
+use Aimeos\Cms\Resource\Support\PageRows;
 use Aimeos\Cms\Facades\Elements;
 use Aimeos\Cms\Facades\Files as FileResource;
 use Aimeos\Cms\Facades\Pages;
@@ -198,6 +199,46 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageOnlyChecksNewReferences()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $element = Element::firstOrFail();
+        $shared = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Other', 'data' => ['text' => 'Other']], $this->user );
+        $user = new \App\Models\User( [
+            'name' => 'Restricted page editor',
+            'cmsperms' => ['page:view', 'page:save'],
+        ] );
+
+        $image = fn( File $file ) => ['type' => 'image', 'data' => ['file' => ['id' => $file->id, 'type' => 'file']]];
+        $ref = fn( Element $element ) => ['type' => 'reference', 'refid' => $element->id, 'group' => 'main'];
+        $heading = ['type' => 'heading', 'data' => ['title' => 'Changed']];
+
+        $page = $this->page( [$image( $file ), $ref( $element )] );
+        $page = Pages::save( $page->id, ['content' => [$heading, $ref( $element ), $image( $file )]], $user, $page->latest_id );
+
+        $this->assertSame( 'Changed', $page->latest->aux->content[0]->data->title );
+        $this->assertSame( [$file->id], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+        $this->assertSame( [$element->id], $page->latest->elements()->pluck( 'cms_elements.id' )->all() );
+
+        foreach( [$image( $other ), $ref( $shared )] as $entry )
+        {
+            $content = [$image( $file ), $ref( $element ), $entry];
+            $this->assertThrows( fn() => Pages::save( $page->id, ['content' => $content], $user ), PermissionException::class );
+        }
+
+        // the "refid" of other elements isn't a reference
+        $entry = ['id' => 'other', 'type' => 'heading', 'data' => ['title' => 'Other'], 'refid' => $shared->id, 'group' => 'main'];
+        $page = Pages::save( $page->id, ['content' => [$image( $file ), $ref( $element ), $entry]], $user );
+        $this->assertSame( [$element->id], $page->latest->elements()->pluck( 'cms_elements.id' )->all() );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$ref( $shared )]], $user ), PermissionException::class );
+
+        // removed references are new ones afterwards
+        $page = Pages::save( $page->id, ['content' => [$heading]], $user );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$image( $file )]], $user ), PermissionException::class );
+        $this->assertThrows( fn() => Pages::save( $page->id, ['content' => [$ref( $element )]], $user ), PermissionException::class );
+    }
+
+
     public function testSavePageKeepsRemovedReferencesRemoved()
     {
         $file = File::where( 'mime', 'like', 'image/%' )->firstOrFail();
@@ -219,6 +260,52 @@ class ResourceTest extends CoreTestAbstract
         // the removal is reported, so the block is removed from the open editor too
         $this->assertSame( ['b'], array_keys( $page->changed['content'] ) );
         $this->assertNull( $page->changed['content']['b']['current'] );
+    }
+
+
+    public function testSavePageKeepsFilesOnlyListed()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $element = Element::firstOrFail();
+        $page = $this->page( [] );
+
+        // imported articles can have a preview file which isn't part of their data, the lists of references aren't used
+        $aux = (array) $page->latest->aux;
+        $aux['content'] = [
+            ['id' => 'a', 'type' => 'article', 'group' => 'main', 'data' => ['text' => 'Intro'], 'files' => [$file->id]],
+            ['id' => 'b', 'type' => 'reference', 'group' => 'main', 'refid' => $element->id, 'files' => [$other->id]],
+        ];
+        PageRows::addVersion( $page, (array) $page->latest->data, $aux, 'import', ['files' => [$file->id], 'elements' => [$element->id]] );
+
+        $meta = ['meta-tags' => ['type' => 'meta-tags', 'data' => ['description' => 'Changed']]];
+        $page = Pages::save( $page->id, ['meta' => $meta], $this->user );
+
+        $this->assertSame( [$file->id], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+    }
+
+
+    public function testSaveElementOnlyChecksNewReferences()
+    {
+        [$file, $other] = File::where( 'mime', 'like', 'image/%' )->limit( 2 )->get()->all();
+        $data = fn( File $file, string $text ) => ['file' => ['id' => $file->id, 'type' => 'file'], 'text' => $text];
+        $user = new \App\Models\User( [
+            'name' => 'Restricted element editor',
+            'cmsperms' => ['element:view', 'element:save'],
+        ] );
+
+        $element = Elements::add( [
+            'lang' => 'en', 'type' => 'image-text', 'name' => 'Shared image', 'data' => $data( $file, 'Text' ),
+        ], $this->user );
+        $element = Elements::save( $element->id, ['data' => $data( $file, 'Changed' )], $user, $element->latest_id );
+
+        $this->assertSame( 'Changed', $element->latest->data->data->text );
+        $this->assertSame( [$file->id], $element->latest->files()->pluck( 'cms_files.id' )->all() );
+
+        $this->assertThrows( fn() => Elements::save( $element->id, ['data' => $data( $other, 'Other' )], $user ), PermissionException::class );
+
+        // removed files are new ones afterwards
+        $element = Elements::save( $element->id, ['data' => ['text' => 'No file']], $user );
+        $this->assertThrows( fn() => Elements::save( $element->id, ['data' => $data( $file, 'Restored' )], $user ), PermissionException::class );
     }
 
 
@@ -397,7 +484,7 @@ class ResourceTest extends CoreTestAbstract
     public function testAddPageRejectsCompactMeta()
     {
         $this->expectException( Exception::class );
-        $this->expectExceptionMessage( 'expected type, data and files' );
+        $this->expectExceptionMessage( 'expected type and data' );
 
         Pages::add( [
             'lang' => 'en', 'name' => 'Invalid', 'title' => 'Invalid', 'path' => 'invalid-meta',

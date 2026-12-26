@@ -9,17 +9,21 @@ namespace Tests;
 
 use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Exception;
+use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Translation\Hashes;
 use Aimeos\Cms\Facades\Elements;
 use Aimeos\Cms\Facades\Pages;
 use Aimeos\Cms\Facades\Variants;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Utils;
+use Aimeos\Cms\Models\Element;
+use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\Version;
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -228,6 +232,51 @@ class SyncTest extends CoreTestAbstract
 
         // the copied path gets the translated slug
         $this->assertEquals( Utils::slugify( '[de] ' . str_replace( '-', ' ', $page->path ) ), $de->latest->data->path );
+    }
+
+
+    public function testTranslateWithoutReferencePermissions()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+        $element = Element::firstOrFail();
+        $content = [
+            ['id' => 'el1', 'type' => 'image', 'group' => 'main', 'data' => ['file' => ['id' => $file->id, 'type' => 'file']]],
+            ['id' => 'el2', 'type' => 'reference', 'group' => 'main', 'refid' => $element->id],
+        ];
+        $page = $this->page( $content );
+        $user = new \App\Models\User( [
+            'name' => 'Translator', 'email' => 'translator@testbench', 'password' => 'secret',
+            'cmsperms' => array_values( array_diff( \Aimeos\Cms\Permission::all(), ['file:view', 'element:view'] ) ),
+        ] );
+
+        // the references are taken over from the source for new and existing variants
+        foreach( ['First', 'Second'] as $title )
+        {
+            Pages::save( $page->id, ['title' => $title], $this->user );
+            $de = Variants::translate( $page->id, 'de', $user, $this->translator() );
+
+            $this->assertSame( '[de] ' . $title, $de->latest->data->title );
+            $this->assertSame( [$file->id], $de->latest->files()->pluck( 'cms_files.id' )->all() );
+            $this->assertSame( [$element->id], $de->latest->elements()->pluck( 'cms_elements.id' )->all() );
+        }
+
+        // the translation state is saved together with the new version
+        Pages::save( $page->id, ['title' => 'Third'], $this->user );
+        $updates = 0;
+        DB::connection( config( 'cms.db' ) )->listen( function( $query ) use ( &$updates ) {
+            $updates += (int) preg_match( '/^update \W?cms_page_variants\W/i', $query->sql );
+        } );
+        Variants::translate( $page->id, 'de', $user, $this->translator() );
+
+        $this->assertSame( 1, $updates );
+        $this->assertFalse( PageVariant::where( 'page_id', $page->id )->where( 'lang', 'de' )->value( 'stale' ) );
+
+        // but users can't add references to the variant themselves
+        $other = File::where( 'id', '!=', $file->id )->firstOrFail();
+        $content[0]['data']['file']['id'] = $other->id;
+
+        $this->expectException( PermissionException::class );
+        Variants::save( $page->id, 'de', ['content' => $content], $user );
     }
 
 

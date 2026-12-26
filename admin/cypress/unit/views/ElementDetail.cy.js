@@ -115,6 +115,23 @@ describe('ElementDetail', () => {
     })
   })
 
+  it('only fetches the files if the user may see them', () => {
+    for (const files of [true, false]) {
+      const query = Cypress.sinon.stub().resolves({ data: { element: { id: '1', latest: { id: 'v1', data: '{"name":"Loaded"}' }, versions: [] } } })
+
+      mountDetail({ 'element:view': true, 'file:view': files }, {}, { query }).then(({ wrapper }) => {
+        const vm = wrapper.findComponent(ElementDetail).vm
+
+        cy.wrap(null).should(() => expect(vm.item.name).to.equal('Loaded'))
+        cy.then(() => vm.versions('1'))
+        cy.then(() => {
+          expect(query.firstCall.args[0].variables).to.deep.equal({ id: '1', files })
+          expect(query.lastCall.args[0].variables).to.deep.equal({ id: '1', files })
+        })
+      })
+    }
+  })
+
   it('names the unnamed element before saving it', () => {
     const latest = { id: 'v2', published: false, created_at: '2026-10-20T10:00:00Z' }
     const mutate = cy.stub().resolves({ data: { saveElement: { latest } } })

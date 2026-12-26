@@ -29,11 +29,9 @@ function mountFile(props = {}, perms = {}, apollo = {}, edit = null) {
       props: { config: {}, ...rest },
       global: {
         provide: { edit: assets ? { assets, addAssets: cy.stub(), ...edit } : edit },
+        // the user is known before the fields are shown
+        plugins: [{ install: () => (useUserStore().me = { permission: { 'file:add': true, ...perms } }) }],
       }
-    })
-    .then(() => {
-      const user = useUserStore()
-      user.me = { permission: { 'file:add': true, ...perms } }
     })
 }
 
@@ -372,6 +370,44 @@ describe('File', () => {
     const onError = cy.spy().as('error')
     mountFile({ config: {}, onError })
     cy.get('@error').should('have.been.calledWith', false)
+  })
+
+  it('keeps required files the user may not see', () => {
+    const onError = cy.spy().as('error')
+    const onUpdate = cy.spy().as('update')
+
+    mountFile({ assets: {}, modelValue: { id: '9', type: 'file' }, config: { type: 'image', required: true }, onError, 'onUpdate:modelValue': onUpdate })
+    cy.get('@error').should('have.been.called').its('lastCall').should('have.been.calledWith', false)
+    cy.get('.file-preview').should('be.disabled').and('contain', 'File').and('have.attr', 'aria-label', 'Edit File').find('.v-icon').should('exist')
+    cy.get('.btn-upload').should('not.exist')
+    cy.get('@update').should('not.have.been.called').then(() => {
+      Cypress.vueWrapper.findComponent(FileField).vm.remove()
+      expect(onUpdate).to.have.been.calledWith(null)
+    })
+    cy.get('@error').its('lastCall').should('have.been.calledWith', true)
+  })
+
+  it('does not change the protection of files the user may not see', () => {
+    const addAssets = cy.stub()
+    const mutate = cy.stub()
+
+    mountFile({ assets: {}, modelValue: { id: '9', type: 'file' } }, { 'file:relocate': true }, { mutate }, { addAssets })
+    cy.get('.protect input').should('be.disabled').then(async () => {
+      const vm = Cypress.vueWrapper.findComponent(FileField).vm
+
+      await vm.setProtect(true)
+      await vm.setProtect(false)
+      expect(mutate).not.to.have.been.called
+      expect(addAssets).not.to.have.been.called
+      expect(vm.protect).to.equal(false)
+    })
+  })
+
+  it('reports required files which are missing if the user may see files', () => {
+    const onError = cy.spy().as('error')
+
+    mountFile({ assets: {}, modelValue: { id: '9', type: 'file' }, config: { required: true }, onError }, { 'file:view': true })
+    cy.get('@error').its('lastCall').should('have.been.calledWith', true)
   })
 
   it('shows the file icon when file is loaded', () => {

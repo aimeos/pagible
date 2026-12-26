@@ -497,7 +497,6 @@ PHP ),
         ] + $this->logos( $fileId ) + [
             'manual::project' => [
                 'type' => 'manual::project',
-                'files' => [],
                 'data' => [
                     'name' => 'Waypoint',
                     'version' => 'v2.4',

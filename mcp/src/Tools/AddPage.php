@@ -19,7 +19,7 @@ use Laravel\Mcp\Request;
 
 #[Name('add-page')]
 #[Title('Create a new page within the page tree')]
-#[Description('Creates a new page in the page tree. Requires name (max 50 chars), title (max 100 chars), content (array of {type, data} objects — use get-schemas for types), and canonical meta entries with meta-tags.data.description for SEO. Meta and config entries must contain type, data, and files. Files and shared elements are attached automatically. Optional: lang (ISO code like "en", the source language, defaults to the application locale), config, to, tag, theme, type, domain, path, cache (minutes), parent_id, ref. Returns the created page as JSON, including the latest_id to pass to save-page when editing it.')]
+#[Description('Creates a new page in the page tree. Requires name (max 50 chars), title (max 100 chars), content (array of {type, data} objects — use get-schemas for types), and canonical meta entries with meta-tags.data.description for SEO. Meta and config entries must contain type and data. Files and shared elements are attached automatically. Optional: lang (ISO code like "en", the source language, defaults to the application locale), config, to, tag, theme, type, domain, path, cache (minutes), parent_id, ref. Returns the created page as JSON, including the latest_id to pass to save-page when editing it.')]
 class AddPage extends Tool
 {
     protected const PERMISSIONS = ['page:add'];
@@ -54,6 +54,8 @@ class AddPage extends Tool
         $v['path'] = $v['path'] ?? Utils::slugify( $v['title'] );
         // Raw input preserves the element order, see SavePage
         $v['content'] = $request->get( 'content' );
+        // validate() only returns the entries which have own rules
+        $v['meta'] = $request->get( 'meta' );
         $v['status'] = 0;
 
         $input = array_diff_key( $v, array_flip( ['parent_id', 'ref'] ) );
@@ -104,10 +106,10 @@ class AddPage extends Tool
                 ->description( 'Content elements. Use get-schemas for available types and fields.' )
                 ->required(),
             'meta' => $schema->object()
-                ->description( 'Canonical meta entries keyed by type. Every entry must contain matching type, data, and files. Must include meta-tags.data.description (150-160 chars).' )
+                ->description( 'Canonical meta entries keyed by type. Every entry must contain matching type and data. Must include meta-tags.data.description (150-160 chars).' )
                 ->required(),
             'config' => $schema->object()
-                ->description( 'Canonical configuration entries keyed by type. Every entry must contain matching type, data, and files.' ),
+                ->description( 'Canonical configuration entries keyed by type. Every entry must contain matching type and data.' ),
             'to' => $schema->string()
                 ->description( 'Redirect URL. If set, the page redirects to this URL instead of rendering content.' ),
             'tag' => $schema->string()

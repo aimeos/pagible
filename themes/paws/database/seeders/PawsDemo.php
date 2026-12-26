@@ -580,7 +580,6 @@ class PawsDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'paws::clinic' => [
                 'type' => 'paws::clinic',
-                'files' => [],
                 'data' => [
                     'name' => 'Alsterpark Vets',
                     'business-type' => 'VeterinaryCare',

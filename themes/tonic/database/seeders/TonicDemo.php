@@ -831,7 +831,6 @@ class TonicDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'tonic::bar' => [
                 'type' => 'tonic::bar',
-                'files' => [],
                 'data' => [
                     'name' => 'Brass Hour',
                     'business-type' => 'BarOrPub',

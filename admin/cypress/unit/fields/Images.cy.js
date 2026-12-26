@@ -341,6 +341,28 @@ describe('Images', () => {
     cy.get('@open').should('have.been.calledOnce')
   })
 
+  it('only moves and removes images whose files have been deleted', () => {
+    const onUpdate = cy.spy().as('update')
+
+    mountImages({
+      modelValue: [{ id: '9', type: 'file' }, { id: '1', type: 'file' }],
+      assets: imageAssets,
+      'onUpdate:modelValue': onUpdate
+    }, { 'file:view': true }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+      cy.stub(vm.viewStack, 'openView').as('openView')
+
+      expect(vm.editable(vm.images[0])).to.equal(false)
+      expect(vm.editable(vm.images[1])).to.equal(true)
+    })
+
+    cy.get('.image-preview').first().should('have.class', 'static').and('not.be.disabled').click()
+    cy.get('.image-preview').last().should('not.have.class', 'static')
+    cy.get('.image-preview').first().trigger('keydown', { key: 'ArrowRight', altKey: true })
+    cy.get('@update').should('have.been.calledWith', [{ id: '1', type: 'file' }, { id: '9', type: 'file' }])
+    cy.get('@openView').should('not.have.been.called')
+  })
+
   it('uses a native button for each editable image preview', () => {
     mountImages({
       modelValue: [{ id: '1', type: 'file' }],
@@ -491,15 +513,14 @@ describe('Images', () => {
       assets: imageAssets,
       'onUpdate:modelValue': onUpdate
     }).then(({ wrapper }) => {
-      expect(wrapper.findComponent(ImagesField).vm.missing).to.deep.equal(['3'])
       wrapper.findComponent(ImagesField).vm.remove(0)
     })
 
-    cy.get('.image').should('have.length', 1)
+    cy.get('.image').should('have.length', 2)
     cy.get('@update').should('have.been.calledWith', [{ id: '3', type: 'file' }, { id: '2', type: 'file' }])
   })
 
-  it('keeps not loaded files after the image preceding them', () => {
+  it('moves images past files which are not loaded', () => {
     const onUpdate = cy.spy().as('update')
 
     mountImages({
@@ -510,8 +531,71 @@ describe('Images', () => {
 
     cy.get('.image .image-preview').first().focus().trigger('keydown', { key: 'ArrowRight', altKey: true })
     cy.get('@update').should('have.been.calledOnceWith', [
-      { id: '2', type: 'file' }, { id: '1', type: 'file' }, { id: '3', type: 'file' }
+      { id: '3', type: 'file' }, { id: '1', type: 'file' }, { id: '2', type: 'file' }
     ])
+  })
+
+  it('shows and removes files the user may not see', () => {
+    const onUpdate = cy.spy().as('update')
+
+    mountImages({
+      config: { max: 2 },
+      modelValue: [{ id: '8', type: 'file' }, { id: '9', type: 'file' }],
+      assets: {},
+      'onUpdate:modelValue': onUpdate
+    }).then(({ wrapper }) => {
+      cy.get('.image .image-preview').should('have.length', 2).first()
+        .should('have.attr', 'aria-label', 'Edit File').find('.v-icon').should('exist')
+      cy.get('.add').should('not.exist')
+      cy.then(() => wrapper.findComponent(ImagesField).vm.remove(0))
+    })
+
+    cy.get('@update').should('have.been.calledOnceWith', [{ id: '9', type: 'file' }])
+    cy.get('.add').should('exist')
+  })
+
+  it('does not change the protection of files the user may not see', () => {
+    const mutate = cy.stub()
+
+    mountImages({
+      modelValue: [{ id: '1', type: 'file' }, { id: '9', type: 'file' }],
+      assets: { '1': { ...imageAssets['1'], disk: 'private' } }
+    }, { 'file:relocate': true }, { mutate }).then(async ({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+
+      await vm.setProtect(true)
+      await vm.setProtect(false)
+      expect(mutate).not.to.have.been.called
+      expect(vm.protect).to.equal(false)
+    })
+    cy.get('.protect input').should('be.disabled').and('not.be.checked')
+  })
+
+  it('only protects the loaded files', () => {
+    const mutate = cy.stub().resolves({ data: { relocateFile: [{ id: '1', disk: 'private' }] } })
+
+    mountImages({
+      modelValue: [{ id: '1', type: 'file' }, { id: '9', type: 'file' }],
+      assets: imageAssets
+    }, { 'file:relocate': true, 'file:view': true }, { mutate }).then(({ wrapper }) => {
+      const vm = wrapper.findComponent(ImagesField).vm
+
+      cy.wrap(null).then(() => vm.setProtect(true)).then(() => {
+        expect(mutate).to.have.been.calledOnce
+        expect(mutate.firstCall.args[0].variables.id).to.deep.equal(['1'])
+        expect(vm.images[1]).to.deep.equal({ id: '9' })
+        expect(vm.allPrivate).to.equal(true)
+      })
+    })
+  })
+
+  it('does not register dropped files without data in the assets', () => {
+    const addAssets = cy.stub()
+
+    mountImages({ modelValue: [{ id: '9', type: 'file' }], assets: {} }, {}, {}, { addAssets }).then(({ wrapper }) => {
+      wrapper.findComponent(ImagesField).vm.dropped({ newIndex: 0 })
+      expect(addAssets).not.to.have.been.called
+    })
   })
 
   it('shows files when their assets are loaded later', () => {
@@ -523,9 +607,10 @@ describe('Images', () => {
     }
 
     cy.mount(Host, { global: { provide: { edit: { get assets() { return assets.value }, addAssets: cy.stub() } } } })
-    cy.get('.image').should('have.length', 1)
-    cy.then(() => { assets.value = imageAssets })
     cy.get('.image').should('have.length', 2)
+    cy.get('.image .v-img').should('have.length', 1)
+    cy.then(() => { assets.value = imageAssets })
+    cy.get('.image .v-img').should('have.length', 2)
     cy.get('@update').should('not.have.been.called')
   })
 

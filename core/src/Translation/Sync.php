@@ -511,14 +511,13 @@ class Sync
      * @param PageView $page Page with the variant
      * @param array<string, string> $hashes Hashes by key
      * @param bool $stale If the variant needs an update
-     * @param bool $index FALSE if the variant is reindexed by the caller anyway
      * @return PageView Same page with the new hashes and stale flag
      */
-    public static function state( PageView $page, array $hashes, bool $stale, bool $index = true ) : PageView
+    public static function state( PageView $page, array $hashes, bool $stale ) : PageView
     {
         $page->variant()->update( ['hashes' => json_encode( (object) $hashes ), 'stale' => $stale] );
 
-        if( $index && (bool) $page->stale !== $stale ) {
+        if( (bool) $page->stale !== $stale ) {
             self::reindex( [(string) $page->variant_id] );
         }
 

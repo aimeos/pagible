@@ -406,7 +406,6 @@ class BloomDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'bloom::florist' => [
                 'type' => 'bloom::florist',
-                'files' => [],
                 'data' => [
                     'name' => 'Fern & Peony',
                     'street-address' => 'Bahrenfelder Straße 142',

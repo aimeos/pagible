@@ -351,7 +351,6 @@ class VoltDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'volt::business' => [
                 'type' => 'volt::business',
-                'files' => [],
                 'data' => [
                     'name' => 'Kestrelwire Electrical Ltd',
                     'business-type' => 'Electrician',

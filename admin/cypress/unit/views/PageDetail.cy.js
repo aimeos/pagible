@@ -1,10 +1,12 @@
 import { h, reactive, toRaw } from 'vue'
 import { apolloClient } from '../../../js/graphql'
 import { CHANGED, emit, on } from '../../../js/echo'
+import FileField from '../../../js/fields/File.vue'
+import { usedFiles } from '../../../js/files'
 import PageDetail from '../../../js/views/PageDetail.vue'
 import { sections } from '../../../js/history'
 import { dismiss, modal } from '../../../js/modal'
-import { useChatStore, useMessageStore, usePluginStore, useTranslationStore, useUserStore } from '../../../js/stores'
+import { useChatStore, useMessageStore, usePluginStore, useSchemaStore, useTranslationStore, useUserStore } from '../../../js/stores'
 import '../../../js/assets/base.css'
 
 const stubs = {
@@ -74,11 +76,12 @@ const subpanels = {
   settings: { label: 'Settings', component: { template: '<div />' } },
 }
 
-function mountDetail(perms = {}, item = {}, apollo = {}, page = {}) {
+function mountDetail(perms = {}, item = {}, apollo = {}, page = {}, components = null) {
   return cy.mount(PageDetail, {
     props: { initial: reactive({ ...baseItem, ...item }) },
     global: {
-      stubs,
+      // the real sidebar is used with the passed field components
+      stubs: components ? (({ FieldsAside, ...rest }) => rest)(stubs) : stubs,
       mocks: {
         $apollo: {
           query: () => Promise.resolve({ data: {} }),
@@ -88,7 +91,8 @@ function mountDetail(perms = {}, item = {}, apollo = {}, page = {}) {
         },
       },
       plugins: [{
-        install() {
+        install(app) {
+          for (const name in components) app.component(name, components[name])
           const user = useUserStore()
           user.me = { permission: perms }
           usePluginStore().subpanels = { page }
@@ -112,6 +116,10 @@ describe('PageDetail', () => {
       expect(vm.assets[file.id]).to.deep.equal(file)
       expect(vm.item.content[0].refid).to.equal(element.id)
       expect(vm.historyCurrent().elements.map(element => element.name)).to.deep.equal(['Shared campaign'])
+
+      // other elements can contain a "refid" too
+      vm.item.content = [{ id: 'a', type: 'heading', data: { title: 'Own' }, refid: element.id }]
+      expect(vm.historyCurrent().elements).to.deep.equal([])
     })
   })
 
@@ -124,6 +132,61 @@ describe('PageDetail', () => {
 
       vm.load({ lang: 'de', variants: [], latest: { data: '{"name":"Home","lang":"fr"}', aux: '{}' } })
       expect(vm.item.lang).to.equal('fr')
+    })
+  })
+
+  it('only fetches the shared elements, files and access rules the user may see', () => {
+    const latest = { id: 'v1', data: '{"name":"Home","lang":"en"}', aux: '{"content":[{"id":"c1","type":"reference","refid":"e1"}]}' }
+    const query = Cypress.sinon.stub().resolves({ data: { page: { id: '1', lang: 'en', variants: [], latest } } })
+
+    mountDetail({ 'page:view': true, 'file:view': true }, {}, { query })
+    cy.wrap(null).should(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+      expect(query.firstCall.args[0].variables).to.include({ access: false, elements: false, files: true })
+      expect(vm.item.name).to.equal('Home')
+      expect(vm.item.latestId).to.equal('v1')
+      expect(vm.item.content[0].refid).to.equal('e1')
+    })
+
+    // the reference itself is shown in the sidebar if its shared element isn't available
+    cy.then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+      vm.editElement(vm.item.content[0])
+    })
+    cy.get('.fields-aside-stub').should('exist')
+    cy.then(() => {
+      const aside = Cypress.vueWrapper.findComponent('.fields-aside-stub')
+      expect(aside.vm.$attrs.element).to.include({ refid: 'e1' })
+    })
+  })
+
+  it('saves pages with required files the user may not see', () => {
+    const file = { id: 'f1', type: 'file' }
+    const latest = { id: 'v1', data: '{"name":"Home","lang":"en"}', aux: JSON.stringify({ content: [{ id: 'c1', type: 'image', group: 'main', data: { file } }] }) }
+    const query = cy.stub().resolves({ data: { page: { id: '1', lang: 'en', variants: [], latest } } })
+    const mutate = cy.stub().resolves({ data: { savePage: { latest: { id: 'v2', published: false, created_at: '2026-12-26T12:00:00Z' } } } })
+
+    // the real sidebar with the real file field
+    mountDetail({ 'page:view': true, 'page:save': true }, {}, { query, mutate }, {}, { Image: FileField })
+    cy.wrap(null).should(() => expect(Cypress.vueWrapper.findComponent(PageDetail).vm.item.latestId).to.equal('v1'))
+    cy.then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+
+      useSchemaStore().content = { image: { fields: { file: { type: 'image', required: true } } } }
+      vm.editElement(vm.item.content[0])
+    })
+    cy.get('.file-field .file-preview').should('be.disabled')
+    cy.then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+
+      expect(vm.hasError).not.to.equal(true)
+      vm.item.title = 'Changed'
+      vm.markChanged('page')
+      return vm.save(true)
+    }).then(() => {
+      expect(mutate).to.have.been.calledOnce
+      const [entry] = JSON.parse(mutate.firstCall.args[0].variables.input.content)
+      expect(entry.data.file).to.deep.equal(file)
     })
   })
 
@@ -255,6 +318,29 @@ describe('PageDetail', () => {
     cy.get('.aside-count-stub').should('exist')
     cy.contains('.detail-tabs .v-tab', 'Editor').click()
     cy.get('.fields-aside-stub').should('exist')
+  })
+
+  it('only shows the shared element of references in the editor sidebar', () => {
+    const shared = { id: 'shared-1', type: 'text', data: { text: 'Shared' } }
+
+    mountDetail({ 'page:save': true }).then(async () => {
+      const wrapper = Cypress.vueWrapper.findComponent(PageDetail)
+      const aside = () => wrapper.findComponent('.fields-aside-stub').vm.$attrs
+      const vm = wrapper.vm
+
+      vm.elements = { [shared.id]: shared }
+
+      vm.editElement({ id: 'a', type: 'reference', refid: shared.id })
+      await vm.$nextTick()
+      expect(aside().element.id).to.equal(shared.id)
+      expect(aside().readonly).to.equal(true)
+
+      // other elements can contain a "refid" too
+      vm.editElement({ id: 'b', type: 'heading', data: { title: 'Own' }, refid: shared.id })
+      await vm.$nextTick()
+      expect(aside().element.id).to.equal('b')
+      expect(aside().readonly).to.equal(false)
+    })
   })
 
   it('adds and removes content entries from the sidebar by the edit context', () => {
@@ -583,7 +669,7 @@ describe('PageDetail', () => {
       })
     })
 
-    it('derives the files of the entries from their remaining data', () => {
+    it('finds the files of the remaining data instead of the listed ones', () => {
       mountDetail().then(() => {
         const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
         vm.schemas.content = {
@@ -608,30 +694,7 @@ describe('PageDetail', () => {
         ], 'content')
         const meta = vm.clean({ seo: { type: 'seo', data: { image: { id: 'new', type: 'file' } }, files: ['old'] } }, 'meta')
 
-        expect(content[0].files).to.deep.equal(['shared', 'pasted'])
-        expect(content[1]).not.to.have.property('files')
-        expect(meta.seo.files).to.deep.equal(['new'])
-      })
-    })
-
-    it('saves the files derived from the data instead of the stale lists', () => {
-      const mutate = cy.stub().resolves({ data: { savePage: { id: '1', latest: { id: 'v2', published: false, data: '{}', created_at: '2026-01-01 00:00:00' } } } })
-      const item = {
-        content: [{ id: 'c1', type: 'hero', group: 'main', data: { cards: [] }, files: ['removed'] }],
-        meta: { seo: { type: 'seo', data: { image: { id: 'new', type: 'file' } }, files: [] } },
-      }
-
-      mountDetail({ 'page:save': true }, item, { mutate }).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        vm.schemas.content = { hero: { fields: { cards: { type: 'items' } } } }
-        vm.schemas.meta = { seo: { fields: { image: { type: 'image' } } } }
-        vm.dirty = { content: true }
-        return vm.save(true)
-      }).then(() => {
-        const input = mutate.getCalls().find((c) => c.args[0].variables.input).args[0].variables.input
-
-        expect(JSON.parse(input.content)[0].files).to.deep.equal([])
-        expect(JSON.parse(input.meta).seo.files).to.deep.equal(['new'])
+        expect(usedFiles([...content, ...Object.values(meta)])).to.deep.equal(['shared', 'pasted', 'new'])
       })
     })
 
@@ -643,49 +706,26 @@ describe('PageDetail', () => {
         const file = { id: 'f1', type: 'file' }
         const result = vm.clean([{ id: 'c1', type: 'hero', files: ['f1'], data: { image: null, gallery: [file] } }], 'content')
 
-        expect(result[0].files).to.deep.equal(['f1'])
+        expect(usedFiles(result)).to.deep.equal(['f1'])
       })
     })
   })
 
-  describe('fileIds()', () => {
+  it('adds the known files of the content, meta, config and shared elements to the history', () => {
     const image = (id) => ({ id, type: 'file' })
-    const ids = (vm) => vm.fileIds(vm.clean(vm.item.content || [], 'content'), vm.clean(vm.item.meta || {}, 'meta'), vm.clean(vm.item.config || {}, 'config'))
-
-    it('returns empty array when content/meta/config have no files', () => {
-      mountDetail().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        expect(ids(vm)).to.deep.equal([])
-      })
-    })
-
-    it('collects file IDs from the data of content, meta, config and shared elements', () => {
-      const item = {
-        content: [
-          { id: 'c1', type: 'text', data: { gallery: [image('f1'), image('f2')] }, files: ['stale'] },
-          { id: 'c2', type: 'reference', refid: 'element-1' },
-        ],
-        meta: { seo: { type: 'seo', data: { image: image('f4') }, files: [] } },
-        config: { theme: { type: 'theme', data: { logo: image('f5') }, files: [] } },
-      }
-      mountDetail({}, item).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        vm.elements = { 'element-1': { id: 'element-1', files: [{ id: 'f3' }] } }
-        expect(ids(vm)).to.have.members(['f1', 'f2', 'f3', 'f4', 'f5'])
-      })
-    })
-
-    it('deduplicates file IDs', () => {
-      const item = {
-        content: [
-          { id: 'c1', type: 'text', data: { a: image('f1'), b: image('f2') } },
-          { id: 'c2', type: 'text', data: { a: image('f1') } },
-        ],
-      }
-      mountDetail({}, item).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        expect(ids(vm)).to.deep.equal(['f1', 'f2'])
-      })
+    const item = {
+      content: [
+        { id: 'c1', type: 'text', data: { gallery: [image('f1'), image('f2')] }, files: ['stale'] },
+        { id: 'c2', type: 'reference', refid: 'element-1' },
+      ],
+      meta: { seo: { type: 'seo', data: { image: image('f4') } } },
+      config: { theme: { type: 'theme', data: { logo: image('f5') } } },
+    }
+    mountDetail({}, item).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+      vm.elements = { 'element-1': { id: 'element-1', files: [{ id: 'f3' }] } }
+      vm.assets = Object.fromEntries(['f1', 'f2', 'f3', 'f4', 'f5', 'stale'].map((id) => [id, { id }]))
+      expect(vm.historyCurrent().files).to.have.all.keys('f1', 'f2', 'f3', 'f4', 'f5')
     })
   })
 
@@ -1382,7 +1422,7 @@ describe('PageDetail', () => {
         cy.wrap(null).should(() => expect(vm.variantLang).to.equal('de'))
         cy.then(() => vm.versions('1'))
         cy.then(() => {
-          expect(query.lastCall.args[0].variables).to.deep.equal({ id: '1', lang: 'de' })
+          expect(query.lastCall.args[0].variables).to.deep.equal({ id: '1', lang: 'de', elements: false, files: false })
         })
       })
     })

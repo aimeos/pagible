@@ -53,6 +53,19 @@ describe('ElementListItems', () => {
     cy.get('.header').should('exist')
   })
 
+  it('only fetches the files if the user may see them', () => {
+    for (const files of [true, false]) {
+      const query = Cypress.sinon.stub().resolves({ data: { elements: { data: [], paginatorInfo: { lastPage: 1 } } } })
+
+      mountList({}, { 'element:view': true, 'file:view': files }, { query }, true)
+      cy.wrap(null).should(() => {
+        expect(query.called).to.equal(true)
+        expect(query.lastCall.args[0].variables.files).to.equal(files)
+        expect(query.lastCall.args[0].variables.filter).not.to.have.property('files')
+      })
+    }
+  })
+
   it('renders search field', () => {
     mountList({}, { 'element:view': true })
     cy.get('.v-text-field').should('exist')

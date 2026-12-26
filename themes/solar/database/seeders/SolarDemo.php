@@ -357,7 +357,6 @@ class SolarDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'solar::business' => [
                 'type' => 'solar::business',
-                'files' => [],
                 'data' => [
                     'name' => 'Sonnreich Energie GmbH',
                     'business-type' => 'HomeAndConstructionBusiness',

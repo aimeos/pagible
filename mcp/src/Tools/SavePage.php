@@ -19,7 +19,7 @@ use Laravel\Mcp\Request;
 
 #[Name('save-page')]
 #[Title('Save an existing page')]
-#[Description('Updates an existing page by ID, in the language variant given by lang or in the source language. Only send fields you want to change — unsent fields are preserved from the latest version. Content, meta, and config are fully replaced when provided. Meta and config must be canonical entries containing type, data, and files. Pass source to make another existing language variant the source language. Use get-schemas for field definitions. Returns the updated page as JSON.')]
+#[Description('Updates an existing page by ID, in the language variant given by lang or in the source language. Only send fields you want to change — unsent fields are preserved from the latest version. Content, meta, and config are fully replaced when provided. Meta and config must be canonical entries containing type and data. Pass source to make another existing language variant the source language. Use get-schemas for field definitions. Returns the updated page as JSON.')]
 class SavePage extends Tool
 {
     protected const PERMISSIONS = ['page:save'];
@@ -36,17 +36,7 @@ class SavePage extends Tool
         'content.*.type' => 'required|string|max:50',
         'content.*.group' => 'string|max:50',
         'meta' => 'array',
-        'meta.*' => 'array:type,data,files',
-        'meta.*.type' => 'required|string|max:50',
-        'meta.*.data' => 'present|array',
-        'meta.*.files' => 'present|array',
-        'meta.*.files.*' => 'string|max:36',
         'config' => 'array',
-        'config.*' => 'array:type,data,files',
-        'config.*.type' => 'required|string|max:50',
-        'config.*.data' => 'present|array',
-        'config.*.files' => 'present|array',
-        'config.*.files.*' => 'string|max:36',
         'to' => 'string|max:255',
         'tag' => 'string|max:40',
         'theme' => 'string|max:30',
@@ -127,9 +117,9 @@ class SavePage extends Tool
                 ] ) )
                 ->description( 'Content elements. Replaces all existing content. Use get-schemas for available types and fields.' ),
             'meta' => $schema->object()
-                ->description( 'Canonical meta entries keyed by type. Every entry must contain matching type, data, and files.' ),
+                ->description( 'Canonical meta entries keyed by type. Every entry must contain matching type and data.' ),
             'config' => $schema->object()
-                ->description( 'Canonical configuration entries keyed by type. Every entry must contain matching type, data, and files.' ),
+                ->description( 'Canonical configuration entries keyed by type. Every entry must contain matching type and data.' ),
             'to' => $schema->string()
                 ->description( 'Redirect URL. If set, the page redirects to this URL instead of rendering content.' ),
             'tag' => $schema->string()

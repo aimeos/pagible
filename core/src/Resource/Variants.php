@@ -48,6 +48,7 @@ use Illuminate\Support\Collection;
  * Applications can replace it by a subclass overriding the public or protected methods, e.g. with
  * `$this->app->singleton( \Aimeos\Cms\Resource\Variants::class, MyVariants::class )` in their service provider.
  *
+ * @phpstan-type TranslationResult array{data: array<string, mixed>, aux: array<string, mixed>, hashes: array<string, string>, slug: string, translated: bool}
  * @phpstan-import-type PageInput from Pages
  */
 class Variants
@@ -325,6 +326,90 @@ class Variants
 
 
     /**
+     * Creates the language variant with its first draft from the translation result.
+     *
+     * Must run inside a transaction.
+     *
+     * @param PageView $source Page with the source variant
+     * @param string $lang Language code of the variant
+     * @param TranslationResult $result Translated data, aux, hashes and slug
+     * @param string $editor Name of the editor
+     * @return PageView Page with the new variant and its draft
+     * @throws ConflictException If the variant has been added during the translation
+     */
+    protected function addTranslation( PageView $source, string $lang, array $result, string $editor ) : PageView
+    {
+        if( PageVariant::withTrashed()->where( 'page_id', $source->id )->where( 'lang', $lang )->exists() ) {
+            throw new ConflictException( __( 'Language ":lang" already exists', ['lang' => $lang] ) );
+        }
+
+        $path = $result['slug'] !== '' ? $result['slug'] : (string) ( $result['data']['path'] ?? '' );
+        [$domain, $path] = $this->variantPath( $source, $lang, $path );
+        $data = array_replace( $result['data'], ['domain' => $domain, 'path' => $path] );
+
+        $refs = Refs::page( $result['aux'] );
+        $page = PageRows::insert( $source, $data, $result['hashes'], $this->incomplete( $result['hashes'] ), $editor );
+
+        return PageRows::addVersion( $page, $data, $result['aux'], $editor, $refs );
+    }
+
+
+    /**
+     * Adds a new draft with the translation result to the existing language variant.
+     *
+     * Must run inside a transaction.
+     *
+     * @param PageView $source Page with the source variant
+     * @param PageView $variant Page with the variant the translation is based on
+     * @param string $lang Language code of the variant
+     * @param TranslationResult $result Translated data, aux, hashes and slug
+     * @param string $editor Name of the editor
+     * @param Authenticatable|null $user Authenticated user
+     * @return PageView Page with the variant and its new draft
+     */
+    protected function updateTranslation( PageView $source, PageView $variant, string $lang, array $result,
+        string $editor, ?Authenticatable $user ) : PageView
+    {
+        $page = PageView::withTrashed()->language( $lang )->with( 'latest' )->lockForUpdate()->findOrFail( $source->id );
+
+        // the variant may have changed during the AI request
+        Langs::authorize( $page, $user );
+
+        // untranslated copies get the translated slug in their path
+        if( $result['slug'] !== '' ) {
+            $result['data']['path'] = $this->variantPath( $page, $lang, $result['slug'], (string) ( $result['data']['path'] ?? '' ) )[1];
+        }
+
+        // users without config permission keep the config of the variant
+        if( !Permission::allowed( 'page:config', $user ) ) {
+            unset( $result['aux']['config'] );
+        }
+
+        // merges with drafts saved by editors in the meantime
+        [$data, $aux, $diffs] = Merge::page( $page, $result['data'], $result['aux'], $variant->latest_id, $user );
+
+        $values = ['hashes' => $result['hashes'], 'stale' => $this->incomplete( $result['hashes'] )];
+
+        PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux ), $diffs, $lang, $values );
+        $page->announce( Action::Saved, $editor );
+
+        return $page;
+    }
+
+
+    /**
+     * Checks if items of the variant haven't been translated, their hashes are empty.
+     *
+     * @param array<string, string> $hashes Hashes by key
+     * @return bool TRUE if the variant needs an update
+     */
+    protected function incomplete( array $hashes ) : bool
+    {
+        return in_array( '', $hashes, true );
+    }
+
+
+    /**
      * Adds or updates the language variant of a page from its source variant.
      *
      * @param string $id Page UUID
@@ -368,51 +453,10 @@ class Variants
             return $variant;
         }
 
-        $page = DB::transaction( function() use ( $source, $variant, $lang, $result, $editor, $user ) {
-
-            $hashes = $result['hashes'];
-            $stale = in_array( '', $hashes, true );
-
-            if( !$variant )
-            {
-                if( PageVariant::withTrashed()->where( 'page_id', $source->id )->where( 'lang', $lang )->exists() ) {
-                    throw new ConflictException( __( 'Language ":lang" already exists', ['lang' => $lang] ) );
-                }
-
-                $path = $result['slug'] !== '' ? $result['slug'] : (string) ( $result['data']['path'] ?? '' );
-                [$domain, $path] = $this->variantPath( $source, $lang, $path );
-                $data = array_replace( $result['data'], ['domain' => $domain, 'path' => $path] );
-
-                $refs = Refs::page( $result['aux'], $user );
-                return PageRows::addVersion( PageRows::insert( $source, $data, $hashes, $stale, $editor ), $data, $result['aux'], $editor, $refs );
-            }
-
-            $page = PageView::withTrashed()->language( $lang )->with( 'latest' )->lockForUpdate()->findOrFail( $source->id );
-
-            // the variant may have changed during the AI request
-            Langs::authorize( $page, $user );
-
-            // untranslated copies get the translated slug in their path
-            if( $result['slug'] !== '' ) {
-                $result['data']['path'] = $this->variantPath( $page, $lang, $result['slug'], (string) ( $result['data']['path'] ?? '' ) )[1];
-            }
-
-            // users without config permission keep the config of the variant
-            if( !Permission::allowed( 'page:config', $user ) ) {
-                unset( $result['aux']['config'] );
-            }
-
-            // merges with drafts saved by editors in the meantime
-            [$data, $aux, $diffs] = Merge::page( $page, $result['data'], $result['aux'], $variant->latest_id, $user );
-
-            PageRows::addVersion( $page, $data, $aux, $editor, Refs::page( $aux, $user ), $diffs, $lang );
-
-            // the saved variant is reindexed after the commit, which includes the new stale flag
-            Sync::state( $page, $hashes, $stale, index: false );
-            $page->announce( Action::Saved, $editor );
-
-            return $page;
-        } );
+        $page = DB::transaction( fn() => $variant
+            ? $this->updateTranslation( $source, $variant, $lang, $result, $editor, $user )
+            : $this->addTranslation( $source, $lang, $result, $editor )
+        );
 
         // new variants have only one version
         $variant

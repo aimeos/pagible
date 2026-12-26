@@ -534,6 +534,17 @@ describe('HistoryDialog', () => {
     })
   })
 
+  it('ignores the "refid" of other elements in the titles', () => {
+    const elements = [{ id: 'shared-1', name: 'Campaign' }]
+    const content = (title) => [{ id: 'a', type: 'heading', refid: 'shared-1', data: { title } }]
+
+    mountDialog({
+      current: { data: { content: content('Current heading') }, elements },
+      versions: [{ data: { content: content('Saved heading') }, elements }]
+    })
+    cy.get('.block-title').should('contain', 'Current heading').and('not.contain', 'Campaign')
+  })
+
   it('keeps absent, null and empty raw values distinct', () => {
     mountDialog({ current: { data: { title: 'Removed', name: null, text: '<p><br></p>' } },
       versions: [{ data: { name: 'Empty', text: 'Visible text', added: 'New value' } }] })

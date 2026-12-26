@@ -189,6 +189,12 @@ final class PageEdits
         $data['domain'] ??= $page->domain;
 
         // without new content, meta or config, the references of the previous version are copied
-        PageRows::addVersion( $page, $data, $aux, $editor, $accepts ? Refs::page( $aux, $user ) : $refs, $diffs, $input['lang'] ?? $page->latest?->lang, $values );
+        if( $accepts )
+        {
+            Refs::checkPage( $aux, $user, (array) $page->latest?->aux );
+            $refs = Refs::page( $aux );
+        }
+
+        PageRows::addVersion( $page, $data, $aux, $editor, $refs, $diffs, $input['lang'] ?? $page->latest?->lang, $values );
     }
 }

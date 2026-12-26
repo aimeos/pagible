@@ -901,7 +901,6 @@ class GlowDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'glow::salon' => [
                 'type' => 'glow::salon',
-                'files' => [],
                 'data' => [
                     'name' => 'Lumi Beauty Studio',
                     'business-type' => 'BeautySalon',

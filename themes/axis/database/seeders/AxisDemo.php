@@ -392,7 +392,6 @@ class AxisDemo extends AbstractDemo
         ] + $this->logos( $logoId ) + [
             'axis::studio' => [
                 'type' => 'axis::studio',
-                'files' => [],
                 'data' => [
                     'name' => 'Lenz Halvorsen Architects',
                     'street-address' => 'Sandtorkai 41',

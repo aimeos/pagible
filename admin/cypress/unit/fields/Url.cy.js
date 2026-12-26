@@ -1,6 +1,10 @@
 import { h, ref } from 'vue'
 import Url from '../../../js/fields/Url.vue'
+import { useUserStore } from '../../../js/stores'
 import { REQUEST_DELAY } from '../../../js/utils'
+
+// lets the user see the pages, which are only searched with this permission
+const allowed = { install: () => (useUserStore().me = { permission: { 'page:view': true } }) }
 
 describe('Url', () => {
   it('renders a combobox with ltr class', () => {
@@ -188,7 +192,7 @@ describe('Url', () => {
     const query = cy.stub().resolves({ data: {} }).as('query')
     cy.mount(Url, {
       props: { config: { absolute: true } },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     })
     cy.get('input[role="combobox"]').type('abo')
     cy.get('@query').should('not.have.been.called')
@@ -204,7 +208,7 @@ describe('Url', () => {
 
     cy.mount(Url, {
       props: { config: {} },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Url).vm
 
@@ -216,12 +220,24 @@ describe('Url', () => {
     })
   })
 
+  it('does not search pages the user may not see', () => {
+    const query = cy.stub().resolves({ data: { pages: { data: [] } } })
+
+    cy.mount(Url, {
+      props: { config: {} },
+      global: { mocks: { $apollo: { query } }, plugins: [{ install: () => (useUserStore().me = { permission: {} }) }] }
+    }).then(({ wrapper }) => {
+      wrapper.findComponent(Url).vm.search('/case')
+      expect(query).not.to.have.been.called
+    })
+  })
+
   it('does not search pages for external, anchor and query values', () => {
     const query = cy.stub().resolves({ data: { pages: { data: [] } } })
 
     cy.mount(Url, {
       props: { config: {} },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Url).vm
 
@@ -247,7 +263,7 @@ describe('Url', () => {
 
     cy.mount(Url, {
       props: { config: {} },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Url).vm
 
@@ -270,7 +286,7 @@ describe('Url', () => {
 
     cy.mount(Url, {
       props: { config: {} },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     }).then(({ wrapper }) => {
       const vm = wrapper.findComponent(Url).vm
 
@@ -329,7 +345,7 @@ describe('Url', () => {
 
     cy.mount(Url, {
       props: { modelValue: '/home', config: {} },
-      global: { mocks: { $apollo: { query } } }
+      global: { mocks: { $apollo: { query } }, plugins: [allowed] }
     }).then(({ wrapper }) => wrapper.setProps({ modelValue: '/about' }))
     cy.wait(REQUEST_DELAY + 100)
     cy.get('@query').should('not.have.been.called')

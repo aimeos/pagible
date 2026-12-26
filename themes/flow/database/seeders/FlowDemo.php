@@ -350,7 +350,6 @@ class FlowDemo extends AbstractDemo
         ] + $this->logos( $this->logoFile() ) + [
             'flow::business' => [
                 'type' => 'flow::business',
-                'files' => [],
                 'data' => [
                     'name' => 'Brenner & Quell Haustechnik GmbH',
                     'business-type' => 'Plumber',

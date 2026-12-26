@@ -81,7 +81,6 @@ class BenchmarkMcp extends Command
                     'meta' => ['meta-tags' => [
                         'type' => 'meta-tags',
                         'data' => ['description' => 'Benchmark page'],
-                        'files' => [],
                     ]],
                 ] );
             }, tries: $tries );
