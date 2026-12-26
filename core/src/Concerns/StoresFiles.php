@@ -418,7 +418,7 @@ trait StoresFiles
         }
 
         // builder updates don't sync the search index
-        $this->newQuery()->whereKey( $this->id )->update( ['disk' => $disk, 'editor' => $editor] );
+        self::withTrashed()->whereKey( $this->id )->update( ['disk' => $disk, 'editor' => $editor] );
 
         $this->disk = $disk;
         $this->editor = $editor;

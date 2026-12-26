@@ -91,7 +91,7 @@ location /cms-private/ {
 
 For Apache with `mod_xsendfile`, enable `XSendFile On`, allow the private disk with `XSendFilePath /path/to/storage/app/private` and set `CMS_PRIVATE_SENDFILE=X-Sendfile`. Remote disks are not affected because their files are delivered by temporary URLs.
 
-Relocating existing files between the public and private disk requires `file:relocate` (uploading a new file to the private disk only needs `file:add`) and accepts at most 100 files per request.
+Relocating existing files between the public and private disk requires `file:relocate` (uploading a new file to the private disk only needs `file:add`) and accepts at most 100 files per request. Trashed files can be relocated too.
 
 ### Rate limiters
 
