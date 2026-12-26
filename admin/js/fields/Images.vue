@@ -1,7 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import { mdiPlayCircle } from '@mdi/js'
+import { mdiFileOutline, mdiPlayCircle } from '@mdi/js'
 import { VueDraggable } from 'vue-draggable-plus'
 import { revokeBlob } from '../files'
 import { moveStep, DRAG_ANIMATION } from '../utils'
@@ -30,32 +30,30 @@ export default {
   },
 
   setup() {
-    return { ...useFileField(), DRAG_ANIMATION, mdiPlayCircle }
+    return { ...useFileField(), DRAG_ANIMATION, mdiFileOutline, mdiPlayCircle }
   },
 
   data() {
     return {
-      images: [],
-      // IDs of the value whose files aren't loaded yet, kept in the value until they are known
-      missing: [],
-      // IDs of the last loaded value, keeps the position of the missing files
-      order: []
+      // files which aren't loaded or which the user may not see only have an ID
+      images: []
     }
   },
 
   computed: {
     allPrivate() {
-      return this.images.length > 0 && this.images.every((item) => item.disk === 'private')
+      const images = this.images.filter((item) => item.path)
+      return images.length > 0 && images.every((item) => item.disk === 'private')
     },
 
-    // shown, pending and not yet loaded images count towards the maximum
+    // pending images count towards the maximum
     full() {
-      return !!this.config.max && this.images.length + this.missing.length >= this.config.max
+      return !!this.config.max && this.images.length >= this.config.max
     },
 
     // images from other fields can't be dropped if the maximum is reached or the image is already shown
     group() {
-      return { name: 'images', put: (to, from, el) => !this.full && !this.ids().includes(el.dataset.id) }
+      return { name: 'images', put: (to, from, el) => !this.full && !this.images.some((item) => item.id === el.dataset.id) }
     },
 
     isPrivate() {
@@ -88,7 +86,7 @@ export default {
       }
 
       const added = []
-      const free = this.config.max ? this.config.max - this.images.length - this.missing.length : files.length
+      const free = this.config.max ? this.config.max - this.images.length : files.length
 
       if (files.length > free) {
         this.messages.add(this.$gettext('Maximum number of images reached'), 'error')
@@ -116,7 +114,7 @@ export default {
 
       // the assets are added at once and also if an upload failed
       return Promise.allSettled(promises).then(() => {
-        // the images are cleared when unmounting, the value would only contain the missing files then
+        // the images are cleared when unmounting, the value would be empty then
         if (this.$.isUnmounted) return
 
         this.addAssets(added)
@@ -124,22 +122,9 @@ export default {
       })
     },
 
+    // pending uploads have no ID yet and are added after they are finished
     change() {
-      this.$emit('update:modelValue', this.ids().map((id) => ({ id, type: 'file' })))
-    },
-
-    // IDs of the shown images and the missing files, each missing one stays after the image which
-    // preceded it in the loaded value; pending uploads have no ID yet and are added after they are finished
-    ids() {
-      const list = this.images.filter((item) => item.id).map((item) => item.id)
-
-      for (const id of this.missing) {
-        const before = this.order.slice(0, this.order.indexOf(id))
-        const prev = before.findLast((other) => list.includes(other))
-        list.splice(prev ? list.indexOf(prev) + 1 : 0, 0, id)
-      }
-
-      return list
+      this.$emit('update:modelValue', this.images.filter((item) => item.id).map(({ id }) => ({ id, type: 'file' })))
     },
 
     // moves the image by keyboard, the image keeps the focus
@@ -177,37 +162,27 @@ export default {
 
       const item = this.images[event.newDraggableIndex ?? event.newIndex]
 
-      this.addAssets(item)
+      if (item?.path) this.addAssets(item)
 
       this.change()
     },
 
     // shows the images of the value if it was replaced from outside, e.g. by reverting or restoring a version,
-    // and ignores the values emitted by this field which list the same images; files that aren't loaded
-    // yet stay in the value and are shown when they are added to the assets
-    load(list, force = false) {
+    // and ignores the values emitted by this field which list the same images
+    load(list) {
       const ids = (list || []).map((entry) => entry?.id).filter(Boolean)
       const current = this.images.filter((item) => item.id)
-      const shown = this.ids()
 
-      if (!force && ids.length === shown.length && ids.every((id, idx) => id === shown[idx])) {
+      if (ids.length === current.length && ids.every((id, idx) => id === current[idx].id)) {
         return
       }
 
-      const known = new Map(current.map((item) => [item.id, item]))
-      const images = []
-      const missing = []
-
-      for (const id of ids) {
-        const item = known.get(id) || this.assets[id]
-        item ? images.push(item) : missing.push(id)
-      }
+      const known = new Map(current.filter((item) => item.path).map((item) => [item.id, item]))
+      const images = ids.map((id) => known.get(id) || this.assets[id] || { id })
 
       current.filter((item) => !images.includes(item)).forEach(revokeBlob)
       // pending uploads are kept and added to the value when they are finished
       this.images = [...images, ...this.images.filter((item) => !item.id)]
-      this.missing = missing
-      this.order = ids
       this.protect = this.allPrivate
     },
 
@@ -227,8 +202,8 @@ export default {
       const ids = new Set(this.images.map((item) => item.id))
       items = [].concat(items).filter((item) => !ids.has(item.id))
 
-      // shown, pending and not yet loaded images count towards the maximum like in add()
-      const free = this.config.max ? Math.max(this.config.max - this.images.length - this.missing.length, 0) : items.length
+      // pending images count towards the maximum like in add()
+      const free = this.config.max ? Math.max(this.config.max - this.images.length, 0) : items.length
 
       if (items.length > free) {
         items = items.slice(0, free)
@@ -265,7 +240,7 @@ export default {
       }
 
       const files = this.images.filter(
-        (item) => item.id && (item.disk === 'private') !== protect
+        (item) => item.id && item.path && (item.disk === 'private') !== protect
       )
 
       if (!files.length) {
@@ -306,9 +281,11 @@ export default {
   },
 
   watch: {
+    // shows the files loaded in the meantime
     assets() {
-      if (this.missing.length) {
-        this.load(this.modelValue, true)
+      if (this.images.some((item) => !item.path && this.assets[item.id])) {
+        this.images = this.images.map((item) => (item.path ? item : this.assets[item.id] || item))
+        this.protect = this.allPrivate
       }
     },
 
@@ -356,11 +333,10 @@ export default {
     >
       <v-progress-linear v-if="item.uploading" color="primary" height="5" indeterminate rounded />
       <button
-        v-if="item.path"
         type="button"
         class="image-preview"
         :class="{ static: !user.can('file:view') }"
-        :aria-label="$gettext('Edit %{name}', { name: item.name || $gettext('New') })"
+        :aria-label="$gettext('Edit %{name}', { name: item.name || $gettext('File') })"
         :aria-keyshortcuts="readonly ? undefined : 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'"
         :disabled="!item.id"
         @click="user.can('file:view') && open(item)"
@@ -375,6 +351,7 @@ export default {
           muted
           playsinline
         />
+        <v-icon v-else-if="!item.path" :icon="mdiFileOutline" />
         <v-img
           v-else
           :srcset="filesrcset(item)"
