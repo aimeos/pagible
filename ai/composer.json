@@ -12,7 +12,7 @@
         "aimeos/pagible-mcp": "*@dev",
         "aimeos/pagible-core": "*@dev",
         "aimeos/pagible-graphql": "*@dev",
-        "aimeos/prisma": "~0.6"
+        "aimeos/prisma": "*@dev"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0||^11.0"
