@@ -342,11 +342,6 @@ export default {
       return true
     },
 
-    // IDs of the files referenced by the cleaned content, meta and config entries and the shared elements
-    fileIds(content, meta, config) {
-      return usedFiles([...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})], this.elements)
-    },
-
     files(entries, elements = {}) {
       const map = fileMap(entries)
 
@@ -369,6 +364,7 @@ export default {
       const meta = this.clean(item.meta, 'meta')
       const config = this.clean(item.config, 'config')
       const content = this.clean(item.content, 'content')
+      const entries = [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]
       const refids = new Set((item.content || []).map(block => block.refid).filter(Boolean))
 
       return markRaw({
@@ -390,7 +386,7 @@ export default {
           content
         }),
         elements: Object.values(this.elements).filter(element => refids.has(element.id)),
-        files: this.used(this.fileIds(content, meta, config))
+        files: this.used(usedFiles(entries, this.elements))
       })
     },
 

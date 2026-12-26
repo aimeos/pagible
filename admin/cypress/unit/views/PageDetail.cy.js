@@ -2,6 +2,7 @@ import { h, reactive, toRaw } from 'vue'
 import { apolloClient } from '../../../js/graphql'
 import { CHANGED, emit, on } from '../../../js/echo'
 import FileField from '../../../js/fields/File.vue'
+import { usedFiles } from '../../../js/history'
 import PageDetail from '../../../js/views/PageDetail.vue'
 import { sections } from '../../../js/history'
 import { dismiss, modal } from '../../../js/modal'
@@ -666,7 +667,7 @@ describe('PageDetail', () => {
         ], 'content')
         const meta = vm.clean({ seo: { type: 'seo', data: { image: { id: 'new', type: 'file' } }, files: ['old'] } }, 'meta')
 
-        expect(vm.fileIds(content, meta)).to.deep.equal(['shared', 'pasted', 'new'])
+        expect(usedFiles([...content, ...Object.values(meta)])).to.deep.equal(['shared', 'pasted', 'new'])
       })
     })
 
@@ -678,56 +679,26 @@ describe('PageDetail', () => {
         const file = { id: 'f1', type: 'file' }
         const result = vm.clean([{ id: 'c1', type: 'hero', files: ['f1'], data: { image: null, gallery: [file] } }], 'content')
 
-        expect(vm.fileIds(result)).to.deep.equal(['f1'])
+        expect(usedFiles(result)).to.deep.equal(['f1'])
       })
     })
   })
 
-  describe('fileIds()', () => {
+  it('adds the known files of the content, meta, config and shared elements to the history', () => {
     const image = (id) => ({ id, type: 'file' })
-    const ids = (vm) => vm.fileIds(vm.clean(vm.item.content || [], 'content'), vm.clean(vm.item.meta || {}, 'meta'), vm.clean(vm.item.config || {}, 'config'))
-
-    it('does not mix up elements of the "file" type with file references', () => {
-      mountDetail().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        expect(vm.fileIds([{ id: 'c1', type: 'file', data: { file: image('f1') } }])).to.deep.equal(['f1'])
-      })
-    })
-
-    it('returns empty array when content/meta/config have no files', () => {
-      mountDetail().then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        expect(ids(vm)).to.deep.equal([])
-      })
-    })
-
-    it('collects file IDs from the data of content, meta, config and shared elements', () => {
-      const item = {
-        content: [
-          { id: 'c1', type: 'text', data: { gallery: [image('f1'), image('f2')] }, files: ['stale'] },
-          { id: 'c2', type: 'reference', refid: 'element-1' },
-        ],
-        meta: { seo: { type: 'seo', data: { image: image('f4') }, files: [] } },
-        config: { theme: { type: 'theme', data: { logo: image('f5') }, files: [] } },
-      }
-      mountDetail({}, item).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        vm.elements = { 'element-1': { id: 'element-1', files: [{ id: 'f3' }] } }
-        expect(ids(vm)).to.have.members(['f1', 'f2', 'f3', 'f4', 'f5'])
-      })
-    })
-
-    it('deduplicates file IDs', () => {
-      const item = {
-        content: [
-          { id: 'c1', type: 'text', data: { a: image('f1'), b: image('f2') } },
-          { id: 'c2', type: 'text', data: { a: image('f1') } },
-        ],
-      }
-      mountDetail({}, item).then(() => {
-        const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
-        expect(ids(vm)).to.deep.equal(['f1', 'f2'])
-      })
+    const item = {
+      content: [
+        { id: 'c1', type: 'text', data: { gallery: [image('f1'), image('f2')] }, files: ['stale'] },
+        { id: 'c2', type: 'reference', refid: 'element-1' },
+      ],
+      meta: { seo: { type: 'seo', data: { image: image('f4') } } },
+      config: { theme: { type: 'theme', data: { logo: image('f5') } } },
+    }
+    mountDetail({}, item).then(() => {
+      const vm = Cypress.vueWrapper.findComponent(PageDetail).vm
+      vm.elements = { 'element-1': { id: 'element-1', files: [{ id: 'f3' }] } }
+      vm.assets = Object.fromEntries(['f1', 'f2', 'f3', 'f4', 'f5', 'stale'].map((id) => [id, { id }]))
+      expect(vm.historyCurrent().files).to.have.all.keys('f1', 'f2', 'f3', 'f4', 'f5')
     })
   })
 
