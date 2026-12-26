@@ -189,6 +189,11 @@ describe('usedFiles()', () => {
     expect(usedFiles([{ id: 'c1', type: 'file', data: { file: image('f1') } }])).to.deep.equal(['f1'])
   })
 
+  it('ignores the "refid" of other elements', () => {
+    const elements = { e1: { files: [{ id: 'f1' }] } }
+    expect(usedFiles([{ type: 'heading', data: {}, refid: 'e1' }], elements)).to.deep.equal([])
+  })
+
   it('returns each file of the entries and their shared elements once', () => {
     const entries = [
       { id: 'c1', type: 'text', data: { a: image('f1'), b: [image('f2')] } },

@@ -364,7 +364,8 @@ export default {
       const config = this.clean(item.config, 'config')
       const content = this.clean(item.content, 'content')
       const entries = [...(content || []), ...Object.values(meta || {}), ...Object.values(config || {})]
-      const refids = new Set((item.content || []).map(block => block.refid).filter(Boolean))
+      // other elements can contain a "refid" too
+      const refids = new Set((item.content || []).filter(block => block.type === 'reference').map(block => block.refid))
 
       return markRaw({
         data: Object.freeze({
@@ -821,11 +822,11 @@ export default {
       <FieldsAside
         v-if="aside === 'editor' && editorElement"
         :actions="editorActions && canWrite('save')"
-        :element="elements[editorElement.refid] || editorElement"
+        :element="editorElement.type === 'reference' && elements[editorElement.refid] || editorElement"
         :entry="editorElement"
         :lang="item.lang"
         :preview-size="previewSize"
-        :readonly="!canWrite('save') || !!editorElement.refid"
+        :readonly="!canWrite('save') || editorElement.type === 'reference'"
         :save-count="savecnt"
         @close="drawer.aside = false"
         @edit="editorSelect"

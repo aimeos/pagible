@@ -116,6 +116,10 @@ describe('PageDetail', () => {
       expect(vm.assets[file.id]).to.deep.equal(file)
       expect(vm.item.content[0].refid).to.equal(element.id)
       expect(vm.historyCurrent().elements.map(element => element.name)).to.deep.equal(['Shared campaign'])
+
+      // other elements can contain a "refid" too
+      vm.item.content = [{ id: 'a', type: 'heading', data: { title: 'Own' }, refid: element.id }]
+      expect(vm.historyCurrent().elements).to.deep.equal([])
     })
   })
 
@@ -314,6 +318,29 @@ describe('PageDetail', () => {
     cy.get('.aside-count-stub').should('exist')
     cy.contains('.detail-tabs .v-tab', 'Editor').click()
     cy.get('.fields-aside-stub').should('exist')
+  })
+
+  it('only shows the shared element of references in the editor sidebar', () => {
+    const shared = { id: 'shared-1', type: 'text', data: { text: 'Shared' } }
+
+    mountDetail({ 'page:save': true }).then(async () => {
+      const wrapper = Cypress.vueWrapper.findComponent(PageDetail)
+      const aside = () => wrapper.findComponent('.fields-aside-stub').vm.$attrs
+      const vm = wrapper.vm
+
+      vm.elements = { [shared.id]: shared }
+
+      vm.editElement({ id: 'a', type: 'reference', refid: shared.id })
+      await vm.$nextTick()
+      expect(aside().element.id).to.equal(shared.id)
+      expect(aside().readonly).to.equal(true)
+
+      // other elements can contain a "refid" too
+      vm.editElement({ id: 'b', type: 'heading', data: { title: 'Own' }, refid: shared.id })
+      await vm.$nextTick()
+      expect(aside().element.id).to.equal('b')
+      expect(aside().readonly).to.equal(false)
+    })
   })
 
   it('adds and removes content entries from the sidebar by the edit context', () => {
