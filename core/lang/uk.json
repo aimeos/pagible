@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Недійсний запис :section \":key\": дані мають бути об'єктом",
     "Invalid :section entry \":key\": entry must be an object": "Недійсний запис :section \":key\": запис має бути об'єктом",
     "Invalid :section entry \":key\": expected type, data and files": "Недійсний запис :section \":key\": очікуються type, data та files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Недійсний запис :section \":key\": files має бути списком рядків",
-    "Invalid :section entry \":key\": files must match data references": "Недійсний запис :section \":key\": files мають відповідати посиланням у data",
     "Invalid :section entry \":key\": key and type must match": "Недійсний запис :section \":key\": ключ і тип мають збігатися",
     "Invalid :section structure: entries must be keyed by type": "Недійсна структура :section: записи мають бути впорядковані за типом як ключем",
     "Invalid :section structure: expected an object keyed by type": "Недійсна структура :section: очікується об'єкт із типами як ключами",

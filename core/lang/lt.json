@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Netinkamas :section įrašas \":key\": duomenys turi būti objektas",
     "Invalid :section entry \":key\": entry must be an object": "Netinkamas :section įrašas \":key\": įrašas turi būti objektas",
     "Invalid :section entry \":key\": expected type, data and files": "Netinkamas :section įrašas \":key\": tikėtasi tipo, duomenų ir failų",
-    "Invalid :section entry \":key\": files must be a list of strings": "Netinkamas :section įrašas \":key\": failai turi būti eilučių sąrašas",
-    "Invalid :section entry \":key\": files must match data references": "Netinkamas :section įrašas \":key\": failai turi atitikti duomenų nuorodas",
     "Invalid :section entry \":key\": key and type must match": "Netinkamas :section įrašas \":key\": raktas ir tipas turi sutapti",
     "Invalid :section structure: entries must be keyed by type": "Netinkama :section struktūra: įrašų raktai turi būti tipai",
     "Invalid :section structure: expected an object keyed by type": "Netinkama :section struktūra: tikėtasi objekto, kurio raktai yra tipai",

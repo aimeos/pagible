@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Entrada de :section no válida \":key\": data debe ser un objeto",
     "Invalid :section entry \":key\": entry must be an object": "Entrada de :section no válida \":key\": la entrada debe ser un objeto",
     "Invalid :section entry \":key\": expected type, data and files": "Entrada de :section no válida \":key\": se esperaban type, data y files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Entrada de :section no válida \":key\": files debe ser una lista de cadenas",
-    "Invalid :section entry \":key\": files must match data references": "Entrada de :section no válida \":key\": files debe coincidir con las referencias de data",
     "Invalid :section entry \":key\": key and type must match": "Entrada de :section no válida \":key\": la clave y el tipo deben coincidir",
     "Invalid :section structure: entries must be keyed by type": "Estructura de :section no válida: las entradas deben tener el tipo como clave",
     "Invalid :section structure: expected an object keyed by type": "Estructura de :section no válida: se esperaba un objeto con el tipo como clave",

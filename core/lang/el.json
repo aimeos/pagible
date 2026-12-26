@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Μη έγκυρη καταχώριση :section \":key\": το data πρέπει να είναι αντικείμενο",
     "Invalid :section entry \":key\": entry must be an object": "Μη έγκυρη καταχώριση :section \":key\": η καταχώριση πρέπει να είναι αντικείμενο",
     "Invalid :section entry \":key\": expected type, data and files": "Μη έγκυρη καταχώριση :section \":key\": αναμένονταν type, data και files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Μη έγκυρη καταχώριση :section \":key\": το files πρέπει να είναι λίστα συμβολοσειρών",
-    "Invalid :section entry \":key\": files must match data references": "Μη έγκυρη καταχώριση :section \":key\": το files πρέπει να αντιστοιχεί στις αναφορές του data",
     "Invalid :section entry \":key\": key and type must match": "Μη έγκυρη καταχώριση :section \":key\": το κλειδί και ο τύπος πρέπει να ταιριάζουν",
     "Invalid :section structure: entries must be keyed by type": "Μη έγκυρη δομή :section: οι καταχωρίσεις πρέπει να έχουν ως κλειδί τον τύπο",
     "Invalid :section structure: expected an object keyed by type": "Μη έγκυρη δομή :section: αναμενόταν αντικείμενο με τον τύπο ως κλειδί",

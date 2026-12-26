@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Virheellinen :section-merkintä \":key\": tietojen on oltava objekti",
     "Invalid :section entry \":key\": entry must be an object": "Virheellinen :section-merkintä \":key\": merkinnän on oltava objekti",
     "Invalid :section entry \":key\": expected type, data and files": "Virheellinen :section-merkintä \":key\": odotettiin tyyppiä, tietoja ja tiedostoja",
-    "Invalid :section entry \":key\": files must be a list of strings": "Virheellinen :section-merkintä \":key\": tiedostojen on oltava merkkijonoluettelo",
-    "Invalid :section entry \":key\": files must match data references": "Virheellinen :section-merkintä \":key\": tiedostojen on vastattava tietojen viittauksia",
     "Invalid :section entry \":key\": key and type must match": "Virheellinen :section-merkintä \":key\": avaimen ja tyypin on vastattava toisiaan",
     "Invalid :section structure: entries must be keyed by type": "Virheellinen :section-rakenne: merkintöjen avaimena on oltava tyyppi",
     "Invalid :section structure: expected an object keyed by type": "Virheellinen :section-rakenne: odotettiin objektia, jonka avaimena on tyyppi",

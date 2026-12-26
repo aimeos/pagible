@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Érvénytelen :section bejegyzés (\":key\"): az adatnak objektumnak kell lennie",
     "Invalid :section entry \":key\": entry must be an object": "Érvénytelen :section bejegyzés (\":key\"): a bejegyzésnek objektumnak kell lennie",
     "Invalid :section entry \":key\": expected type, data and files": "Érvénytelen :section bejegyzés (\":key\"): típus, adat és fájlok szükségesek",
-    "Invalid :section entry \":key\": files must be a list of strings": "Érvénytelen :section bejegyzés (\":key\"): a fájloknak karakterláncok listájának kell lenniük",
-    "Invalid :section entry \":key\": files must match data references": "Érvénytelen :section bejegyzés (\":key\"): a fájloknak egyezniük kell az adathivatkozásokkal",
     "Invalid :section entry \":key\": key and type must match": "Érvénytelen :section bejegyzés (\":key\"): a kulcsnak és a típusnak egyeznie kell",
     "Invalid :section structure: entries must be keyed by type": "Érvénytelen :section szerkezet: a bejegyzések kulcsa a típus kell legyen",
     "Invalid :section structure: expected an object keyed by type": "Érvénytelen :section szerkezet: típus szerint kulcsolt objektum szükséges",

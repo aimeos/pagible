@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Ugyldig :section-post \":key\": data skal være et objekt",
     "Invalid :section entry \":key\": entry must be an object": "Ugyldig :section-post \":key\": posten skal være et objekt",
     "Invalid :section entry \":key\": expected type, data and files": "Ugyldig :section-post \":key\": forventede type, data og files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Ugyldig :section-post \":key\": files skal være en liste af strenge",
-    "Invalid :section entry \":key\": files must match data references": "Ugyldig :section-post \":key\": files skal svare til datareferencerne",
     "Invalid :section entry \":key\": key and type must match": "Ugyldig :section-post \":key\": nøgle og type skal stemme overens",
     "Invalid :section structure: entries must be keyed by type": "Ugyldig :section-struktur: poster skal have typen som nøgle",
     "Invalid :section structure: expected an object keyed by type": "Ugyldig :section-struktur: forventede et objekt med typen som nøgle",

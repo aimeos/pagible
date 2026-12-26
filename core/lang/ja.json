@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": ":section のエントリ \":key\" が無効です: データはオブジェクトである必要があります",
     "Invalid :section entry \":key\": entry must be an object": ":section のエントリ \":key\" が無効です: エントリはオブジェクトである必要があります",
     "Invalid :section entry \":key\": expected type, data and files": ":section のエントリ \":key\" が無効です: 種類、データ、ファイルが必要です",
-    "Invalid :section entry \":key\": files must be a list of strings": ":section のエントリ \":key\" が無効です: ファイルは文字列のリストである必要があります",
-    "Invalid :section entry \":key\": files must match data references": ":section のエントリ \":key\" が無効です: ファイルはデータ内の参照と一致する必要があります",
     "Invalid :section entry \":key\": key and type must match": ":section のエントリ \":key\" が無効です: キーと種類が一致する必要があります",
     "Invalid :section structure: entries must be keyed by type": ":section の構造が無効です: エントリは種類をキーにする必要があります",
     "Invalid :section structure: expected an object keyed by type": ":section の構造が無効です: 種類をキーとするオブジェクトが必要です",

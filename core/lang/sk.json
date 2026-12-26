@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Neplatná položka :section \":key\": data musia byť objekt",
     "Invalid :section entry \":key\": entry must be an object": "Neplatná položka :section \":key\": položka musí byť objekt",
     "Invalid :section entry \":key\": expected type, data and files": "Neplatná položka :section \":key\": očakávajú sa type, data a files",
-    "Invalid :section entry \":key\": files must be a list of strings": "Neplatná položka :section \":key\": files musí byť zoznam reťazcov",
-    "Invalid :section entry \":key\": files must match data references": "Neplatná položka :section \":key\": files musia zodpovedať odkazom v data",
     "Invalid :section entry \":key\": key and type must match": "Neplatná položka :section \":key\": kľúč a typ sa musia zhodovať",
     "Invalid :section structure: entries must be keyed by type": "Neplatná štruktúra :section: položky musia mať ako kľúč typ",
     "Invalid :section structure: expected an object keyed by type": "Neplatná štruktúra :section: očakáva sa objekt s typmi ako kľúčmi",

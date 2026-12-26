@@ -44,8 +44,6 @@
     "Invalid :section entry \":key\": data must be an object": "Entrada de :section \":key\" no vàlida: les dades han de ser un objecte",
     "Invalid :section entry \":key\": entry must be an object": "Entrada de :section \":key\" no vàlida: l'entrada ha de ser un objecte",
     "Invalid :section entry \":key\": expected type, data and files": "Entrada de :section \":key\" no vàlida: s'esperaven tipus, dades i fitxers",
-    "Invalid :section entry \":key\": files must be a list of strings": "Entrada de :section \":key\" no vàlida: els fitxers han de ser una llista de cadenes",
-    "Invalid :section entry \":key\": files must match data references": "Entrada de :section \":key\" no vàlida: els fitxers han de coincidir amb les referències de les dades",
     "Invalid :section entry \":key\": key and type must match": "Entrada de :section \":key\" no vàlida: la clau i el tipus han de coincidir",
     "Invalid :section structure: entries must be keyed by type": "Estructura de :section no vàlida: les entrades han de tenir el tipus com a clau",
     "Invalid :section structure: expected an object keyed by type": "Estructura de :section no vàlida: s'esperava un objecte amb el tipus com a clau",
