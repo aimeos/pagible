@@ -94,6 +94,12 @@ function reauthSettle(ok) {
   waiting.forEach(({ resolve, reject }) => (ok ? resolve() : reject(new Error(gettext.$gettext('Session expired')))))
 }
 
+/**
+ * Fetches the data of the signed-in user
+ *
+ * @param {Boolean} relogin TRUE if the caller handles an expired session, FALSE to open the login page or re-login dialog
+ * @returns {Promise<Object>} GraphQL response
+ */
 function fetchMe(relogin = true) {
   return apolloClient.query({
     query: FETCH_ME,
@@ -315,10 +321,10 @@ export const useSessionStore = defineStore('session', {
     /**
      * Continues with the current session if the same user is signed in again
      *
-     * @param {Object|null} me Data of the signed-in user, fetched if not available
+     * @param {Object|null} data Data of the signed-in user, fetched if not available
      * @returns {Promise<Boolean>} TRUE if the waiting requests are retried, FALSE if still expired
      */
-    resume(me = null) {
+    resume(data = null) {
       const user = useUserStore()
 
       if (!this.expired) {
@@ -326,8 +332,7 @@ export const useSessionStore = defineStore('session', {
       }
 
       const email = user.me?.email
-
-      const fetched = me ? Promise.resolve(me) : fetchMe().then((response) => response.data?.me)
+      const fetched = data ? Promise.resolve(data) : fetchMe().then((response) => response.data?.me)
 
       return fetched.then((me) => {
         if (!this.expired || !me || me.email !== email) {

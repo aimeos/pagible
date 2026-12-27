@@ -166,8 +166,12 @@ export default {
         return false
       }
 
-      // the route guard rejects requested views the user isn't permitted to access
-      router.replace(url || first).then((failure) => failure && url && router.replace(first))
+      router.replace(url || first).then((failure) => {
+        // the route guard rejects requested views the user isn't permitted to access
+        if (failure && url) {
+          return router.replace(first)
+        }
+      })
       return true
     },
 
