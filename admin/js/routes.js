@@ -16,6 +16,7 @@ const itemProps = (route) => ({ initial: { id: route.params.id } })
 
 const router = createRouter({
   history: createWebHistory(urladmin),
+  // navigation panels must be registered as "panel:<path>" permission in AdminServiceProvider.php
   routes: [
     {
       path: '/',
