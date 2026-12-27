@@ -292,6 +292,8 @@ Permission::register( ['report:view', 'report:export'] );
 Permission::unregister( 'report:export' );
 ```
 
+The `panel:` prefix is reserved for [limiting the admin panels](#limit-admin-panels). Don't use it to protect data because users who can assign permissions can grant `panel` permissions they don't have themselves.
+
 ### Access catalog
 
 The access catalog contains the values used to restrict frontend pages, e.g. `members`. It is independent from the CMS editor permissions and the values are checked through Laravel Gate. Configure it with your own callbacks in a service provider:
