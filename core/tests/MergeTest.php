@@ -645,10 +645,22 @@ class MergeTest extends CoreTestAbstract
     public function testListEqualEntries()
     {
         $items = fn( string $list ) => array_map( fn( $title ) => ['title' => $title], str_split( $list ) );
+        $merge = fn( string $base, string $current, string $incoming ) => Merge::structured( ['l' => $items( $base )], ['l' => $items( $current )], ['l' => $items( $incoming )] );
 
-        [$result] = Merge::structured( ['l' => $items( 'ABA' )], ['l' => $items( 'ABAC' )], ['l' => $items( 'BA' )] );
+        $this->assertSame( $items( 'XAAY' ), $merge( 'AA', 'XAA', 'AAY' )[0]['l'] );
 
-        $this->assertSame( $items( 'BCA' ), $result['l'] );
+        // it's unknown which one was removed
+        [$result, $diff] = $merge( 'ABA', 'AB', 'BA' );
+        $this->assertSame( $items( 'BA' ), $result['l'] );
+        $this->assertNull( $diff['l']['merged'] );
+    }
+
+
+    public function testInvalidBlocksAreIgnored()
+    {
+        $block = ['id' => 'a', 'type' => 'text', 'data' => ['text' => 'A']];
+
+        $this->assertSame( [$block], Merge::content( ['x', null, $block], [null, $block], [$block] )[0] );
     }
 
 

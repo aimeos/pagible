@@ -31,7 +31,8 @@ class Merge
      */
     public static function content( array $base, array $current, array $incoming ) : array
     {
-        $lists = array_map( self::normalize( ... ), [$base, $current, $incoming] );
+        // stored versions can contain invalid blocks
+        $lists = array_map( fn( $list ) => array_filter( (array) self::normalize( $list ), 'is_array' ), [$base, $current, $incoming] );
         $equal = [];
 
         foreach( $lists as $list ) {
@@ -147,6 +148,11 @@ class Merge
         $merged = array_replace( $latestAux, $aux );
         [$merged['meta'], $md] = self::structured( (array) ( $base->aux->meta ?? [] ), (array) ( $latestAux['meta'] ?? [] ), (array) ( $merged['meta'] ?? [] ) );
         [$merged['content'], $xd] = self::content( (array) ( $base->aux->content ?? [] ), (array) ( $latestAux['content'] ?? [] ), (array) ( $merged['content'] ?? [] ) );
+
+        // type and data of an element can be from different editors
+        if( $xd ) {
+            $merged['content'] = Validation::blocks( $merged['content'] );
+        }
 
         $cd = null;
         if( Permission::allowed( 'page:config', $user ) ) {
@@ -515,8 +521,10 @@ class Merge
     {
         [$b, $c, $i] = array_map( self::indexEntries( ... ), [$base, $current, $incoming] );
 
-        // entries with the same ID can't be told apart
-        if( preg_grep( '/^id:.*#(?!1$)/s', array_keys( $b + $c + $i ) ) ) {
+        // entries with the same ID can't be told apart, equal ones without ID only if none was added or removed
+        $equal = preg_grep( '/#(?!1$)\d+$/', array_keys( $b + $c + $i ) ) ?: [];
+
+        if( preg_grep( '/^id:/', $equal ) || array_diff( $equal, array_keys( array_intersect_key( $b, $c, $i ) ) ) ) {
             return null;
         }
 

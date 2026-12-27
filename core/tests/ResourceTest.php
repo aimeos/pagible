@@ -351,6 +351,41 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveElementNormalizesDataForType()
+    {
+        $text = '<p>A<unknown>B</unknown></p>';
+        $add = fn() => Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Type', 'data' => ['text' => $text]], $this->user );
+
+        // only the type is changed
+        $element = $add();
+        $element = Elements::save( $element->id, ['type' => 'html'], $this->user );
+        $this->assertSame( '<p>AB</p>', $element->latest->data->data->text );
+
+        // type changed by the other editor
+        $element = $add();
+        $base = $element->latest_id;
+        Elements::save( $element->id, ['type' => 'html', 'data' => ['text' => $text]], $this->user, $base );
+        $element = Elements::save( $element->id, ['type' => 'text', 'data' => ['text' => $text . '!']], $this->user, $base );
+        $this->assertSame( 'html', $element->latest->data->type );
+        $this->assertSame( '<p>AB</p>!', $element->latest->data->data->text );
+    }
+
+
+    public function testSavePageNormalizesMergedDataForType()
+    {
+        $content = fn( string $type, string $text ) => ['content' => [['id' => 'a', 'type' => $type, 'group' => 'main', 'data' => ['text' => $text]]]];
+
+        $page = $this->page( [] );
+        $base = Pages::save( $page->id, $content( 'text', 'A' ), $this->user )->latest_id;
+
+        Pages::save( $page->id, $content( 'html', 'A' ), $this->user, $base );
+        $page = Pages::save( $page->id, $content( 'text', '<p>A<unknown>B</unknown></p>' ), $this->user, $base );
+
+        $this->assertSame( 'html', $page->latest->aux->content[0]->type );
+        $this->assertSame( '<p>AB</p>', $page->latest->aux->content[0]->data->text );
+    }
+
+
     public function testSavePageMergesRemovedMetaFromStaleVersion()
     {
         $meta = ['meta' => ['meta-tags' => ['type' => 'meta-tags', 'data' => ['description' => 'Text']]]];
