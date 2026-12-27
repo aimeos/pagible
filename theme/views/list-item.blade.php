@@ -1,9 +1,7 @@
 {{-- Article preview: expects $item (page), $layout (layout type), $date (include date) --}}
 <a href="{{ cmsroute('cms.page', ['path' => $item->path], $item->domain ?? null) }}" class="list-item">
     @if($element = collect(cms($item, 'content'))->first())
-        @php($article = $element->data)
-        @php($fileId = $article->file?->id ?? collect((array) ($element->files ?? []))->first())
-        @if($file = cms(cms($item, 'files'), $fileId))
+        @if($file = cms(cms($item, 'files'), $element->data->file?->id ?? collect((array) ($element->files ?? []))->first()))
             <x-cms::image :page="$page" :file="$file" />
         @endif
         <div class="content">
@@ -18,7 +16,7 @@
                 </div>
             @endif
             <h3>{{ cms($item, 'title') }}</h3>
-            @if(($layout ?? '') === 'list' && ($text = $article->text ?? null))
+            @if(($layout ?? '') === 'list' && ($text = $element->data->text ?? null))
                 <p class="intro">{{ str($text)->markdown()->stripTags()->squish()->limit(500) }}</p>
             @endif
         </div>
