@@ -273,12 +273,11 @@ describe('FileUrlDialog', () => {
       const vm = wrapper.findComponent(FileUrlDialog).vm
       const fetch = cy.stub(window, 'fetch').resolves(new Response(null, { status: 404 }))
 
-      vm.app.urlproxy = '/proxy?url=_url_'
       vm.input = 'example.com/a.jpg\n\nhttps://example.com/b.jpg\nftp://example.com/c.jpg'
       vm.update()
 
       expect(vm.errors).to.deep.equal(['Ignored invalid URLs: example.com/a.jpg, ftp://example.com/c.jpg'])
-      expect(fetch).to.have.been.calledOnceWith('/proxy?url=' + encodeURIComponent('https://example.com/b.jpg'))
+      expect(fetch).to.have.been.calledOnceWith('/cmsproxy?url=' + encodeURIComponent('https://example.com/b.jpg'))
     })
   })
 
@@ -300,7 +299,6 @@ describe('FileUrlDialog', () => {
       const vm = wrapper.findComponent(FileUrlDialog).vm
       cy.stub(window, 'fetch').resolves(new Response(null, { headers: { 'Content-Type': 'text/html' } }))
 
-      vm.app.urlproxy = '/proxy?url=_url_'
       vm.input = 'invalid\nhttps://example.com/b.jpg'
       vm.update()
     })

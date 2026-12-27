@@ -9,29 +9,29 @@ import { disconnect, resubscribe } from '../echo'
 import gettext from '../i18n'
 import { safeParse } from '../json'
 import { dismiss } from '../modal'
-import { urlproxy, urlcsrf, sessionlifetime } from '../config'
-import { useAppStore } from './app'
+import { urlcsrf, sessionlifetime } from '../config'
 import { useSettingStore } from './setting'
 import { useUserStore } from './user'
 
+const ME_FIELDS = `
+  permission
+  langs
+  settings
+  email
+  name
+  token
+`
+
 const FETCH_ME = gql`
   query {
-    me {
-      permission
-      langs
-      settings
-      email
-      name
-      token
-    }
+    me { ${ME_FIELDS} }
   }
 `
 
+// returns the user data too, so it doesn't need to be fetched afterwards
 const LOGIN = gql`
   mutation ($email: String!, $password: String!) {
-    cmsLogin(email: $email, password: $password) {
-      id
-    }
+    cmsLogin(email: $email, password: $password) { ${ME_FIELDS} }
   }
 `
 
@@ -94,10 +94,16 @@ function reauthSettle(ok) {
   waiting.forEach(({ resolve, reject }) => (ok ? resolve() : reject(new Error(gettext.$gettext('Session expired')))))
 }
 
-function fetchMe(relogin = true, force = true) {
+/**
+ * Fetches the data of the signed-in user
+ *
+ * @param {Boolean} relogin TRUE if the caller handles an expired session, FALSE to open the login page or re-login dialog
+ * @returns {Promise<Object>} GraphQL response
+ */
+function fetchMe(relogin = true) {
   return apolloClient.query({
     query: FETCH_ME,
-    fetchPolicy: force ? 'network-only' : 'cache-first',
+    fetchPolicy: 'network-only',
     context: { relogin }
   })
 }
@@ -107,6 +113,7 @@ function parseMe(me) {
   return { ...me, permission: safeParse(me.permission), settings: safeParse(me.settings) }
 }
 
+// Refreshes the XSRF-TOKEN cookie sent with the login request
 function csrf() {
   return fetch(urlcsrf, {
     method: 'GET',
@@ -117,8 +124,14 @@ function csrf() {
       // the message reaches the login form, see loginError()
       throw new Error(gettext.$gettext('Login failed'))
     }
-    return response.json()
   })
+}
+
+// Signs in the user and returns its data
+function signin(email, password, context = {}) {
+  return csrf()
+    .then(() => apolloClient.mutate({ mutation: LOGIN, variables: { email, password }, context }))
+    .then((response) => response.data.cmsLogin)
 }
 
 // Resets the data of the signed-in user kept by the other stores and the GraphQL client
@@ -142,6 +155,7 @@ export const useSessionStore = defineStore('session', {
     expired: false,
     // incremented on each login to invalidate the kept-alive views of the previous user
     id: 0,
+    // view requested before the login, opened afterwards
     urlintended: null
   }),
 
@@ -160,20 +174,14 @@ export const useSessionStore = defineStore('session', {
       await reset()
     },
 
-    intended(url) {
-      return url ? (this.urlintended = url) : this.urlintended
-    },
-
-    applyProxyToken() {
+    // refreshes the media proxy token before it expires
+    scheduleToken() {
       const user = useUserStore()
 
       clearTimeout(tokenTimer)
       tokenTimer = null
 
       if (!user.me?.token) return
-
-      const app = useAppStore()
-      app.urlproxy = urlproxy.replace('url=', 'token=' + encodeURIComponent(user.me.token) + '&url=')
 
       // The token's expiry is encoded as the first segment of "expires|uid|hmac";
       // refresh a minute before it lapses so proxied media keeps loading.
@@ -204,7 +212,7 @@ export const useSessionStore = defineStore('session', {
         // the user may have signed out meanwhile
         if (user.me && response.data?.me?.token) {
           user.me.token = response.data.me.token
-          this.applyProxyToken()
+          this.scheduleToken()
         }
       }).catch((error) => {
         console.error('Failed to refresh proxy token', error)
@@ -219,17 +227,17 @@ export const useSessionStore = defineStore('session', {
       })
     },
 
-    async isAuthenticated(force = false) {
+    async isAuthenticated() {
       const user = useUserStore()
 
       if (user.me !== null) {
         return !!user.me
       }
 
-      await fetchMe(false, force).then((response) => {
+      await fetchMe(false).then((response) => {
         user.me = response.data.me ? parseMe(response.data.me) : false
 
-        this.applyProxyToken()
+        this.scheduleToken()
       }).catch((error) => {
         console.error('Failed to fetch user data', error)
 
@@ -247,35 +255,23 @@ export const useSessionStore = defineStore('session', {
     login(email, password) {
       const user = useUserStore()
 
-      return csrf().then(() => {
-        return apolloClient.mutate({
-          mutation: LOGIN,
-          variables: {
-            email: email,
-            password: password
-          }
-        }).catch((error) => {
-          // the state stays unknown if the server wasn't reachable and is fetched again next time
-          if (!unreachable(error)) {
-            user.me = false
-          }
-          throw error
-        }).then((response) => {
-          if (!response.data.cmsLogin) {
-            user.me = false
-            return user.me
-          }
-
-          user.me = null
-          // Invalidate kept-alive views while the login route is still active, before the next
-          // authenticated route is rendered.
-          this.id++
-          return this.clear()
-            .then(() => this.isAuthenticated(true))
-            .then(() => {
-              authChannel?.postMessage('login')
-              return user.me
-            })
+      return signin(email, password).catch((error) => {
+        // the state stays unknown if the server wasn't reachable and is fetched again next time
+        if (!unreachable(error)) {
+          user.me = false
+        }
+        throw error
+      }).then((me) => {
+        user.me = null
+        // Invalidate kept-alive views while the login route is still active, before the next
+        // authenticated route is rendered.
+        this.id++
+        return this.clear().then(() => {
+          user.me = parseMe(me)
+          this.scheduleToken()
+          // clear() stopped the timer started by the login request
+          this.touch()
+          authChannel?.postMessage('login')
         })
       })
     },
@@ -286,8 +282,6 @@ export const useSessionStore = defineStore('session', {
 
       return apolloClient.mutate({
         mutation: LOGOUT
-      }).then((response) => {
-        return response.data.cmsLogout || false
       }).finally(() => {
         useUserStore().me = null
         return this.clear()
@@ -316,13 +310,7 @@ export const useSessionStore = defineStore('session', {
      * @param {String} password Password of the current user
      */
     relogin(password) {
-      return csrf().then(() => {
-        return apolloClient.mutate({
-          mutation: LOGIN,
-          variables: { email: useUserStore().me?.email, password },
-          context: { relogin: true }
-        })
-      }).then(() => this.resume()).then((resumed) => {
+      return signin(useUserStore().me?.email, password, { relogin: true }).then((me) => this.resume(me)).then((resumed) => {
         // not resumed but no longer expired: another tab renewed the session meanwhile
         if (!resumed && this.expired) {
           throw new Error(gettext.$gettext('Login failed'))
@@ -335,9 +323,10 @@ export const useSessionStore = defineStore('session', {
     /**
      * Continues with the current session if the same user is signed in again
      *
+     * @param {Object|null} data Data of the signed-in user, fetched if not available
      * @returns {Promise<Boolean>} TRUE if the waiting requests are retried, FALSE if still expired
      */
-    resume() {
+    resume(data = null) {
       const user = useUserStore()
 
       if (!this.expired) {
@@ -345,10 +334,9 @@ export const useSessionStore = defineStore('session', {
       }
 
       const email = user.me?.email
+      const fetched = data ? Promise.resolve(data) : fetchMe().then((response) => response.data?.me)
 
-      return fetchMe().then((response) => {
-        const me = response.data?.me
-
+      return fetched.then((me) => {
         if (!this.expired || !me || me.email !== email) {
           return false
         }
@@ -356,7 +344,7 @@ export const useSessionStore = defineStore('session', {
         user.me.permission = parseMe(me).permission
         user.me.langs = me.langs ?? null
         user.me.token = me.token
-        this.applyProxyToken()
+        this.scheduleToken()
         this.expired = false
 
         reauthSettle(true)
@@ -415,14 +403,6 @@ export const useSessionStore = defineStore('session', {
     async expire() {
       useUserStore().me = false
       await this.clear()
-    },
-
-    async user() {
-      if (await this.isAuthenticated()) {
-        return useUserStore().me
-      }
-
-      return null
     }
   }
 })

@@ -117,6 +117,11 @@ const router = createRouter({
   ]
 })
 
+// checks if the user may access the route
+function permitted(route) {
+  return useUserStore().can(route.meta.permission || route.name)
+}
+
 // returns the navigation result if the route can't be accessed, undefined otherwise
 async function access(to, from) {
   let failed = null
@@ -135,12 +140,11 @@ async function access(to, from) {
   }
 
   if (!authenticated) {
-    useSessionStore().intended(to.fullPath)
+    useSessionStore().urlintended = to.fullPath
     return { name: 'login' }
   }
 
-  const permission = to.meta.permission || to.name
-  if (!useUserStore().can(permission)) {
+  if (!permitted(to)) {
     useMessageStore().add(
       gettext.$gettext('You do not have permission to access %{path}', { path: to.fullPath }),
       'error'
@@ -232,9 +236,9 @@ export function addPluginRoutes() {
  * Panels without position follow in the order they are added, equal weights keep that order too
  * "key" is the second key after "g" navigating to the panel, plugin panels have none
  */
-export function panels(user = useUserStore()) {
+export function panels() {
   const list = router.getRoutes()
-    .filter((route) => route.meta.nav && user.can(route.meta.permission || route.name))
+    .filter((route) => route.meta.nav && permitted(route))
     .map(({ name, path, meta }) => ({
       ...meta.nav,
       name,

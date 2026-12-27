@@ -2,7 +2,7 @@
 
 <script>
 import { useDisplay } from 'vuetify'
-import { useDrawerStore, useUserStore } from '../stores'
+import { useDrawerStore } from '../stores'
 import { commands, hint } from '../commands'
 import { panels } from '../routes'
 import { shortcuts } from '../shortcuts'
@@ -11,7 +11,6 @@ import { mdiConsoleLine, mdiKeyboardOutline } from '@mdi/js'
 export default {
   setup() {
     return {
-      user: useUserStore(),
       drawer: useDrawerStore(),
       mobile: useDisplay().mobile,
       commands,
@@ -24,7 +23,7 @@ export default {
 
   computed: {
     panels() {
-      return panels(this.user)
+      return panels()
     }
   },
 

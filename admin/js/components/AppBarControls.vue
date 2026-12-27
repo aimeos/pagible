@@ -37,7 +37,7 @@ export default {
 
   created() {
     // loads the signed-in user into the user store if not available yet
-    this.session.user().catch((error) => {
+    this.session.isAuthenticated().catch((error) => {
       this.messages.error(this.$gettext('Failed to load user'), error)
     })
   },

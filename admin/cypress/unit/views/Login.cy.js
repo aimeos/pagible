@@ -1,4 +1,6 @@
+import { createMemoryHistory, createRouter } from 'vue-router'
 import Login from '../../../js/views/Login.vue'
+import router from '../../../js/routes'
 import { useSessionStore, useUserStore } from '../../../js/stores'
 import { browser } from '../../../js/utils'
 
@@ -79,6 +81,115 @@ describe('Login', () => {
 
       expect(login).to.have.been.calledOnce
       cy.contains('button', 'Login').should('have.class', 'v-btn--loading')
+    })
+  })
+
+  it('opens the first navigation panel unless another view was requested', () => {
+    const remove = router.addRoute({
+      path: '/first', name: 'first', component: {}, meta: { permission: 'first:view', title: 'First', nav: { position: 10 } }
+    })
+
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace').resolves()
+
+      try {
+        useUserStore().me = { permission: { 'page:view': true, 'first:view': true } }
+        useSessionStore().urlintended = '/files'
+
+        // the requested view is only opened once
+        expect(vm.open()).to.be.true
+        expect(vm.open()).to.be.true
+
+        useUserStore().me = { permission: { 'page:view': true } }
+        expect(vm.open()).to.be.true
+
+        useUserStore().me = { permission: {} }
+        expect(vm.open()).to.be.false
+        expect(vm.error).to.equal('Not a CMS editor')
+
+        expect(replace.args.flat()).to.deep.equal(['/files', '/first', '/pages'])
+      } finally {
+        useSessionStore().urlintended = null
+        remove()
+      }
+    })
+  })
+
+  it('keeps the requested view if the user can not access any view', () => {
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace').resolves()
+
+      useSessionStore().urlintended = '/pages/123'
+      useUserStore().me = { permission: {} }
+      expect(vm.open()).to.be.false
+
+      useUserStore().me = { permission: { 'page:view': true } }
+      expect(vm.open()).to.be.true
+      expect(replace).to.have.been.calledOnceWith('/pages/123')
+    })
+  })
+
+  it('opens the first panel only if the requested view is rejected', () => {
+    mountLogin().then(async ({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace')
+
+      // real navigation failures of vue-router
+      const other = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:path(.*)', component: {} }] })
+      const [cancelled] = await Promise.all([other.push('/a'), other.push('/b')])
+      other.beforeEach(() => false)
+      const aborted = await other.push('/c')
+
+      const open = async (failure) => {
+        replace.resetHistory()
+        replace.resolves()
+        replace.withArgs('/files').resolves(failure)
+        useUserStore().me = { permission: { 'page:view': true } }
+        useSessionStore().urlintended = '/files'
+        vm.open()
+        await new Promise((resolve) => setTimeout(resolve))
+        return replace.args.flat()
+      }
+
+      expect(await open(aborted)).to.deep.equal(['/files', '/pages'])
+      // the user opened another view in the meantime
+      expect(await open(cancelled)).to.deep.equal(['/files'])
+    })
+  })
+
+  it('shows the form with an error and keeps the requested view if loading it fails', () => {
+    const replace = cy.stub(router, 'replace').rejects(new TypeError('Failed to fetch dynamically imported module'))
+
+    // already signed in when the view is created
+    mountLogin({}, {}, () => {
+      useUserStore().me = { permission: { 'page:view': true } }
+      useSessionStore().urlintended = '/pages/123'
+      return Promise.resolve(true)
+    })
+
+    cy.get('.login.show').should('exist')
+    cy.contains('.v-alert', 'Connection failed, please try again').should('be.visible').then(() => {
+      expect(replace).to.have.been.calledOnceWith('/pages/123')
+      expect(useSessionStore().urlintended).to.equal('/pages/123')
+    })
+  })
+
+  it('signs out users who can not access any view', () => {
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const logout = cy.stub(useSessionStore(), 'logout').resolves()
+
+      cy.stub(useSessionStore(), 'login').callsFake(async () => {
+        useUserStore().me = { permission: { 'page:save': true } }
+      })
+      vm.creds = { email: 'editor@example.com', password: 'secret' }
+      vm.cmslogin()
+
+      cy.contains('.v-alert', 'Not a CMS editor').should('be.visible').then(() => {
+        expect(logout).to.have.been.calledOnce
+      })
     })
   })
 
