@@ -651,6 +651,79 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    public function testEditedAndRemovedBlock()
+    {
+        $block = fn( string $id, string $text ) => ['id' => $id, 'type' => 'text', 'data' => ['text' => $text]];
+        $base = [$block( 'a', 'A' ), $block( 'b', 'B' )];
+
+        // removed by this editor but edited by the other one
+        [$result, $diff] = Merge::content( $base, [$block( 'a', 'X' ), $block( 'b', 'B' )], [$block( 'b', 'B' )] );
+        $this->assertSame( [$block( 'b', 'B' ), $block( 'a', 'X' )], $result );
+        $this->assertSame( ['a' => ['previous' => $block( 'a', 'A' ), 'current' => $block( 'a', 'X' )]], $diff );
+
+        // removed by the other editor but edited by this one
+        [$result] = Merge::content( $base, [$block( 'b', 'B' )], [$block( 'a', 'X' ), $block( 'b', 'B' )] );
+        $this->assertSame( [$block( 'a', 'X' ), $block( 'b', 'B' )], $result );
+    }
+
+
+    public function testFieldRemovedByIncoming()
+    {
+        $base = ['a' => ['x' => 1], 'b' => 1];
+
+        // unchanged by the other editor
+        [$result, $diff] = Merge::structured( $base, ['a' => ['x' => 1], 'b' => 2], ['b' => 1] );
+        $this->assertSame( ['b' => 2], $result );
+        $this->assertArrayNotHasKey( 'a', $diff );
+
+        // edited by the other editor
+        [$result, $diff] = Merge::structured( $base, ['a' => ['x' => 2], 'b' => 1], ['b' => 1] );
+        $this->assertEquals( ['a' => ['x' => 2], 'b' => 1], $result );
+        $this->assertSame( ['a' => ['previous' => ['x' => 1], 'current' => ['x' => 2]]], $diff );
+
+        // removed by both editors
+        [$result] = Merge::structured( $base, ['b' => 2], ['b' => 1] );
+        $this->assertSame( ['b' => 2], $result );
+    }
+
+
+    public function testFieldRemovedByOther()
+    {
+        [$result] = Merge::structured( ['m' => ['a' => 1, 'b' => 1]], ['m' => ['b' => 1]], ['m' => ['a' => 1, 'b' => 2]] );
+        $this->assertSame( ['m' => ['b' => 2]], $result );
+
+        [$result, $diff] = Merge::structured( ['a' => ['x' => 1], 'b' => 1], ['b' => 1], ['a' => ['x' => 1], 'b' => 2] );
+        $this->assertSame( ['b' => 2], $result );
+        $this->assertSame( ['a' => ['previous' => ['x' => 1], 'current' => null]], $diff );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['10', '10.0'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['01', '1'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['1e1', '10'] )]
+    public function testNumericTextsAreCompared( string $old, string $new )
+    {
+        $block = fn( string $price, string $title ) => [['id' => 'a', 'type' => 'x', 'data' => ['price' => $price, 'title' => $title]]];
+
+        [$result, $diff] = Merge::content( $block( $old, 'A' ), $block( $new, 'A' ), $block( $old, 'B' ) );
+
+        $this->assertSame( $block( $new, 'B' ), $result );
+        $this->assertNotNull( $diff );
+    }
+
+
+    public function testNumberTypesAreIgnored()
+    {
+        $block = fn( int|float $num, string $title ) => [['id' => 'a', 'type' => 'x', 'data' => ['num' => $num, 'title' => $title]]];
+
+        // databases may return 1.0 as 1
+        [$result, $diff] = Merge::content( $block( 1.0, 'A' ), $block( 1, 'A' ), $block( 1.0, 'B' ) );
+
+        $this->assertSame( $block( 1.0, 'B' ), $result );
+        $this->assertNull( $diff );
+    }
+
+
     public function testListEntriesMixed()
     {
         [$result] = Merge::structured( ['l' => ['x', null]], ['l' => ['x', null, 'y']], ['l' => ['x', null, ['id' => 'A']]] );

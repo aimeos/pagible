@@ -50,11 +50,11 @@ class Merge
             $c = $currentMap[$key] ?? null;
             $i = $block;
 
-            if( $c == $i || $b == $c )
+            if( self::eq( $c, $i ) || self::eq( $b, $c ) )
             {
                 $result[] = $i;
             }
-            elseif( $b == $i )
+            elseif( self::eq( $b, $i ) )
             {
                 // unchanged blocks removed by the other editor stay removed
                 if( $c !== null ) {
@@ -75,17 +75,19 @@ class Merge
             }
         }
 
-        // Append blocks only in current (added by other editor)
+        // Append blocks only in current (added or edited by other editor)
         foreach( $currentMap as $key => $block )
         {
             if( !isset( $seen[$key] ) )
             {
-                if( isset( $baseMap[$key] ) ) {
-                    continue; // removed by incoming
+                $b = $baseMap[$key] ?? null;
+
+                if( self::eq( $b, $block ) ) {
+                    continue; // unchanged blocks removed by incoming stay removed
                 }
 
                 $result[] = $block;
-                $diff[$key] = ['previous' => null, 'current' => $block];
+                $diff[$key] = ['previous' => $b, 'current' => $block];
             }
         }
 
@@ -187,7 +189,6 @@ class Merge
 
         foreach( $allKeys as $k )
         {
-            $inBase = array_key_exists( $k, $base );
             $inCurrent = array_key_exists( $k, $current );
             $inIncoming = array_key_exists( $k, $incoming );
 
@@ -195,29 +196,23 @@ class Merge
             $c = $current[$k] ?? null;
             $i = $incoming[$k] ?? null;
 
-            if( self::eq( $c, $i ) )
-            {
-                $result[$k] = $i ?? $c;
+            // removed by this editor and not edited by the other one
+            if( !$inIncoming && ( !$inCurrent || array_key_exists( $k, $base ) && self::eq( $b, $c ) ) ) {
+                continue;
             }
-            elseif( !$inIncoming && $inCurrent )
-            {
-                // Key only in current (new from other editor)
-                $diff[$k] = ['previous' => null, 'current' => $c];
-                $result[$k] = $c;
-            }
-            elseif( $inIncoming && !$inCurrent && !$inBase )
-            {
-                // Key only in incoming (new from this editor)
-                $result[$k] = $i;
-            }
-            elseif( self::eq( $b, $c ) )
+
+            if( self::eq( $b, $c ) || self::eq( $c, $i ) )
             {
                 $result[$k] = $i;
             }
-            elseif( self::eq( $b, $i ) )
+            elseif( !$inIncoming || self::eq( $b, $i ) )
             {
+                // only added, edited or removed by the other editor
                 $diff[$k] = ['previous' => $b, 'current' => $c];
-                $result[$k] = $c;
+
+                if( $inCurrent ) {
+                    $result[$k] = $c;
+                }
             }
             else
             {
@@ -250,7 +245,10 @@ class Merge
 
 
     /**
-     * Compares two normalized values strictly or loosely if both are arrays, so the order of their fields doesn't matter.
+     * Compares two normalized values recursively.
+     *
+     * The order of the fields and the type of numbers don't matter because databases may change them,
+     * but texts must be identical as PHP would treat "10" and "10.0" as equal.
      *
      * @param mixed $a
      * @param mixed $b
@@ -258,7 +256,26 @@ class Merge
      */
     protected static function eq( mixed $a, mixed $b ) : bool
     {
-        return $a === $b || is_array( $a ) && is_array( $b ) && $a == $b;
+        if( $a === $b ) {
+            return true;
+        }
+
+        if( !is_array( $a ) || !is_array( $b ) ) {
+            return ( is_int( $a ) || is_float( $a ) ) && ( is_int( $b ) || is_float( $b ) ) && $a == $b;
+        }
+
+        if( count( $a ) !== count( $b ) ) {
+            return false;
+        }
+
+        foreach( $a as $key => $value )
+        {
+            if( !array_key_exists( $key, $b ) || !self::eq( $value, $b[$key] ) ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 
@@ -482,7 +499,8 @@ class Merge
             return self::try( $base, $current, $incoming );
         }
 
-        // entries without ID replaced by both sides may be the same one, even if both got a generated ID, it would be contained twice
+        // entries without ID replaced by both sides may be the same one and would be contained twice,
+        // even if both got a generated ID
         if( self::unidentified( $b, $c, $i ) && array_diff_key( $c, $b, $i ) && array_diff_key( $i, $b, $c ) ) {
             return null;
         }
@@ -606,7 +624,9 @@ class Merge
         $keys = $base + $current;
 
         // the "files" list of content, meta and config entries is always derived from their data
-        $derived = isset( $incoming['type'], $incoming['data'] ) && $incoming['type'] !== 'reference' && isset( ( $incoming + $keys )['files'] );
+        $derived = isset( $incoming['type'], $incoming['data'] )
+            && $incoming['type'] !== 'reference'
+            && isset( ( $incoming + $keys )['files'] );
 
         if( $derived ) {
             unset( $keys['files'] );
@@ -627,7 +647,11 @@ class Merge
                 return null;
             }
 
-            $result[$k] = $cv;
+            if( array_key_exists( $k, $current ) ) {
+                $result[$k] = $cv;
+            } else {
+                unset( $result[$k] ); // removed by the other editor
+            }
         }
 
         if( $derived ) {

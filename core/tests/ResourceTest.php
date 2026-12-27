@@ -351,6 +351,22 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageMergesRemovedMetaFromStaleVersion()
+    {
+        $meta = ['meta' => ['meta-tags' => ['type' => 'meta-tags', 'data' => ['description' => 'Text']]]];
+
+        $page = $this->page( [] );
+        $base = Pages::save( $page->id, $meta, $this->user )->latest_id;
+
+        // the other editor removed the entry
+        Pages::save( $page->id, ['meta' => []], $this->user, $base );
+        $page = Pages::save( $page->id, ['title' => 'New'] + $meta, $this->user, $base );
+
+        $this->assertSame( [], (array) $page->latest->aux->meta );
+        $this->assertSame( 'New', $page->latest->data->title );
+    }
+
+
     public function testSavePageKeepsUnsentFieldsFromStaleVersion()
     {
         $page = $this->page( [] );
