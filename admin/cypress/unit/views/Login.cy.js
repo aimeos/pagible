@@ -159,6 +159,23 @@ describe('Login', () => {
     })
   })
 
+  it('shows the form with an error and keeps the requested view if loading it fails', () => {
+    const replace = cy.stub(router, 'replace').rejects(new TypeError('Failed to fetch dynamically imported module'))
+
+    // already signed in when the view is created
+    mountLogin({}, {}, () => {
+      useUserStore().me = { permission: { 'page:view': true } }
+      useSessionStore().urlintended = '/pages/123'
+      return Promise.resolve(true)
+    })
+
+    cy.get('.login.show').should('exist')
+    cy.contains('.v-alert', 'Connection failed, please try again').should('be.visible').then(() => {
+      expect(replace).to.have.been.calledOnceWith('/pages/123')
+      expect(useSessionStore().urlintended).to.equal('/pages/123')
+    })
+  })
+
   it('signs out users who can not access any view', () => {
     mountLogin().then(({ wrapper }) => {
       const vm = wrapper.findComponent(Login).vm

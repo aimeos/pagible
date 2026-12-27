@@ -172,6 +172,11 @@ export default {
         if (url && isNavigationFailure(failure, NavigationFailureType.aborted)) {
           return router.replace(first)
         }
+      }).catch(() => {
+        // e.g. the code of the view couldn't be loaded, keep the requested view for the next try
+        this.session.urlintended = url
+        this.error = connectionError()
+        this.login = true
       })
       return true
     },
