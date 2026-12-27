@@ -150,10 +150,31 @@ class Plugin
             'position' => $definition['position'] ?? null,
         ], fn( $value ) => $value !== null && $value !== '' );
 
-        if( $toplevel ) {
-            self::panel( $key, $panel );
-        } else {
-            self::subpanel( $key, $panel );
+        $error = "Plugin '$key' is already registered";
+
+        if( $toplevel )
+        {
+            if( !preg_match( '/^[a-z0-9_-]+$/', $key ) ) {
+                throw new \InvalidArgumentException( "Invalid plugin key '$key'" );
+            }
+
+            if( !isset( $panel['permission'] ) ) {
+                throw new \InvalidArgumentException( "Plugin '$key' requires a 'permission'" );
+            }
+
+            self::add( self::$panels, $key, $panel, $error );
+            Permission::register( 'panel:' . $key );
+        }
+        else
+        {
+            if( !preg_match( '/^(page|element|file):[a-z0-9_-]+$/', $key ) ) {
+                throw new \InvalidArgumentException( "Invalid sub-panel key '$key'" );
+            }
+
+            [$host, $name] = explode( ':', $key, 2 );
+
+            self::$subpanels[$host] ??= [];
+            self::add( self::$subpanels[$host], $name, $panel, $error );
         }
     }
 
@@ -175,50 +196,6 @@ class Plugin
         }
 
         $list[$key] = $value;
-    }
-
-
-    /**
-     * Registers a top-level navigation panel.
-     *
-     * @param string $key Panel key matching "[a-z0-9_-]+"
-     * @param array<string, int|string> $panel Panel entry
-     * @throws \InvalidArgumentException If the key or the permission is invalid
-     * @throws \LogicException If the key is already registered
-     */
-    private static function panel( string $key, array $panel ) : void
-    {
-        if( !preg_match( '/^[a-z0-9_-]+$/', $key ) ) {
-            throw new \InvalidArgumentException( "Invalid plugin key '$key'" );
-        }
-
-        if( !isset( $panel['permission'] ) ) {
-            throw new \InvalidArgumentException( "Plugin '$key' requires a 'permission'" );
-        }
-
-        self::add( self::$panels, $key, $panel, "Plugin '$key' is already registered" );
-        Permission::register( 'panel:' . $key );
-    }
-
-
-    /**
-     * Registers an editor sub-panel.
-     *
-     * @param string $key Sub-panel key like "page:settings"
-     * @param array<string, int|string> $panel Sub-panel entry
-     * @throws \InvalidArgumentException If the host or key is invalid
-     * @throws \LogicException If the key is already registered
-     */
-    private static function subpanel( string $key, array $panel ) : void
-    {
-        if( !preg_match( '/^(page|element|file):[a-z0-9_-]+$/', $key ) ) {
-            throw new \InvalidArgumentException( "Invalid sub-panel key '$key'" );
-        }
-
-        [$host, $name] = explode( ':', $key, 2 );
-
-        self::$subpanels[$host] ??= [];
-        self::add( self::$subpanels[$host], $name, $panel, "Plugin '$key' is already registered" );
     }
 
 

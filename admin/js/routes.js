@@ -12,9 +12,7 @@ import gettext, { pluginLabel } from './i18n'
 import { close, dismiss, modal } from './modal'
 import { byPosition } from './utils'
 
-function itemProps() {
-  return route => ({ initial: { id: route.params.id } })
-}
+const itemProps = (route) => ({ initial: { id: route.params.id } })
 
 const router = createRouter({
   history: createWebHistory(urladmin),
@@ -42,7 +40,7 @@ const router = createRouter({
       path: '/pages/:id',
       name: 'page:detail',
       component: () => import('./views/PageDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'page:view',
@@ -64,7 +62,7 @@ const router = createRouter({
       path: '/files/:id',
       name: 'file:detail',
       component: () => import('./views/FileDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'file:view',
@@ -86,7 +84,7 @@ const router = createRouter({
       path: '/elements/:id',
       name: 'element:detail',
       component: () => import('./views/ElementDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'element:view',
