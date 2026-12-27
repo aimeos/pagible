@@ -250,10 +250,7 @@ class Merge
 
 
     /**
-     * Deep-compares two values that may contain nested stdClass objects from JSON decode.
-     *
-     * Uses strict identity for scalars/nulls, loose comparison for objects/arrays
-     * which compares object properties recursively without json_encode overhead.
+     * Compares two normalized values strictly or loosely if both are arrays, so the order of their fields doesn't matter.
      *
      * @param mixed $a
      * @param mixed $b
@@ -261,15 +258,7 @@ class Merge
      */
     protected static function eq( mixed $a, mixed $b ) : bool
     {
-        if( $a === $b ) {
-            return true;
-        }
-
-        if( is_scalar( $a ) || is_scalar( $b ) || is_null( $a ) || is_null( $b ) ) {
-            return false;
-        }
-
-        return $a == $b;
+        return $a === $b || is_array( $a ) && is_array( $b ) && $a == $b;
     }
 
 
