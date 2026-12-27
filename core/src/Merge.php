@@ -15,6 +15,10 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 class Merge
 {
+    /** Maximum number of lines of texts which are merged */
+    private const MAX_LINES = 1000;
+
+
     /**
      * Three-way merge + diff for content block arrays, matched by block `id` (or `refid` for references).
      *
@@ -27,45 +31,44 @@ class Merge
      */
     public static function content( array $base, array $current, array $incoming ) : array
     {
-        $baseMap = self::indexBlocks( $base );
-        $currentMap = self::indexBlocks( $current );
+        // stored versions can contain invalid blocks
+        $lists = array_map( fn( $list ) => array_filter( (array) self::normalize( $list ), 'is_array' ), [$base, $current, $incoming] );
+        $equal = [];
 
+        foreach( $lists as $list ) {
+            $equal += array_filter( array_count_values( array_filter( array_map( self::blockKey( ... ), $list ) ) ), fn( $num ) => $num > 1 );
+        }
+
+        [$baseMap, $currentMap, $incomingMap] = array_map( fn( $list ) => self::indexBlocks( $list, $equal ), $lists );
         $result = [];
         $diff = [];
-        $seen = [];
+        $keys = self::order( $baseMap, $currentMap, $incomingMap );
 
-        // Process incoming blocks in incoming order
-        foreach( $incoming as $block )
+        foreach( $keys as $key )
         {
-            $block = (array) self::normalize( $block );
-            $key = self::blockKey( $block );
-
-            if( !$key ) {
-                $result[] = $block;
-                continue;
-            }
-
-            $seen[$key] = true;
             $b = $baseMap[$key] ?? null;
             $c = $currentMap[$key] ?? null;
-            $i = $block;
+            $i = $incomingMap[$key] ?? null;
 
-            if( $c == $i || $b == $c )
+            if( self::eq( $c, $i ) || self::eq( $b, $c ) )
             {
-                $result[] = $i;
+                // unchanged blocks removed by this editor stay removed
+                if( $i !== null ) {
+                    $result[] = $i;
+                }
             }
-            elseif( $b == $i )
+            elseif( $i === null || self::eq( $b, $i ) )
             {
-                // unchanged blocks removed by the other editor stay removed
+                // only added, edited or removed by the other editor
                 if( $c !== null ) {
                     $result[] = $c;
                 }
 
                 $diff[$key] = ['previous' => $b, 'current' => $c];
             }
-            elseif( $b !== null && $c !== null )
+            elseif( $c !== null )
             {
-                $merged = self::try( (array) $b, (array) $c, (array) $i );
+                $merged = self::try( $b ?? [], $c, $i );
                 $diff[$key] = ['previous' => $b, 'current' => $i, 'overwritten' => $c, 'merged' => $merged];
                 $result[] = $merged ?? $i;
             }
@@ -75,17 +78,13 @@ class Merge
             }
         }
 
-        // Append blocks only in current (added by other editor)
-        foreach( $currentMap as $key => $block )
-        {
-            if( !isset( $seen[$key] ) )
-            {
-                if( isset( $baseMap[$key] ) ) {
-                    continue; // removed by incoming
-                }
+        // blocks only moved by the other editor must be reported too, otherwise the next save restores the old order
+        $sent = array_keys( $incomingMap );
 
-                $result[] = $block;
-                $diff[$key] = ['previous' => null, 'current' => $block];
+        foreach( array_diff_assoc( array_values( array_intersect( $keys, $sent ) ), $sent ) as $key )
+        {
+            if( isset( $currentMap[$key] ) ) {
+                $diff[$key] ??= ['previous' => $baseMap[$key] ?? null, 'current' => $currentMap[$key]];
             }
         }
 
@@ -150,6 +149,11 @@ class Merge
         [$merged['meta'], $md] = self::structured( (array) ( $base->aux->meta ?? [] ), (array) ( $latestAux['meta'] ?? [] ), (array) ( $merged['meta'] ?? [] ) );
         [$merged['content'], $xd] = self::content( (array) ( $base->aux->content ?? [] ), (array) ( $latestAux['content'] ?? [] ), (array) ( $merged['content'] ?? [] ) );
 
+        // type and data of an element can be from different editors
+        if( $xd ) {
+            $merged['content'] = Validation::blocks( $merged['content'] );
+        }
+
         $cd = null;
         if( Permission::allowed( 'page:config', $user ) ) {
             [$merged['config'], $cd] = self::structured( (array) ( $base->aux->config ?? [] ), (array) ( $latestAux['config'] ?? [] ), (array) ( $merged['config'] ?? [] ) );
@@ -187,7 +191,6 @@ class Merge
 
         foreach( $allKeys as $k )
         {
-            $inBase = array_key_exists( $k, $base );
             $inCurrent = array_key_exists( $k, $current );
             $inIncoming = array_key_exists( $k, $incoming );
 
@@ -195,29 +198,23 @@ class Merge
             $c = $current[$k] ?? null;
             $i = $incoming[$k] ?? null;
 
-            if( self::eq( $c, $i ) )
-            {
-                $result[$k] = $i ?? $c;
+            // removed by this editor and not edited by the other one
+            if( !$inIncoming && ( !$inCurrent || array_key_exists( $k, $base ) && self::eq( $b, $c ) ) ) {
+                continue;
             }
-            elseif( !$inIncoming && $inCurrent )
-            {
-                // Key only in current (new from other editor)
-                $diff[$k] = ['previous' => null, 'current' => $c];
-                $result[$k] = $c;
-            }
-            elseif( $inIncoming && !$inCurrent && !$inBase )
-            {
-                // Key only in incoming (new from this editor)
-                $result[$k] = $i;
-            }
-            elseif( self::eq( $b, $c ) )
+
+            if( self::eq( $b, $c ) || self::eq( $c, $i ) )
             {
                 $result[$k] = $i;
             }
-            elseif( self::eq( $b, $i ) )
+            elseif( !$inIncoming || self::eq( $b, $i ) )
             {
+                // only added, edited or removed by the other editor
                 $diff[$k] = ['previous' => $b, 'current' => $c];
-                $result[$k] = $c;
+
+                if( $inCurrent ) {
+                    $result[$k] = $c;
+                }
             }
             else
             {
@@ -229,43 +226,6 @@ class Merge
         }
 
         return [$result, $diff ?: null];
-    }
-
-
-    /**
-     * Attempts a structural three-way merge for arrays with non-overlapping changes.
-     *
-     * Returns the merged array if all changed keys are non-conflicting, or null if any key
-     * was changed by both sides to different values.
-     *
-     * @param array<string, mixed> $base
-     * @param array<string, mixed> $current
-     * @param array<string, mixed> $incoming
-     * @return array<string, mixed>|null
-     */
-    public static function try( array $base, array $current, array $incoming ) : ?array
-    {
-        $result = $incoming;
-
-        foreach( array_keys( $base + $current ) as $k )
-        {
-            $bv = $base[$k] ?? null;
-            $cv = $current[$k] ?? null;
-            $iv = $incoming[$k] ?? null;
-
-            // keep incoming if current is unchanged or equal to incoming
-            if( self::eq( $cv, $bv ) || self::eq( $cv, $iv ) ) {
-                continue;
-            }
-
-            if( !self::eq( $iv, $bv ) && ( $cv = self::value( $bv, $cv, $iv ) ) === null ) {
-                return null;
-            }
-
-            $result[$k] = $cv;
-        }
-
-        return $result;
     }
 
 
@@ -287,10 +247,10 @@ class Merge
 
 
     /**
-     * Deep-compares two values that may contain nested stdClass objects from JSON decode.
+     * Compares two normalized values recursively.
      *
-     * Uses strict identity for scalars/nulls, loose comparison for objects/arrays
-     * which compares object properties recursively without json_encode overhead.
+     * The order of the fields and the type of numbers don't matter because databases may change them,
+     * but texts must be identical as PHP would treat "10" and "10.0" as equal.
      *
      * @param mixed $a
      * @param mixed $b
@@ -302,65 +262,80 @@ class Merge
             return true;
         }
 
-        if( is_scalar( $a ) || is_scalar( $b ) || is_null( $a ) || is_null( $b ) ) {
+        if( !is_array( $a ) || !is_array( $b ) ) {
+            return ( is_int( $a ) || is_float( $a ) ) && ( is_int( $b ) || is_float( $b ) ) && $a == $b;
+        }
+
+        if( count( $a ) !== count( $b ) ) {
             return false;
         }
 
-        return $a == $b;
+        foreach( $a as $key => $value )
+        {
+            if( !array_key_exists( $key, $b ) || !self::eq( $value, $b[$key] ) ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 
     /**
-     * Attempts a word-level three-way merge for strings using LCS alignment.
+     * Attempts a three-way merge of texts by their lines using LCS alignment.
      *
-     * Splits strings by whitespace, computes change regions via LCS for each side,
-     * and merges if the change regions don't overlap.
+     * Changes of both sides are only merged if there's at least one unchanged line between them,
+     * so changes within the same line or paragraph are conflicts like in version control systems.
      *
      * @param string $base
      * @param string $current
      * @param string $incoming
-     * @return string|null
+     * @return string|null Merged text or NULL on conflict
      */
     protected static function tryString( string $base, string $current, string $incoming ) : ?string
     {
-        $bw = preg_split( '/\s+/', $base, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
-        $cw = preg_split( '/\s+/', $current, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
-        $iw = preg_split( '/\s+/', $incoming, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
+        $result = explode( "\n", $base );
+        $cl = explode( "\n", $current );
+        $il = explode( "\n", $incoming );
 
-        $cc = self::wordChanges( $bw, $cw );
-        $ic = self::wordChanges( $bw, $iw );
+        // time and memory for comparing the lines grow quadratically
+        if( max( count( $result ), count( $cl ), count( $il ) ) > self::MAX_LINES ) {
+            return null;
+        }
+
+        $cc = self::lineChanges( $result, $cl );
+        $ic = self::lineChanges( $result, $il );
 
         foreach( $cc as [$cs, $ce, $_] ) {
             foreach( $ic as [$is, $ie, $_2] ) {
-                if( $cs < $ie && $is < $ce ) {
+                if( $cs <= $ie && $is <= $ce ) {
                     return null;
                 }
             }
         }
 
+        // from the end so the positions of the remaining changes stay the same
         $all = array_merge( $cc, $ic );
         usort( $all, fn( $a, $b ) => $b[0] - $a[0] );
 
-        $result = $bw;
-
-        foreach( $all as [$start, $end, $words] ) {
-            array_splice( $result, $start, $end - $start, $words );
+        foreach( $all as [$start, $end, $lines] ) {
+            array_splice( $result, $start, $end - $start, $lines );
         }
 
-        return implode( ' ', $result );
+        return implode( "\n", $result );
     }
 
 
     /**
-     * Computes change regions between base and modified word arrays using LCS.
+     * Computes change regions between base and modified lines using LCS.
      *
      * @param array<int, string> $base
      * @param array<int, string> $mod
-     * @return array<int, array{0: int, 1: int, 2: array<int, string>}> [baseStart, baseEnd, replacementWords]
+     * @return array<int, array{0: int, 1: int, 2: array<int, string>}> [baseStart, baseEnd, replacementLines]
      */
-    protected static function wordChanges( array $base, array $mod ) : array
+    protected static function lineChanges( array $base, array $mod ) : array
     {
-        $matches = self::wordLcs( $base, $mod );
+        $matches = self::lineLcs( $base, $mod );
         $changes = [];
         $bi = 0;
         $mi = 0;
@@ -384,13 +359,13 @@ class Merge
 
 
     /**
-     * Computes the Longest Common Subsequence positions between two word arrays.
+     * Computes the Longest Common Subsequence positions between two lists of lines.
      *
      * @param array<int, string> $a
      * @param array<int, string> $b
      * @return array<int, array{0: int, 1: int}> Pairs of [posInA, posInB]
      */
-    protected static function wordLcs( array $a, array $b ) : array
+    protected static function lineLcs( array $a, array $b ) : array
     {
         $m = count( $a );
         $n = count( $b );
@@ -455,18 +430,6 @@ class Merge
 
 
     /**
-     * Checks if a value is an array or object (stdClass from JSON decoding).
-     *
-     * @param mixed $value
-     * @return bool
-     */
-    protected static function isMap( mixed $value ) : bool
-    {
-        return is_array( $value ) || $value instanceof \stdClass;
-    }
-
-
-    /**
      * Recursively converts stdClass objects to associative arrays so values decoded as
      * objects (stored versions) and as arrays (incoming request payloads) compare as equal
      * instead of an untouched block being misread as a conflicting edit.
@@ -485,23 +448,31 @@ class Merge
 
 
     /**
-     * Indexes an array of content blocks by their key (id or refid).
+     * Indexes an array of normalized content blocks by their key (id or refid).
+     *
+     * Blocks without key or with a key used several times are identified by their content too.
      *
      * @param array<int, array<string, mixed>> $blocks
+     * @param array<array-key, int> $equal Keys used several times
      * @return array<string, array<string, mixed>>
      */
-    protected static function indexBlocks( array $blocks ) : array
+    protected static function indexBlocks( array $blocks, array $equal ) : array
     {
         $map = [];
 
         foreach( $blocks as $block )
         {
-            $block = (array) self::normalize( $block );
-            $key = self::blockKey( $block );
+            $key = (string) self::blockKey( $block );
 
-            if( $key ) {
-                $map[$key] = $block;
+            if( !$key || isset( $equal[$key] ) ) {
+                $key .= '#' . md5( serialize( self::sorted( $block ) ) );
             }
+
+            while( isset( $map[$key] ) ) {
+                $key .= '#';
+            }
+
+            $map[$key] = $block;
         }
 
         return $map;
@@ -509,25 +480,303 @@ class Merge
 
 
     /**
-     * Merges three diverged values structurally or word-wise.
+     * Tests if both lists have the same number of entries and none of the unchanged ones is at another position.
+     *
+     * @param array<string, mixed> $base Entries of the base list by their keys
+     * @param array<string, mixed> $list Entries of the changed list by their keys
+     * @return bool TRUE if entries were only edited
+     */
+    private static function aligned( array $base, array $list ) : bool
+    {
+        $pos = array_flip( array_keys( $base ) );
+        $same = array_intersect_key( array_flip( array_keys( $list ) ), $pos );
+
+        return count( $base ) === count( $list ) && $same === array_intersect_key( $pos, $same );
+    }
+
+
+    /**
+     * Tests if entries without ID may have been edited, i.e. some are missing while there are new ones.
+     *
+     * @param array<string, mixed> $base Entries of the base list by their keys
+     * @param array<string, mixed> $list Entries of the changed list by their keys
+     * @return bool TRUE if entries may have been edited
+     */
+    private static function edited( array $base, array $list ) : bool
+    {
+        return array_diff_key( $list, $base ) && preg_grep( '/^md5:/', array_keys( array_diff_key( $base, $list ) ) );
+    }
+
+
+    /**
+     * Merges lists by their entries, so entries added by both sides are kept and
+     * entries removed by one side are gone unless the other side edited them.
+     *
+     * @param array<int, mixed> $base List both sides started from
+     * @param array<int, mixed> $current List saved by the other editor
+     * @param array<int, mixed> $incoming List sent by this editor
+     * @return array<array-key, mixed>|null Merged list or NULL on conflict
+     */
+    private static function entries( array $base, array $current, array $incoming ) : ?array
+    {
+        [$b, $c, $i] = array_map( self::indexEntries( ... ), [$base, $current, $incoming] );
+
+        // entries with the same ID can't be told apart, equal ones without ID only if none was added or removed
+        $equal = preg_grep( '/#(?!1$)\d+$/', array_keys( $b + $c + $i ) ) ?: [];
+
+        if( preg_grep( '/^id:/', $equal ) || array_diff( $equal, array_keys( array_intersect_key( $b, $c, $i ) ) ) ) {
+            return null;
+        }
+
+        // entries without ID can't be found any more if they are edited, so only edits of different entries are merged
+        // if there are no other changes and both sides didn't add the same entry
+        if( self::edited( $b, $c ) || self::edited( $b, $i ) )
+        {
+            if( !self::aligned( $b, $c ) || !self::aligned( $b, $i ) || array_diff_key( array_intersect_key( $c, $i ), $b ) ) {
+                return null;
+            }
+
+            foreach( $base as $pos => $entry )
+            {
+                if( self::eq( $entry, $incoming[$pos] ) ) {
+                    $incoming[$pos] = $current[$pos];
+                } elseif( !self::eq( $entry, $current[$pos] ) ) {
+                    return null;
+                }
+            }
+
+            return $incoming;
+        }
+
+        $result = [];
+
+        foreach( self::order( $b, $c, $i ) as $key )
+        {
+            $entry = $i[$key] ?? $c[$key] ?? null;
+
+            if( !array_key_exists( $key, $c ) || !array_key_exists( $key, $i ) )
+            {
+                // unchanged entries removed by one side stay removed
+                if( !self::eq( $entry, $b[$key] ?? null ) ) {
+                    $result[] = $entry;
+                }
+
+                continue;
+            }
+
+            if( !self::eq( $c[$key], $entry ) )
+            {
+                // only entries with ID can differ
+                $entry = self::value( $b[$key] ?? [], $c[$key], $entry );
+
+                if( $entry === null ) {
+                    return null;
+                }
+            }
+
+            $result[] = $entry;
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * Indexes the entries of a list by their ID or by their content if they have none.
+     *
+     * @param array<int, mixed> $list List entries
+     * @return array<string, mixed> Entries by unique keys, equal ones are numbered
+     */
+    private static function indexEntries( array $list ) : array
+    {
+        $map = $num = [];
+
+        foreach( $list as $entry )
+        {
+            $id = is_array( $entry ) ? $entry['id'] ?? null : null;
+            $key = is_string( $id ) || is_int( $id ) ? 'id:' . $id : 'md5:' . md5( serialize( self::sorted( $entry ) ) );
+
+            $num[$key] = ( $num[$key] ?? 0 ) + 1;
+            $map[$key . '#' . $num[$key]] = $entry;
+        }
+
+        return $map;
+    }
+
+
+    /**
+     * Tests if the entries contained in both lists are in a different order.
+     *
+     * @param array<array-key, mixed> $base Entries of the base list by their keys
+     * @param array<array-key, mixed> $list Entries of the changed list by their keys
+     * @return bool TRUE if entries were moved
+     */
+    private static function moved( array $base, array $list ) : bool
+    {
+        return array_keys( array_intersect_key( $base, $list ) ) !== array_keys( array_intersect_key( $list, $base ) );
+    }
+
+
+    /**
+     * Returns the keys of the entries from both lists in their merged order.
+     *
+     * The order of this editor wins if both sides moved entries and the entries only
+     * contained in the other list follow the same entry as before.
+     *
+     * @param array<array-key, mixed> $base Entries of the base list by their keys
+     * @param array<array-key, mixed> $current Entries saved by the other editor by their keys
+     * @param array<array-key, mixed> $incoming Entries sent by this editor by their keys
+     * @return array<int, array-key> Ordered keys
+     */
+    private static function order( array $base, array $current, array $incoming ) : array
+    {
+        $theirs = self::moved( $base, $current ) && !self::moved( $base, $incoming );
+        [$first, $second] = $theirs ? [$current, $incoming] : [$incoming, $current];
+
+        $after = [];
+        $prev = '';
+
+        foreach( array_keys( $second ) as $key )
+        {
+            if( array_key_exists( $key, $first ) ) {
+                $prev = $key;
+            } else {
+                $after[$prev][] = $key;
+            }
+        }
+
+        $result = $after[''] ?? [];
+
+        foreach( array_keys( $first ) as $key ) {
+            array_push( $result, $key, ...$after[$key] ?? [] );
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * Sorts the fields recursively and unifies numbers, as databases may return them in another order or type.
+     *
+     * @param mixed $value Value to sort
+     * @return mixed Value which is identical for equal values
+     */
+    private static function sorted( mixed $value ) : mixed
+    {
+        if( !is_array( $value ) ) {
+            return is_int( $value ) ? (float) $value : $value;
+        }
+
+        ksort( $value );
+        return array_map( self::sorted( ... ), $value );
+    }
+
+
+    /**
+     * Attempts a structural three-way merge for arrays with non-overlapping changes.
+     *
+     * Returns the merged array if all changed keys are non-conflicting, or null if any key
+     * was changed by both sides to different values.
+     *
+     * @param array<array-key, mixed> $base
+     * @param array<array-key, mixed> $current
+     * @param array<array-key, mixed> $incoming
+     * @return array<array-key, mixed>|null
+     */
+    private static function try( array $base, array $current, array $incoming ) : ?array
+    {
+        $result = $incoming;
+        $keys = $base + $current;
+
+        // the "files" list of content, meta and config entries is derived from their data
+        $derived = isset( $incoming['type'], $incoming['data'] )
+            && $incoming['type'] !== 'reference'
+            && isset( ( $incoming + $keys )['files'] );
+
+        if( $derived ) {
+            unset( $keys['files'] );
+        }
+
+        foreach( array_keys( $keys ) as $k )
+        {
+            $bv = $base[$k] ?? null;
+            $cv = $current[$k] ?? null;
+            $iv = $incoming[$k] ?? null;
+
+            // keep incoming if current is unchanged or equal to incoming
+            if( self::eq( $cv, $bv ) || self::eq( $cv, $iv ) ) {
+                continue;
+            }
+
+            if( !self::eq( $iv, $bv ) )
+            {
+                $merged = self::value( $bv, $cv, $iv );
+
+                if( $merged === null ) {
+                    return null;
+                }
+
+                $result[$k] = $merged;
+            }
+            elseif( array_key_exists( $k, $current ) )
+            {
+                $result[$k] = $cv;
+            }
+            else
+            {
+                unset( $result[$k] ); // removed by the other editor
+            }
+        }
+
+        if( $derived ) {
+            $files = array_map( fn( $v ) => (array) ( $v['files'] ?? [] ), [$base, $current, $incoming] );
+            $used = Validation::files( array_map( fn( $v ) => $v['data'] ?? [], [$base, $current, $incoming] ) );
+
+            // imported elements can have files which are only part of the list, they are kept if no side removed them
+            $kept = [...array_intersect( $files[2], $files[1] ), ...array_diff( [...$files[2], ...$files[1]], $files[0] )];
+            $kept = array_diff( $kept, $used );
+
+            $result['files'] = array_values( array_unique( [...Validation::files( $result['data'] ?? [] ), ...$kept] ) );
+
+            // validated blocks without files don't have a list
+            if( !$result['files'] ) {
+                unset( $result['files'] );
+            }
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * Merges three diverged values structurally or by their lines.
      *
      * @param mixed $base Value both sides started from
      * @param mixed $current Value saved by the other editor
      * @param mixed $incoming Value sent by this editor
-     * @return array<string, mixed>|string|null Merged value or NULL on conflict
+     * @return array<array-key, mixed>|string|null Merged value or NULL on conflict
      */
     private static function value( mixed $base, mixed $current, mixed $incoming ) : array|string|null
     {
-        // lists of scalars like a focal point are single values which can't be merged by position
+        // lists of scalars like a focal point are single values which can't be merged, also the rows of tables
+        // because values would be in the wrong column if one side moved the columns
+        $single = fn( $entry ) => is_scalar( $entry ) || is_array( $entry ) && $entry && array_is_list( $entry );
+
         foreach( [$current, $incoming] as $value )
         {
-            if( is_array( $value ) && $value && array_is_list( $value ) && array_filter( $value, 'is_scalar' ) === $value ) {
+            if( is_array( $value ) && $value && array_is_list( $value ) && array_filter( $value, $single ) === $value ) {
                 return null;
             }
         }
 
-        if( self::isMap( $base ) && self::isMap( $current ) && self::isMap( $incoming ) ) {
-            return self::try( (array) $base, (array) $current, (array) $incoming );
+        $lists = [$base ?? [], $current, $incoming];
+
+        if( array_filter( $lists, fn( $list ) => is_array( $list ) && array_is_list( $list ) ) === $lists ) {
+            return self::entries( ...$lists );
+        }
+
+        if( is_array( $base ) && is_array( $current ) && is_array( $incoming ) ) {
+            return self::try( $base, $current, $incoming );
         }
 
         if( is_string( $base ) && is_string( $current ) && is_string( $incoming ) ) {
