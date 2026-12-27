@@ -22,6 +22,9 @@ class AdminServiceProvider extends Provider
         Utils::limit( 'cms-admin-asset', 300 );
         Utils::limit( 'cms-proxy', 30, false );
 
+        // limits the navigation to the granted panels, named by the path of their routes
+        Permission::register( ['panel:pages', 'panel:files', 'panel:elements', 'panel:access', 'panel:settings'] );
+
         $this->publishes( [$basedir . '/dist' => public_path( 'vendor/cms/admin' )], 'cms-admin' );
         $this->publishes( [$basedir . '/config/cms/admin.php' => config_path( 'cms/admin.php' )], 'cms-config' );
 

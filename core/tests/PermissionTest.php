@@ -489,6 +489,21 @@ class PermissionTest extends CoreTestAbstract
     }
 
 
+    public function testCanWithSuffixWildcardExcludesPanels(): void
+    {
+        Permission::register( ['panel:access', 'panel:pages'] );
+
+        $can = fn( string $action, array $perms ) => Permission::can( $action, new \App\Models\User( ['cmsperms' => $perms] ) );
+
+        $this->assertTrue( $can( 'page:access', ['*:access'] ) );
+        $this->assertFalse( $can( 'panel:access', ['*:access'] ) );
+        $this->assertTrue( $can( 'panel:access', ['panel:*', '!*:access'] ) );
+        $this->assertTrue( $can( 'panel:access', ['panel:*'] ) );
+        $this->assertTrue( $can( 'panel:access', ['*:*'] ) );
+        $this->assertTrue( $can( 'panel:access', ['*'] ) );
+    }
+
+
     public function testCanWithRoleReferencingRole()
     {
         // editor = ['publisher', '!*:publish', '!*:purge', '!page:access'] in test config

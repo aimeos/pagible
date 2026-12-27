@@ -571,6 +571,29 @@ class GraphqlAccessTest extends GraphqlTestAbstract
     }
 
 
+    public function testUserPermissionCanAssignUnheldPanels(): void
+    {
+        Permission::register( ['panel:pages', 'panel:files'] );
+        config( ['cms.roles.limited' => ['viewer', 'panel:*', '!panel:files']] );
+
+        $member = $this->frontend( 'member@example.com', ['page:view'] );
+        $this->user->forceFill( ['cmsperms' => ['user:permission', 'viewer']] )->save();
+
+        $this->assertFalse( Permission::can( 'panel:pages', $this->user ) );
+
+        $this->actingAs( $this->user )->graphQL( '
+            mutation($id: ID!, $permissions: [String!]!) {
+                setUserPermissions(id: $id, permissions: $permissions)
+            }
+        ', [
+            'id' => (string) $member->getKey(),
+            'permissions' => ['limited'],
+        ] )->assertExactJson( ['data' => ['setUserPermissions' => ['limited']]] );
+
+        $this->assertSame( ['limited'], $member->fresh()->cmsperms );
+    }
+
+
     public function testUserPermissionKeepsUnheldPermissionsOfOtherUsers(): void
     {
         $member = $this->frontend( 'member@example.com', ['page:purge', 'page:view'] );

@@ -12,12 +12,11 @@ import gettext, { pluginLabel } from './i18n'
 import { close, dismiss, modal } from './modal'
 import { byPosition } from './utils'
 
-function itemProps() {
-  return route => ({ initial: { id: route.params.id } })
-}
+const itemProps = (route) => ({ initial: { id: route.params.id } })
 
 const router = createRouter({
   history: createWebHistory(urladmin),
+  // navigation panels must be registered as "panel:<path>" permission in AdminServiceProvider.php
   routes: [
     {
       path: '/',
@@ -42,7 +41,7 @@ const router = createRouter({
       path: '/pages/:id',
       name: 'page:detail',
       component: () => import('./views/PageDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'page:view',
@@ -64,7 +63,7 @@ const router = createRouter({
       path: '/files/:id',
       name: 'file:detail',
       component: () => import('./views/FileDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'file:view',
@@ -86,7 +85,7 @@ const router = createRouter({
       path: '/elements/:id',
       name: 'element:detail',
       component: () => import('./views/ElementDetail.vue'),
-      props: itemProps(),
+      props: itemProps,
       meta: {
         auth: true,
         permission: 'element:view',
@@ -233,12 +232,16 @@ export function addPluginRoutes() {
 
 /**
  * Returns the navigation panels the user may access, ordered by their "position" weight
+ * Users with "panel:*" permissions only see these panels, the views stay accessible by URL
+ * All panels are returned if none of these can be accessed, users without panel couldn't log in
  * Panels without position follow in the order they are added, equal weights keep that order too
  * "key" is the second key after "g" navigating to the panel, plugin panels have none
  */
 export function panels() {
-  const list = router.getRoutes()
-    .filter((route) => route.meta.nav && permitted(route))
+  const all = router.getRoutes().filter((route) => route.meta.nav && permitted(route))
+  const granted = all.filter((route) => useUserStore().can('panel:' + route.path.slice(1)))
+
+  const list = (granted.length ? granted : all)
     .map(({ name, path, meta }) => ({
       ...meta.nav,
       name,

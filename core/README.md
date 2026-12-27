@@ -227,6 +227,7 @@ The CMS permissions of a user are stored as list of roles, permissions and deny 
 | `cache` | `clear` | GraphQL |
 | `config` | `webhook` | [Webhooks](../webhooks/README.md) |
 | `pulse` | `view` | [Pulse](../pulse/README.md) |
+| `panel` | `pages`, `files`, `elements`, `access`, `settings` and the keys of plugin panels | [Admin](../admin/README.md), see [Limit admin panels](#limit-admin-panels) |
 
 - `drop` moves items to the trash, `keep` restores them from the trash and `purge` deletes them permanently
 - `page:access` reads and changes the [frontend access](#frontend-page-access) restrictions of pages, `page:config` changes the page configuration
@@ -265,6 +266,21 @@ Only `admin` grants the `access`, `user`, `config` and `pulse` permissions.
 
 Users can be restricted to write only in some languages (`cmslangs` column), e.g. by `php artisan cms:user --langs=de --langs=fr editor@example.com`. Their writes to pages, elements and files are limited to these languages. Combine it with the `translator` role, which grants the per-language variant actions instead of the page actions affecting all languages.
 
+### Limit admin panels
+
+Users see all admin panels their permissions allow. As soon as a user has at least one `panel` permission, only the granted panels are shown, e.g. to hide the media panel from editors who still need to select files in pages:
+
+```php
+'editor' => ['publisher', '!*:publish', '!*:purge', '!page:config', '!page:access', 'panel:*', '!panel:files'],
+```
+
+- Name the panels to show only some of them, e.g. `panel:pages` and `panel:elements`. Entries like `!panel:files` have no effect without granted panels
+- The panels of all roles of a user are combined, roles without `panel` permissions don't add panels
+- Panels still require their own permission, e.g. `file:view` for the media panel. If a user can't access any of the granted panels, all permitted panels are shown
+- Only `panel:*` and `*` include all panels, wildcards like `*:access` don't match them
+- Users who can assign permissions can grant panels they don't have themselves
+- The panels are only hidden from the navigation, commands and shortcuts, their views are still accessible by URL. Remove permissions like `file:view` to protect the data
+
 ### Custom permissions
 
 Register additional permission names for your own actions in a service provider, so they can be assigned to users and roles, are included in wildcards like `*` and can be checked by `Permission::can()` and Laravel Gate:
@@ -275,6 +291,8 @@ use Aimeos\Cms\Permission;
 Permission::register( ['report:view', 'report:export'] );
 Permission::unregister( 'report:export' );
 ```
+
+The `panel:` prefix is reserved for [limiting the admin panels](#limit-admin-panels). Don't use it to protect data because users who can assign permissions can grant `panel` permissions they don't have themselves.
 
 ### Access catalog
 

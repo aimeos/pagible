@@ -126,6 +126,8 @@ if( class_exists( Plugin::class ) ) {
 | `i18n` | Translation catalog key and gettext context of the panel (optional, see [Translations](#translations)) |
 | `position` | Non-negative integer weight of the panel in the navigation or of the tab in the editor, `0` shows it first. Panels with equal weight or without position (`null`, the default, appends the panel) keep their registration order (optional, see below) |
 
+Each top-level panel also registers the permission `panel:<key>` (e.g. `panel:products`), which can be used to [limit the panels](../core/README.md#limit-admin-panels) shown to users.
+
 The built-in panels and editor tabs have these weights:
 
 | Location | Weights |

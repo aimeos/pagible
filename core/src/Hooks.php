@@ -31,9 +31,6 @@ final class Hooks
     /** @var array<string, array<string, mixed>> Registered settings with their group by config key, see Settings::register() */
     public array $settings = [];
 
-    /** Custom permission check callback */
-    public ?\Closure $can = null;
-
     /** Whether search index updates are collected until Scout::defer() returns */
     public bool $deferring = false;
 
