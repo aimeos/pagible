@@ -613,6 +613,11 @@ class Permission
                 {
                     [$p, $s] = explode( ':', $perm, 2 );
 
+                    // panels are no actions, "*:access" must not limit the user to the "panel:access" panel
+                    if( $prefix === '*' && $p === 'panel' && $suffix !== '*' ) {
+                        continue;
+                    }
+
                     if( ( $prefix === '*' || $p === $prefix ) && ( $suffix === '*' || $s === $suffix ) ) {
                         $perms[] = $perm;
                     }

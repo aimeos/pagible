@@ -194,6 +194,8 @@ describe('panels()', () => {
       expect(names({ 'panel:pages': true, 'panel:shop': true })).to.deep.equal(['page:view', 'shop'])
       // the permission of the panel itself is still required
       expect(names({ 'panel:pages': true, 'panel:settings': true })).to.deep.equal(['page:view'])
+      // users can still log in if none of the granted panels can be accessed
+      expect(names({ 'panel:settings': true })).to.deep.equal(['page:view', 'file:view', 'element:view', 'shop'])
     } finally {
       remove()
     }
