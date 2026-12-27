@@ -29,34 +29,35 @@ class Merge
     {
         $baseMap = self::indexBlocks( $base );
         $currentMap = self::indexBlocks( $current );
+        $incomingMap = [];
 
-        $result = [];
-        $diff = [];
-        $seen = [];
-
-        // Process incoming blocks in incoming order
-        foreach( $incoming as $block )
+        // blocks sent without key or with the same one are kept too
+        foreach( $incoming as $pos => $block )
         {
             $block = (array) self::normalize( $block );
             $key = self::blockKey( $block );
+            $incomingMap[$key && !isset( $incomingMap[$key] ) ? $key : '#' . $pos] = $block;
+        }
 
-            if( !$key ) {
-                $result[] = $block;
-                continue;
-            }
+        $result = [];
+        $diff = [];
 
-            $seen[$key] = true;
+        foreach( self::order( $baseMap, $currentMap, $incomingMap ) as $key )
+        {
             $b = $baseMap[$key] ?? null;
             $c = $currentMap[$key] ?? null;
-            $i = $block;
+            $i = $incomingMap[$key] ?? null;
 
             if( self::eq( $c, $i ) || self::eq( $b, $c ) )
             {
-                $result[] = $i;
+                // unchanged blocks removed by this editor stay removed
+                if( $i !== null ) {
+                    $result[] = $i;
+                }
             }
-            elseif( self::eq( $b, $i ) )
+            elseif( $i === null || self::eq( $b, $i ) )
             {
-                // unchanged blocks removed by the other editor stay removed
+                // only added, edited or removed by the other editor
                 if( $c !== null ) {
                     $result[] = $c;
                 }
@@ -72,22 +73,6 @@ class Merge
             else
             {
                 $result[] = $i;
-            }
-        }
-
-        // Append blocks only in current (added or edited by other editor)
-        foreach( $currentMap as $key => $block )
-        {
-            if( !isset( $seen[$key] ) )
-            {
-                $b = $baseMap[$key] ?? null;
-
-                if( self::eq( $b, $block ) ) {
-                    continue; // unchanged blocks removed by incoming stay removed
-                }
-
-                $result[] = $block;
-                $diff[$key] = ['previous' => $b, 'current' => $block];
             }
         }
 
@@ -509,29 +494,14 @@ class Merge
             return null;
         }
 
-        // the order of this editor wins if both sides moved entries
-        [$first, $second] = self::moved( $b, $c ) && !self::moved( $b, $i ) ? [$c, $i] : [$i, $c];
-        $added = [];
-        $prev = '';
+        $result = [];
 
-        // entries only added or edited by the second side follow the same entry as before
-        foreach( $second as $key => $entry )
+        foreach( self::order( $b, $c, $i ) as $key )
         {
-            if( array_key_exists( $key, $first ) ) {
-                $prev = $key;
-            } elseif( !self::eq( $entry, $b[$key] ?? null ) ) {
-                $added[$prev][] = $entry;
-            }
-        }
-
-        $result = $added[''] ?? [];
-
-        foreach( $first as $key => $entry )
-        {
-            if( array_key_exists( $key, $second ) ) {
+            if( array_key_exists( $key, $c ) && array_key_exists( $key, $i ) ) {
                 $merged = is_array( $c[$key] ) && is_array( $i[$key] ) ? self::try( $b[$key] ?? [], $c[$key], $i[$key] ) : null;
-                array_push( $result, $merged ?? $i[$key], ...$added[$key] ?? [] );
-            } elseif( !self::eq( $entry, $b[$key] ?? null ) ) {
+                $result[] = $merged ?? $i[$key];
+            } elseif( !self::eq( $entry = $c[$key] ?? $i[$key] ?? null, $b[$key] ?? null ) ) {
                 $result[] = $entry;
             }
         }
@@ -566,13 +536,49 @@ class Merge
     /**
      * Tests if the entries contained in both lists are in a different order.
      *
-     * @param array<string, mixed> $base Entries of the base list by their keys
-     * @param array<string, mixed> $list Entries of the changed list by their keys
+     * @param array<array-key, mixed> $base Entries of the base list by their keys
+     * @param array<array-key, mixed> $list Entries of the changed list by their keys
      * @return bool TRUE if entries were moved
      */
     private static function moved( array $base, array $list ) : bool
     {
         return array_keys( array_intersect_key( $base, $list ) ) !== array_keys( array_intersect_key( $list, $base ) );
+    }
+
+
+    /**
+     * Returns the keys of the entries from both lists in their merged order.
+     *
+     * The order of this editor wins if both sides moved entries and the entries only
+     * contained in the other list follow the same entry as before.
+     *
+     * @param array<array-key, mixed> $base Entries of the base list by their keys
+     * @param array<array-key, mixed> $current Entries saved by the other editor by their keys
+     * @param array<array-key, mixed> $incoming Entries sent by this editor by their keys
+     * @return array<int, array-key> Ordered keys
+     */
+    private static function order( array $base, array $current, array $incoming ) : array
+    {
+        $theirs = self::moved( $base, $current ) && !self::moved( $base, $incoming );
+        [$first, $second] = $theirs ? [$current, $incoming] : [$incoming, $current];
+
+        $result = $after = [];
+        $prev = '';
+
+        foreach( array_keys( $second ) as $key )
+        {
+            if( array_key_exists( $key, $first ) ) {
+                $prev = $key;
+            } else {
+                $after[$prev][] = $key;
+            }
+        }
+
+        foreach( ['', ...array_keys( $first )] as $key ) {
+            array_push( $result, $key, ...$after[$key] ?? [] );
+        }
+
+        return array_slice( $result, 1 );
     }
 
 

@@ -651,6 +651,32 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    #[\PHPUnit\Framework\Attributes\TestWith( ['ABC', 'XABC', 'ABC', 'XABC'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['ABC', 'XABC', 'ABCY', 'XABCY'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['ABC', 'CAB', 'ABC', 'CAB'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['ABC', 'CAB', 'ABCY', 'CYAB'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ['ABC', 'CAB', 'BAC', 'BAC'] )]
+    public function testBlockOrder( string $base, string $current, string $incoming, string $expected )
+    {
+        $blocks = fn( string $ids ) => array_map( fn( $id ) => ['id' => $id, 'type' => 'text', 'data' => ['text' => $id]], str_split( $ids ) );
+
+        [$result] = Merge::content( $blocks( $base ), $blocks( $current ), $blocks( $incoming ) );
+
+        $this->assertSame( $blocks( $expected ), $result );
+    }
+
+
+    public function testBlocksWithoutUniqueKey()
+    {
+        $block = fn( array $id, string $text ) => $id + ['type' => 'text', 'data' => ['text' => $text]];
+        $incoming = [$block( [], 'A' ), $block( ['id' => 'b'], 'B' ), $block( ['id' => 'b'], 'C' ), $block( [], 'D' )];
+
+        [$result] = Merge::content( [], [], $incoming );
+
+        $this->assertSame( $incoming, $result );
+    }
+
+
     public function testEditedAndRemovedBlock()
     {
         $block = fn( string $id, string $text ) => ['id' => $id, 'type' => 'text', 'data' => ['text' => $text]];
@@ -658,7 +684,7 @@ class MergeTest extends CoreTestAbstract
 
         // removed by this editor but edited by the other one
         [$result, $diff] = Merge::content( $base, [$block( 'a', 'X' ), $block( 'b', 'B' )], [$block( 'b', 'B' )] );
-        $this->assertSame( [$block( 'b', 'B' ), $block( 'a', 'X' )], $result );
+        $this->assertSame( [$block( 'a', 'X' ), $block( 'b', 'B' )], $result );
         $this->assertSame( ['a' => ['previous' => $block( 'a', 'A' ), 'current' => $block( 'a', 'X' )]], $diff );
 
         // removed by the other editor but edited by this one
