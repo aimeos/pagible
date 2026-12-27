@@ -81,7 +81,7 @@ class Permission
      */
     public static function actions( array $entries ) : array
     {
-        return array_values( array_intersect( array_unique( self::resolve( $entries ) ), self::all() ) );
+        return array_values( array_intersect( self::all(), self::resolve( $entries ) ) );
     }
 
 
@@ -115,19 +115,13 @@ class Permission
     /**
      * Returns the raw CMS roles and permissions assigned to the user.
      *
-     * @param bool $roles TRUE for the named roles only, denied roles ("!role") are no roles of the user
      * @return array<int, string>
      */
-    public static function assigned( Authenticatable $user, bool $roles = false ) : array
+    public static function assigned( Authenticatable $user ) : array
     {
         $entries = data_get( $user, 'cmsperms', [] );
-        $entries = is_array( $entries ) ? array_filter( $entries, 'is_string' ) : [];
 
-        if( $roles ) {
-            $entries = array_filter( $entries, fn( $entry ) => !str_contains( $entry, ':' ) && !str_starts_with( $entry, '!' ) );
-        }
-
-        return array_values( $entries );
+        return is_array( $entries ) ? array_values( array_filter( $entries, 'is_string' ) ) : [];
     }
 
 
@@ -308,14 +302,14 @@ class Permission
             return false;
         }
 
-        // Unknown actions must never reach resolve()/the callback: legacy entries
-        // on the user (e.g. a removed action name) would otherwise pass through.
-        if( $action !== '*' && !self::has( $action ) ) {
-            return false;
-        }
-
         if( $action === '*' ) {
             return self::assigned( $user ) !== [];
+        }
+
+        // Unknown actions must never reach resolve(): legacy entries on the
+        // user (e.g. a removed action name) would otherwise pass through.
+        if( !self::has( $action ) ) {
+            return false;
         }
 
         // Cached per user and validated against the current assignment fingerprint, so writes to
