@@ -1004,28 +1004,44 @@ class ThemeTest extends ThemeTestAbstract
 		$html = view( 'cms::social-media', compact( 'data', 'files', 'page' ) )->render();
 
 		$this->assertStringContainsString( '<meta property="og:site_name" content="Website" />', $html );
-		$this->assertStringContainsString( '<meta property="og:locale" content="de_DE" />', $html );
 		$this->assertStringContainsString( '<meta name="twitter:image:alt" content="Großes Bild &amp; Motiv" />', $html );
 		$this->assertStringContainsString( '<meta property="og:image:alt" content="Großes Bild &amp; Motiv" />', $html );
 		$this->assertStringNotContainsString( 'Large image', $html );
 	}
 
 
-	public function testSocialMediaLocaleUsesLanguageAndRegion() : void
+	public function testSocialMediaImage() : void
 	{
-		$data = (object) ['title' => 'Title'];
-		$files = collect();
-		$expected = ['pt' => 'pt_PT', 'pt-BR' => 'pt_BR', 'zh-TW' => 'zh_TW', 'zh' => 'zh_CN', 'ar' => 'ar_EG', 'de-CH' => 'de_CH'];
+		$page = ( new PageView() )->forceFill( ['domain' => '', 'id' => 'page', 'lang' => 'en', 'name' => 'Website', 'path' => 'page'] );
+		$page->setRelation( 'ancestors', collect() );
 
-		foreach( $expected as $lang => $locale )
-		{
-			$page = ( new PageView() )->forceFill( ['domain' => '', 'id' => 'page', 'lang' => $lang, 'name' => 'Website', 'path' => 'page'] );
-			$page->setRelation( 'ancestors', collect() );
+		$data = (object) ['title' => 'Title', 'file' => (object) ['id' => 'image']];
+		$url = 'https://example.com/';
+		$render = fn( array $file, array $vars = [] ) => view( 'cms::social-media', $vars + ['data' => $data, 'page' => $page,
+			'files' => collect( ['image' => (object) ( $file + ['id' => 'image', 'name' => 'image.jpg', 'path' => $url . 'full.jpg'] )] )
+		] )->render();
 
-			$html = view( 'cms::social-media', compact( 'data', 'files', 'page' ) )->render();
+		// largest preview up to 1200 pixels, otherwise the smallest one or the file itself
+		$html = $render( ['previews' => [480 => $url . '480.webp', 960 => $url . '960.webp', 1920 => $url . '1920.webp']] );
+		$this->assertStringContainsString( '<meta property="og:image" content="https://example.com/960.webp" />', $html );
+		$this->assertStringContainsString( '<meta property="og:image:width" content="960" />', $html );
+		$this->assertStringContainsString( '<meta name="twitter:card" content="summary_large_image" />', $html );
+		$this->assertStringNotContainsString( 'og:description', $html );
 
-			$this->assertStringContainsString( '<meta property="og:locale" content="' . $locale . '" />', $html, $lang );
-		}
+		$html = $render( ['previews' => [1920 => $url . '1920.webp', 2560 => $url . '2560.webp']] );
+		$this->assertStringContainsString( '<meta property="og:image" content="https://example.com/1920.webp" />', $html );
+
+		$html = $render( ['previews' => []] );
+		$this->assertStringContainsString( '<meta property="og:image" content="https://example.com/full.jpg" />', $html );
+		$this->assertStringNotContainsString( 'og:image:width', $html );
+
+		// private files aren't available to others
+		$html = $render( ['previews' => [], 'disk' => 'private'] );
+		$this->assertStringNotContainsString( 'og:image', $html );
+		$this->assertStringNotContainsString( 'twitter:image', $html );
+		$this->assertStringContainsString( '<meta name="twitter:card" content="summary" />', $html );
+
+		$this->assertStringContainsString( '<meta property="og:site_name" content="Website · Brand" />', $render( ['previews' => []], ['suffix' => ' · Brand'] ) );
 	}
 
 

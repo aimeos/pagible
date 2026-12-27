@@ -211,6 +211,31 @@ class Theme
 
 
     /**
+     * Returns the image of the page for messengers and social networks.
+     *
+     * They skip images with large files, so the largest preview up to 1200 pixels is used, otherwise
+     * the smallest one or the file itself. Private files aren't available to them.
+     *
+     * @param \Aimeos\Cms\Models\PageView $page The CMS page
+     * @param object $file File associated with the page
+     * @return array{url: string, width: int|null}|null Image URL and width if known or NULL if there's none
+     */
+    public static function social( \Aimeos\Cms\Models\PageView $page, object $file ) : ?array
+    {
+        if( cms( $file, 'disk' ) === 'private' ) {
+            return null;
+        }
+
+        $widths = array_map( 'intval', array_keys( (array) cms( $file, 'previews', [] ) ) );
+        $small = array_filter( $widths, fn( $width ) => $width <= 1200 );
+        $width = $small ? max( $small ) : ( $widths ? min( $widths ) : null );
+        $url = cmsasset( $page, $file, $width );
+
+        return $url !== '' ? ['url' => $url, 'width' => $width] : null;
+    }
+
+
+    /**
      * Returns the CSS rules of the theme variables configured for the page and its ancestors.
      *
      * Variables also defined by the "theme-dark" config of the page theme are applied
