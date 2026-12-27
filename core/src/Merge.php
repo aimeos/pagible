@@ -15,6 +15,10 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 class Merge
 {
+    /** Maximum number of lines of texts which are merged */
+    private const MAX_LINES = 1000;
+
+
     /**
      * Three-way merge + diff for content block arrays, matched by block `id` (or `refid` for references).
      *
@@ -265,56 +269,60 @@ class Merge
 
 
     /**
-     * Attempts a word-level three-way merge for strings using LCS alignment.
+     * Attempts a three-way merge of texts by their lines using LCS alignment.
      *
-     * Splits strings by whitespace, computes change regions via LCS for each side,
-     * and merges if the change regions don't overlap.
+     * Changes of both sides are only merged if there's at least one unchanged line between them,
+     * so changes within the same line or paragraph are conflicts like in version control systems.
      *
      * @param string $base
      * @param string $current
      * @param string $incoming
-     * @return string|null
+     * @return string|null Merged text or NULL on conflict
      */
     protected static function tryString( string $base, string $current, string $incoming ) : ?string
     {
-        $bw = preg_split( '/\s+/', $base, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
-        $cw = preg_split( '/\s+/', $current, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
-        $iw = preg_split( '/\s+/', $incoming, -1, PREG_SPLIT_NO_EMPTY ) ?: [];
+        $result = explode( "\n", $base );
+        $cl = explode( "\n", $current );
+        $il = explode( "\n", $incoming );
 
-        $cc = self::wordChanges( $bw, $cw );
-        $ic = self::wordChanges( $bw, $iw );
+        // time and memory for comparing the lines grow quadratically
+        if( max( count( $result ), count( $cl ), count( $il ) ) > self::MAX_LINES ) {
+            return null;
+        }
+
+        $cc = self::lineChanges( $result, $cl );
+        $ic = self::lineChanges( $result, $il );
 
         foreach( $cc as [$cs, $ce, $_] ) {
             foreach( $ic as [$is, $ie, $_2] ) {
-                if( $cs < $ie && $is < $ce ) {
+                if( $cs <= $ie && $is <= $ce ) {
                     return null;
                 }
             }
         }
 
+        // from the end so the positions of the remaining changes stay the same
         $all = array_merge( $cc, $ic );
         usort( $all, fn( $a, $b ) => $b[0] - $a[0] );
 
-        $result = $bw;
-
-        foreach( $all as [$start, $end, $words] ) {
-            array_splice( $result, $start, $end - $start, $words );
+        foreach( $all as [$start, $end, $lines] ) {
+            array_splice( $result, $start, $end - $start, $lines );
         }
 
-        return implode( ' ', $result );
+        return implode( "\n", $result );
     }
 
 
     /**
-     * Computes change regions between base and modified word arrays using LCS.
+     * Computes change regions between base and modified lines using LCS.
      *
      * @param array<int, string> $base
      * @param array<int, string> $mod
-     * @return array<int, array{0: int, 1: int, 2: array<int, string>}> [baseStart, baseEnd, replacementWords]
+     * @return array<int, array{0: int, 1: int, 2: array<int, string>}> [baseStart, baseEnd, replacementLines]
      */
-    protected static function wordChanges( array $base, array $mod ) : array
+    protected static function lineChanges( array $base, array $mod ) : array
     {
-        $matches = self::wordLcs( $base, $mod );
+        $matches = self::lineLcs( $base, $mod );
         $changes = [];
         $bi = 0;
         $mi = 0;
@@ -338,13 +346,13 @@ class Merge
 
 
     /**
-     * Computes the Longest Common Subsequence positions between two word arrays.
+     * Computes the Longest Common Subsequence positions between two lists of lines.
      *
      * @param array<int, string> $a
      * @param array<int, string> $b
      * @return array<int, array{0: int, 1: int}> Pairs of [posInA, posInB]
      */
-    protected static function wordLcs( array $a, array $b ) : array
+    protected static function lineLcs( array $a, array $b ) : array
     {
         $m = count( $a );
         $n = count( $b );
@@ -695,7 +703,7 @@ class Merge
 
 
     /**
-     * Merges three diverged values structurally or word-wise.
+     * Merges three diverged values structurally or by their lines.
      *
      * @param mixed $base Value both sides started from
      * @param mixed $current Value saved by the other editor

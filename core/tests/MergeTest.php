@@ -344,7 +344,7 @@ class MergeTest extends CoreTestAbstract
     }
 
 
-    public function testStructuredMergedStringField()
+    public function testStructuredSingleLineIsConflict()
     {
         $base = ['title' => 'A Home 1'];
         $current = ['title' => 'AThe Home 1'];
@@ -352,8 +352,10 @@ class MergeTest extends CoreTestAbstract
 
         [$result, $diff] = Merge::structured( $base, $current, $incoming );
 
-        $this->assertNotNull( $diff['title']['merged'] );
-        $this->assertEquals( 'AThe Home 12', $diff['title']['merged'] );
+        // one of the editors must decide about texts with a single line
+        $this->assertSame( $incoming, $result );
+        $this->assertNull( $diff['title']['merged'] );
+        $this->assertSame( 'AThe Home 1', $diff['title']['overwritten'] );
     }
 
 
@@ -401,14 +403,14 @@ class MergeTest extends CoreTestAbstract
 
     public function testTryStringNonOverlapping()
     {
-        $base = ['text' => 'Hello World'];
-        $current = ['text' => 'Hi World'];
-        $incoming = ['text' => 'Hello Earth'];
+        $base = ['text' => "Hello\n\nWorld"];
+        $current = ['text' => "Hi\n\nWorld"];
+        $incoming = ['text' => "Hello\n\nEarth"];
 
         $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
-        $this->assertEquals( 'Hi Earth', $result['text'] );
+        $this->assertEquals( "Hi\n\nEarth", $result['text'] );
     }
 
 
@@ -438,55 +440,83 @@ class MergeTest extends CoreTestAbstract
     }
 
 
-    public function testTryStringWordInsertion()
+    public function testTryStringLineInsertion()
     {
-        $base = ['text' => 'test 2'];
-        $current = ['text' => 'test 23'];
-        $incoming = ['text' => 'new test 2'];
+        $base = ['text' => "a\n\nb"];
+        $current = ['text' => "a\n\nb\nc"];
+        $incoming = ['text' => "new\na\n\nb"];
 
         $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
-        $this->assertEquals( 'new test 23', $result['text'] );
+        $this->assertEquals( "new\na\n\nb\nc", $result['text'] );
     }
 
 
-    public function testTryStringWordDeletion()
+    public function testTryStringLineDeletion()
     {
-        $base = ['text' => 'one two three'];
-        $current = ['text' => 'one two three four'];
-        $incoming = ['text' => 'one three'];
+        $base = ['text' => "one\ntwo\nthree\nfour"];
+        $current = ['text' => "one\ntwo\nthree\nfour\nfive"];
+        $incoming = ['text' => "one\nthree\nfour"];
 
         $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
-        $this->assertEquals( 'one three four', $result['text'] );
+        $this->assertEquals( "one\nthree\nfour\nfive", $result['text'] );
+    }
+
+
+    public function testTryStringKeepsFormat()
+    {
+        $text = fn( string $title, string $end ) => ['text' => $title . "\n\n  Some *text*\n\n- a\n- b\n" . $end];
+
+        $this->assertSame( $text( '# New', "- c\n" ), $this->merged( $text( '# Old', '' ), $text( '# New', '' ), $text( '# Old', "- c\n" ) ) );
+    }
+
+
+    #[\PHPUnit\Framework\Attributes\TestWith( ['one two three', 'one two 3', '1 two three'] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ["a\nb\nc", "a\nnew\nb\nc", "a\nB\nc"] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ["a\nb\nc", "A\nb\nc", "a\nB\nc"] )]
+    #[\PHPUnit\Framework\Attributes\TestWith( ["a", "a\nb", "a\nc"] )]
+    public function testTryStringTouchingChangesAreConflict( string $base, string $current, string $incoming )
+    {
+        $this->assertNull( $this->merged( ['text' => $base], ['text' => $current], ['text' => $incoming] ) );
+    }
+
+
+    public function testTryStringTooLong()
+    {
+        $text = fn( string $start, string $end, int $lines ) => ['text' => $start . str_repeat( "\nx", $lines - 2 ) . "\n" . $end];
+        $merged = fn( int $lines ) => $this->merged( $text( 'a', 'b', $lines ), $text( 'A', 'b', $lines ), $text( 'a', 'B', $lines ) );
+
+        $this->assertSame( $text( 'A', 'B', 100 ), $merged( 100 ) );
+        $this->assertNull( $merged( 1001 ) );
     }
 
 
     public function testContentMergedStringFields()
     {
-        $base = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'Hello World']]];
-        $current = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'Hi World']]];
-        $incoming = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'Hello Earth']]];
+        $base = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "Hello\n\nWorld"]]];
+        $current = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "Hi\n\nWorld"]]];
+        $incoming = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "Hello\n\nEarth"]]];
 
         [$result, $diff] = Merge::content( $base, $current, $incoming );
 
         $this->assertNotNull( $diff['a']['merged'] );
-        $this->assertEquals( 'Hi Earth', $diff['a']['merged']['data']['text'] );
+        $this->assertEquals( "Hi\n\nEarth", $diff['a']['merged']['data']['text'] );
     }
 
 
     public function testContentMergedStringInsertion()
     {
-        $base = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'test 2']]];
-        $current = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'test 23']]];
-        $incoming = [['id' => 'a', 'type' => 'text', 'data' => ['text' => 'new test 2']]];
+        $base = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "a\n\nb"]]];
+        $current = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "a\n\nb\nc"]]];
+        $incoming = [['id' => 'a', 'type' => 'text', 'data' => ['text' => "new\na\n\nb"]]];
 
         [$result, $diff] = Merge::content( $base, $current, $incoming );
 
         $this->assertNotNull( $diff['a']['merged'] );
-        $this->assertEquals( 'new test 23', $diff['a']['merged']['data']['text'] );
+        $this->assertEquals( "new\na\n\nb\nc", $diff['a']['merged']['data']['text'] );
     }
 
 
