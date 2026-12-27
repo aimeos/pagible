@@ -22,7 +22,9 @@ const router = createRouter({
       path: '/',
       name: 'login',
       component: () => import('./views/Login.vue'),
+      // all other routes require an authenticated user
       meta: {
+        public: true,
         title: 'Login'
       }
     },
@@ -32,7 +34,6 @@ const router = createRouter({
       component: () => import('./views/PageList.vue'),
       props: { type: 'page' },
       meta: {
-        auth: true,
         title: 'Pages',
         nav: { icon: mdiFileTree, key: 'p', position: 100, label: 'Go to pages' }
       }
@@ -43,7 +44,6 @@ const router = createRouter({
       component: () => import('./views/PageDetail.vue'),
       props: itemProps,
       meta: {
-        auth: true,
         permission: 'page:view',
         title: 'Page'
       }
@@ -54,7 +54,6 @@ const router = createRouter({
       component: () => import('./views/ListView.vue'),
       props: { type: 'file' },
       meta: {
-        auth: true,
         title: 'Media',
         nav: { icon: mdiFolderMultipleImage, key: 'm', position: 200, label: 'Go to media' }
       }
@@ -65,7 +64,6 @@ const router = createRouter({
       component: () => import('./views/FileDetail.vue'),
       props: itemProps,
       meta: {
-        auth: true,
         permission: 'file:view',
         title: 'File'
       }
@@ -76,7 +74,6 @@ const router = createRouter({
       component: () => import('./views/ListView.vue'),
       props: { type: 'element' },
       meta: {
-        auth: true,
         title: 'Shared elements',
         nav: { icon: mdiShareVariant, key: 'e', position: 300, label: 'Go to shared elements' }
       }
@@ -87,7 +84,6 @@ const router = createRouter({
       component: () => import('./views/ElementDetail.vue'),
       props: itemProps,
       meta: {
-        auth: true,
         permission: 'element:view',
         title: 'Element'
       }
@@ -97,7 +93,6 @@ const router = createRouter({
       name: 'access:view',
       component: () => import('./views/AccessList.vue'),
       meta: {
-        auth: true,
         permission: ['access:view', 'user:access', 'user:permission', 'user:create'],
         title: 'Users',
         nav: { icon: mdiKeyVariant, key: 'u', position: 400, label: 'Go to users' }
@@ -108,7 +103,6 @@ const router = createRouter({
       name: 'setting:view',
       component: () => import('./views/SettingsView.vue'),
       meta: {
-        auth: true,
         title: 'Settings',
         nav: { icon: mdiCogOutline, key: 's', position: 500, label: 'Go to settings' }
       }
@@ -161,7 +155,7 @@ export async function guard(to, from) {
   }
 
   // checked first, discarded changes would be lost even if the navigation is cancelled afterwards
-  if (to.matched.some((record) => record.meta.auth)) {
+  if (to.matched.some((record) => !record.meta.public)) {
     const result = await access(to, from)
 
     if (result !== undefined) {
@@ -220,7 +214,6 @@ export function addPluginRoutes() {
       component: () => import('./views/PluginPanel.vue'),
       props: { panel },
       meta: {
-        auth: true,
         permission: panel.permission,
         title: panel.label,
         i18n: panel.i18n,

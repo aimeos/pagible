@@ -103,7 +103,7 @@ export default {
       <transition-group name="slide-stack">
         <v-layout key="list" class="view" style="z-index: 10">
           <router-view v-slot="{ Component, route }">
-            <keep-alive :key="route.meta.auth ? session.id : 0" :include="['ListView']">
+            <keep-alive :key="route.meta.public ? 0 : session.id" :include="['ListView']">
               <component :is="Component" :key="route.path" />
             </keep-alive>
           </router-view>
