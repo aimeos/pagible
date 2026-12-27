@@ -3,9 +3,6 @@
 <meta property="og:site_name" content="{{ cmsconfig($page, 'website.data.title', cms($page->ancestorsAndSelf->first() ?? $page, 'name')) }}{{ $suffix ?? '' }}" />
 <meta property="og:url" content="{{ cmsroute($page) }}" />
 <meta property="og:type" content="website" />
-@if($territory = \Aimeos\Cms\Theme::territory((string) cms($page, 'lang')))
-    <meta property="og:locale" content="{{ $territory }}" />
-@endif
 <meta name="twitter:title" content="{{ $data->title ?? '' }}" />
 @if($data->description ?? null)
     <meta property="og:description" content="{{ $data->description }}" />

@@ -1004,28 +1004,9 @@ class ThemeTest extends ThemeTestAbstract
 		$html = view( 'cms::social-media', compact( 'data', 'files', 'page' ) )->render();
 
 		$this->assertStringContainsString( '<meta property="og:site_name" content="Website" />', $html );
-		$this->assertStringContainsString( '<meta property="og:locale" content="de_DE" />', $html );
 		$this->assertStringContainsString( '<meta name="twitter:image:alt" content="Großes Bild &amp; Motiv" />', $html );
 		$this->assertStringContainsString( '<meta property="og:image:alt" content="Großes Bild &amp; Motiv" />', $html );
 		$this->assertStringNotContainsString( 'Large image', $html );
-	}
-
-
-	public function testSocialMediaLocaleUsesLanguageAndRegion() : void
-	{
-		$data = (object) ['title' => 'Title'];
-		$files = collect();
-		$expected = ['pt' => 'pt_PT', 'pt-BR' => 'pt_BR', 'zh-TW' => 'zh_TW', 'zh' => 'zh_CN', 'ar' => 'ar_EG', 'de-CH' => 'de_CH'];
-
-		foreach( $expected as $lang => $locale )
-		{
-			$page = ( new PageView() )->forceFill( ['domain' => '', 'id' => 'page', 'lang' => $lang, 'name' => 'Website', 'path' => 'page'] );
-			$page->setRelation( 'ancestors', collect() );
-
-			$html = view( 'cms::social-media', compact( 'data', 'files', 'page' ) )->render();
-
-			$this->assertStringContainsString( '<meta property="og:locale" content="' . $locale . '" />', $html, $lang );
-		}
 	}
 
 

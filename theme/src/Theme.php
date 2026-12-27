@@ -263,33 +263,6 @@ class Theme
 
 
     /**
-     * Returns the language with its territory as expected by Open Graph, e.g. "de_DE" for "de".
-     *
-     * @param string $lang Language tag like "de" or "de-CH"
-     * @return string Language and territory, only the language if the territory is unknown or empty string without language
-     */
-    public static function territory( string $lang ) : string
-    {
-        if( $lang === '' ) {
-            return '';
-        }
-
-        $lang = str_replace( '-', '_', $lang );
-        $primary = (string) \Locale::getPrimaryLanguage( $lang );
-
-        if( !( $region = \Locale::getRegion( $lang ) ) )
-        {
-            // "pt" is European Portuguese
-            $region = \Locale::getRegion( $primary === 'pt' ? 'pt_PT' : (string) ( PHP_VERSION_ID >= 80400
-                ? \Locale::addLikelySubtags( $lang )
-                : \ResourceBundle::create( 'likelySubtags', 'ICUDATA', false )?->get( $primary ) ) );
-        }
-
-        return $region ? $primary . '_' . $region : $primary;
-    }
-
-
-    /**
      * Sets the language of the translations only, leaving the application locale unchanged.
      *
      * Regional languages without own translations (e.g. "de-CH") use the
