@@ -1,3 +1,4 @@
+import { createMemoryHistory, createRouter } from 'vue-router'
 import Login from '../../../js/views/Login.vue'
 import router from '../../../js/routes'
 import { useSessionStore, useUserStore } from '../../../js/stores'
@@ -112,6 +113,49 @@ describe('Login', () => {
         useSessionStore().urlintended = null
         remove()
       }
+    })
+  })
+
+  it('keeps the requested view if the user can not access any view', () => {
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace').resolves()
+
+      useSessionStore().urlintended = '/pages/123'
+      useUserStore().me = { permission: {} }
+      expect(vm.open()).to.be.false
+
+      useUserStore().me = { permission: { 'page:view': true } }
+      expect(vm.open()).to.be.true
+      expect(replace).to.have.been.calledOnceWith('/pages/123')
+    })
+  })
+
+  it('opens the first panel only if the requested view is rejected', () => {
+    mountLogin().then(async ({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace')
+
+      // real navigation failures of vue-router
+      const other = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:path(.*)', component: {} }] })
+      const [cancelled] = await Promise.all([other.push('/a'), other.push('/b')])
+      other.beforeEach(() => false)
+      const aborted = await other.push('/c')
+
+      const open = async (failure) => {
+        replace.resetHistory()
+        replace.resolves()
+        replace.withArgs('/files').resolves(failure)
+        useUserStore().me = { permission: { 'page:view': true } }
+        useSessionStore().urlintended = '/files'
+        vm.open()
+        await new Promise((resolve) => setTimeout(resolve))
+        return replace.args.flat()
+      }
+
+      expect(await open(aborted)).to.deep.equal(['/files', '/pages'])
+      // the user opened another view in the meantime
+      expect(await open(cancelled)).to.deep.equal(['/files'])
     })
   })
 

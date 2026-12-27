@@ -1,6 +1,7 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import router, { panels } from '../routes'
 import { urllogin } from '../config'
 import { connectionError, loginError, unreachable } from '../graphql'
@@ -158,17 +159,17 @@ export default {
       const first = panels()[0]?.path
       const url = this.session.urlintended
 
-      // only used once, the next login starts at the first item again
-      this.session.urlintended = null
-
       if (!first) {
         this.error = this.$gettext('Not a CMS editor')
         return false
       }
 
+      // only used once, the next login starts at the first item again
+      this.session.urlintended = null
+
       router.replace(url || first).then((failure) => {
         // the route guard rejects requested views the user isn't permitted to access
-        if (failure && url) {
+        if (url && isNavigationFailure(failure, NavigationFailureType.aborted)) {
           return router.replace(first)
         }
       })

@@ -269,6 +269,8 @@ export const useSessionStore = defineStore('session', {
         return this.clear().then(() => {
           user.me = parseMe(me)
           this.scheduleToken()
+          // clear() stopped the timer started by the login request
+          this.touch()
           authChannel?.postMessage('login')
         })
       })

@@ -610,11 +610,14 @@ describe('useSessionStore', () => {
         return Promise.resolve()
       })
       const token = cy.stub(session, 'scheduleToken')
+      const touch = cy.stub(session, 'touch')
 
       return session.login('editor@example.com', 'secret').then(() => {
         expect(session.id).to.equal(id + 1)
         expect(clear).to.have.been.calledOnce
         expect(token).to.have.been.calledOnce
+        // clearing the session stops the timer started by the login request
+        expect(touch).to.have.been.calledAfter(clear)
         expect(query).not.to.have.been.called
         expect(user.me.email).to.equal('editor@example.com')
         expect(user.me.permission).to.deep.equal({ 'page:view': true })
