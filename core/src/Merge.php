@@ -498,10 +498,12 @@ class Merge
 
         foreach( self::order( $b, $c, $i ) as $key )
         {
+            $entry = $i[$key] ?? $c[$key] ?? null;
+
             if( array_key_exists( $key, $c ) && array_key_exists( $key, $i ) ) {
                 $merged = is_array( $c[$key] ) && is_array( $i[$key] ) ? self::try( $b[$key] ?? [], $c[$key], $i[$key] ) : null;
-                $result[] = $merged ?? $i[$key];
-            } elseif( !self::eq( $entry = $c[$key] ?? $i[$key] ?? null, $b[$key] ?? null ) ) {
+                $result[] = $merged ?? $entry;
+            } elseif( !self::eq( $entry, $b[$key] ?? null ) ) {
                 $result[] = $entry;
             }
         }
@@ -562,7 +564,7 @@ class Merge
         $theirs = self::moved( $base, $current ) && !self::moved( $base, $incoming );
         [$first, $second] = $theirs ? [$current, $incoming] : [$incoming, $current];
 
-        $result = $after = [];
+        $after = [];
         $prev = '';
 
         foreach( array_keys( $second ) as $key )
@@ -574,11 +576,13 @@ class Merge
             }
         }
 
-        foreach( ['', ...array_keys( $first )] as $key ) {
+        $result = $after[''] ?? [];
+
+        foreach( array_keys( $first ) as $key ) {
             array_push( $result, $key, ...$after[$key] ?? [] );
         }
 
-        return array_slice( $result, 1 );
+        return $result;
     }
 
 
@@ -649,13 +653,22 @@ class Merge
                 continue;
             }
 
-            if( !self::eq( $iv, $bv ) && ( $cv = self::value( $bv, $cv, $iv ) ) === null ) {
-                return null;
-            }
+            if( !self::eq( $iv, $bv ) )
+            {
+                $merged = self::value( $bv, $cv, $iv );
 
-            if( array_key_exists( $k, $current ) ) {
+                if( $merged === null ) {
+                    return null;
+                }
+
+                $result[$k] = $merged;
+            }
+            elseif( array_key_exists( $k, $current ) )
+            {
                 $result[$k] = $cv;
-            } else {
+            }
+            else
+            {
                 unset( $result[$k] ); // removed by the other editor
             }
         }
