@@ -233,12 +233,17 @@ export function addPluginRoutes() {
 
 /**
  * Returns the navigation panels the user may access, ordered by their "position" weight
+ * Users with "panel:*" permissions only see these panels, the views stay accessible by URL
  * Panels without position follow in the order they are added, equal weights keep that order too
  * "key" is the second key after "g" navigating to the panel, plugin panels have none
  */
 export function panels() {
+  const permission = useUserStore().me?.permission || {}
+  const granted = Object.keys(permission).filter((name) => name.startsWith('panel:') && permission[name])
+
   const list = router.getRoutes()
     .filter((route) => route.meta.nav && permitted(route))
+    .filter((route) => !granted.length || granted.includes('panel:' + route.path.slice(1)))
     .map(({ name, path, meta }) => ({
       ...meta.nav,
       name,

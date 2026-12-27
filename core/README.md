@@ -227,6 +227,7 @@ The CMS permissions of a user are stored as list of roles, permissions and deny 
 | `cache` | `clear` | GraphQL |
 | `config` | `webhook` | [Webhooks](../webhooks/README.md) |
 | `pulse` | `view` | [Pulse](../pulse/README.md) |
+| `panel` | `pages`, `files`, `elements`, `access`, `settings` and the keys of plugin panels | [Admin](../admin/README.md), see [Limit admin panels](#limit-admin-panels) |
 
 - `drop` moves items to the trash, `keep` restores them from the trash and `purge` deletes them permanently
 - `page:access` reads and changes the [frontend access](#frontend-page-access) restrictions of pages, `page:config` changes the page configuration
@@ -264,6 +265,20 @@ The roles are defined in the `roles` setting of `config/cms.php`:
 Only `admin` grants the `access`, `user`, `config` and `pulse` permissions.
 
 Users can be restricted to write only in some languages (`cmslangs` column), e.g. by `php artisan cms:user --langs=de --langs=fr editor@example.com`. Their writes to pages, elements and files are limited to these languages. Combine it with the `translator` role, which grants the per-language variant actions instead of the page actions affecting all languages.
+
+### Limit admin panels
+
+Users see all admin panels their permissions allow. As soon as a user has at least one `panel` permission, only the granted panels are shown, e.g. to hide the media panel from editors who still need to select files in pages:
+
+```php
+'editor' => ['publisher', '!*:publish', '!*:purge', '!page:config', '!page:access', 'panel:*', '!panel:files'],
+```
+
+- Name the panels to show only some of them, e.g. `panel:pages` and `panel:elements`. Entries like `!panel:files` have no effect without granted panels
+- The panels of all roles of a user are combined, roles without `panel` permissions don't add panels
+- Panels still require their own permission, e.g. `file:view` for the media panel
+- Wildcards like `*:access` include `panel:access` and limit users to that panel, use `page:access` or `user:access` instead
+- The panels are only hidden from the navigation, commands and shortcuts, their views are still accessible by URL. Remove permissions like `file:view` to protect the data
 
 ### Custom permissions
 

@@ -106,7 +106,8 @@ class Plugin
     /**
      * Registers an admin panel extension.
      *
-     * A top-level key like "products" adds a navigation panel and requires a "permission".
+     * A top-level key like "products" adds a navigation panel and requires a "permission". It
+     * also registers "panel:products" to limit the navigation of users to some panels.
      * Its component renders the panel body; the admin SPA provides the app bar, navigation
      * and main content layout. A sub-panel key like "page:settings" adds a tab to the page,
      * element or file editor and inherits the host view's permission. An optional "permission"
@@ -196,6 +197,7 @@ class Plugin
         }
 
         self::add( self::$panels, $key, $panel, "Plugin '$key' is already registered" );
+        Permission::register( 'panel:' . $key );
     }
 
 

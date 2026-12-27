@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Aimeos\Cms\Permission;
 use Aimeos\Cms\Plugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -92,6 +93,19 @@ class PluginTest extends AdminTestAbstract
         yield 'multiple locales' => ['commerce', '/vendor/{locale}/commerce/{locale}.json'];
         yield 'protocol relative' => ['commerce', '//evil.example/i18n/{locale}.json'];
         yield 'traversal' => ['commerce', '/vendor/%2e%2e/i18n/{locale}.json'];
+    }
+
+
+    public function testPanelPermissions()
+    {
+        Plugin::register( 'products', ['label' => 'Products', 'permission' => 'product:view', 'component' => '/vendor/cms/commerce/index.js'] );
+        Plugin::register( 'page:products', ['label' => 'Products', 'component' => '/vendor/cms/commerce/page.js'] );
+
+        foreach( ['pages', 'files', 'elements', 'access', 'settings', 'products'] as $key ) {
+            $this->assertTrue( Permission::has( 'panel:' . $key ), $key );
+        }
+
+        $this->assertFalse( Permission::has( 'panel:page:products' ) );
     }
 
 

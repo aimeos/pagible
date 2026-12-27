@@ -185,6 +185,25 @@ describe('panels()', () => {
     }
   })
 
+  it('only returns the granted panels if the user has panel permissions', () => {
+    const remove = router.addRoute({ path: '/shop', name: 'shop', component: {}, meta: { permission: 'shop:view', title: 'Shop', nav: {} } })
+    const base = { 'page:view': true, 'file:view': true, 'element:view': true, 'shop:view': true }
+    const names = (permission) => {
+      useUserStore().me = { permission: { ...base, ...permission } }
+      return panels().map((panel) => panel.name)
+    }
+
+    try {
+      expect(names({ 'panel:pages': false, 'panel:shop': false })).to.deep.equal(['page:view', 'file:view', 'element:view', 'shop'])
+      expect(names({ 'panel:pages': true, 'panel:files': false })).to.deep.equal(['page:view'])
+      expect(names({ 'panel:pages': true, 'panel:shop': true })).to.deep.equal(['page:view', 'shop'])
+      // the permission of the panel itself is still required
+      expect(names({ 'panel:pages': true, 'panel:settings': true })).to.deep.equal(['page:view'])
+    } finally {
+      remove()
+    }
+  })
+
   it('sorts the panels by position and appends panels without position', () => {
     const route = (name, position) => ({ path: '/' + name, name, component: {}, meta: { permission: name, title: name, nav: { position } } })
     const removes = [
