@@ -276,8 +276,9 @@ Users see all admin panels their permissions allow. As soon as a user has at lea
 
 - Name the panels to show only some of them, e.g. `panel:pages` and `panel:elements`. Entries like `!panel:files` have no effect without granted panels
 - The panels of all roles of a user are combined, roles without `panel` permissions don't add panels
-- Panels still require their own permission, e.g. `file:view` for the media panel
-- Wildcards like `*:access` include `panel:access` and limit users to that panel, use `page:access` or `user:access` instead
+- Panels still require their own permission, e.g. `file:view` for the media panel. If a user can't access any of the granted panels, all permitted panels are shown
+- Only `panel:*` and `*` include all panels, wildcards like `*:access` don't match them
+- Users who can assign permissions can grant panels they don't have themselves
 - The panels are only hidden from the navigation, commands and shortcuts, their views are still accessible by URL. Remove permissions like `file:view` to protect the data
 
 ### Custom permissions

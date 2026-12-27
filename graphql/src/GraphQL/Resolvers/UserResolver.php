@@ -222,12 +222,12 @@ class UserResolver
                 throw new PermissionException( __( 'Insufficient permissions for the languages of the user' ) );
             }
 
-            // and they can only grant the permissions they have themselves
+            // and they can only grant the permissions they have themselves, except for the panels which only limit the navigation
             $added = array_diff( Permission::actions( $entries ), Permission::actions( Permission::assigned( $locked ) ) );
 
             foreach( $added as $action )
             {
-                if( $actor && !Permission::can( $action, $actor ) ) {
+                if( $actor && !str_starts_with( $action, 'panel:' ) && !Permission::can( $action, $actor ) ) {
                     throw new PermissionException( __( 'Insufficient permissions to grant ":action"', ['action' => $action] ) );
                 }
             }
