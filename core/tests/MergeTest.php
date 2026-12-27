@@ -549,4 +549,131 @@ class MergeTest extends CoreTestAbstract
         $this->assertNotNull( $diff );
         $this->assertArrayNotHasKey( 'overwritten', $diff['meta-tags'] );
     }
+
+
+    #[\PHPUnit\Framework\Attributes\DataProvider( 'listProvider' )]
+    public function testContentLists( string $base, string $current, string $incoming, string $expected )
+    {
+        // files are matched by their ID, other entries by their content
+        $file = fn( string $c ) => ['id' => $c, 'type' => 'file'];
+        $card = fn( string $c ) => ['title' => $c, 'text' => 'Text ' . $c];
+
+        foreach( [$file, $card] as $entry )
+        {
+            $block = fn( string $list ) => [['id' => 'a', 'type' => 'x', 'data' => ['list' => array_map( $entry, $list === '' ? [] : str_split( $list ) )]]];
+            [$result, $diff] = Merge::content( $block( $base ), $block( $current ), $block( $incoming ) );
+
+            $this->assertSame( $block( $expected )[0]['data']['list'], $result[0]['data']['list'] );
+            $this->assertNotNull( $diff );
+        }
+    }
+
+
+    public static function listProvider() : array
+    {
+        return [
+            'removed and added' => ['ABC', 'BC', 'ABCD', 'BCD'],
+            'added and removed' => ['ABC', 'ABCD', 'BC', 'BCD'],
+            'both added' => ['A', 'AB', 'AC', 'ABC'],
+            'both added several' => ['A', 'ABC', 'ADE', 'ABCDE'],
+            'both added to an empty list' => ['', 'A', 'B', 'AB'],
+            'both removed' => ['ABC', 'BC', 'AB', 'B'],
+            'added at both ends' => ['AB', 'XAB', 'ABY', 'XABY'],
+            'all removed and added' => ['ABC', '', 'ABCD', 'D'],
+            'added and all removed' => ['ABC', 'ABCD', '', 'D'],
+            'moved by the other and added' => ['ABC', 'CAB', 'ABCD', 'CDAB'],
+            'removed by the other and moved' => ['ABCDE', 'ACDE', 'EDCBA', 'EDCA'],
+            'both moved' => ['ABC', 'CAB', 'BAC', 'BAC'],
+            'same entry twice' => ['ABA', 'ABAC', 'BA', 'BCA'],
+        ];
+    }
+
+
+    public function testListEntriesEdited()
+    {
+        $a = ['title' => 'A', 'text' => 'a'];
+        $b = ['title' => 'B', 'text' => 'b'];
+        $merge = fn( array $current, array $incoming ) => Merge::structured( ['l' => [$a, $b]], ['l' => $current], ['l' => $incoming] )[0]['l'];
+
+        // different entries and different fields of the same entry
+        $this->assertSame( [['title' => 'X', 'text' => 'a'], ['title' => 'B', 'text' => 'y']], $merge( [['title' => 'X', 'text' => 'a'], $b], [$a, ['title' => 'B', 'text' => 'y']] ) );
+        $this->assertSame( [['title' => 'X', 'text' => 'y'], $b], $merge( [['title' => 'X', 'text' => 'a'], $b], [['title' => 'A', 'text' => 'y'], $b] ) );
+
+        // edited by the other while an entry was added
+        $c = ['title' => 'C', 'text' => 'c'];
+        $x = ['title' => 'X', 'text' => 'a'];
+        $this->assertSame( [$x, $b, $c], $merge( [$x, $b], [$a, $b, $c] ) );
+    }
+
+
+    public function testListEntryEditedByBothIsConflict()
+    {
+        $entry = fn( string $title ) => ['title' => $title, 'text' => 'same'];
+        $incoming = [$entry( 'Y' ), $entry( 'B' ), $entry( 'C' )];
+
+        [$result, $diff] = Merge::structured( ['l' => [$entry( 'A' ), $entry( 'B' )]], ['l' => [$entry( 'X' ), $entry( 'B' )]], ['l' => $incoming] );
+
+        // the edited entry must not be contained twice
+        $this->assertSame( $incoming, $result['l'] );
+        $this->assertNull( $diff['l']['merged'] );
+        $this->assertArrayHasKey( 'overwritten', $diff['l'] );
+    }
+
+
+    public function testListEntriesWithIdEdited()
+    {
+        $file = fn( string $id, array $focus ) => ['id' => $id, 'focus' => $focus];
+        $base = [$file( 'A', [1, 1] ), $file( 'B', [1, 1] )];
+        $current = [$file( 'N', [1, 1] ), $file( 'A', [2, 2] ), $file( 'B', [3, 3] )];
+
+        [$result] = Merge::structured( ['l' => $base], ['l' => $current], ['l' => [$file( 'B', [4, 4] ), $file( 'A', [1, 1] )]] );
+
+        $this->assertSame( [$file( 'N', [1, 1] ), $file( 'B', [4, 4] ), $file( 'A', [2, 2] )], $result['l'] );
+    }
+
+
+    public function testListEntriesWithIdReplaced()
+    {
+        $file = fn( string $id ) => ['id' => $id, 'type' => 'file'];
+
+        // the lists have the same length but contain other files
+        [$result] = Merge::structured( ['l' => [$file( 'A' ), $file( 'B' )]], ['l' => [$file( 'X' ), $file( 'B' )]], ['l' => [$file( 'Y' ), $file( 'B' )]] );
+
+        $this->assertSame( [$file( 'X' ), $file( 'Y' ), $file( 'B' )], $result['l'] );
+    }
+
+
+    public function testListEntriesIgnoreFieldOrder()
+    {
+        // databases may return the fields in another order
+        $current = [json_decode( '{"text":"b","title":"B"}' )];
+        $incoming = [['title' => 'A', 'text' => 'a'], ['title' => 'B', 'text' => 'b'], ['title' => 'C', 'text' => 'c']];
+
+        [$result] = Merge::structured( ['l' => array_slice( $incoming, 0, 2 )], ['l' => $current], ['l' => $incoming] );
+
+        $this->assertSame( ['B', 'C'], array_column( $result['l'], 'title' ) );
+    }
+
+
+    public function testListAddedByBoth()
+    {
+        [$result] = Merge::structured( [], ['l' => [['id' => 'A']]], ['l' => [['id' => 'B']]] );
+
+        $this->assertSame( [['id' => 'A'], ['id' => 'B']], $result['l'] );
+    }
+
+
+    public function testTableRows()
+    {
+        $base = [['a', 'b'], ['c', 'd']];
+
+        [$result] = Merge::structured( ['t' => $base], ['t' => [['x', 'y'], ...$base]], ['t' => [...$base, ['e', 'f']]] );
+        $this->assertSame( [['x', 'y'], ...$base, ['e', 'f']], $result['t'] );
+
+        // all rows must have the same number of columns
+        $incoming = [...$base, ['e', 'f']];
+        [$result, $diff] = Merge::structured( ['t' => $base], ['t' => [['a', 'b', ''], ['c', 'd', '']]], ['t' => $incoming] );
+        $this->assertSame( $incoming, $result['t'] );
+        $this->assertNull( $diff['t']['merged'] );
+    }
 }

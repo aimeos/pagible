@@ -322,6 +322,35 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageMergesFilesFromStaleVersion()
+    {
+        $data = ['mime' => 'image/jpeg', 'path' => 'cms/a.jpg', 'editor' => 'test'];
+        [$a, $b, $c] = array_map( fn( $name ) => File::forceCreate( ['name' => $name] + $data )->id, ['a', 'b', 'c'] );
+        $content = fn( string ...$ids ) => ['content' => [['id' => 'photos', 'type' => 'slideshow', 'group' => 'main', 'data' => [
+            'title' => 'Photos', 'files' => array_map( fn( $id ) => ['id' => $id, 'type' => 'file'], $ids )
+        ]]]];
+
+        $page = $this->page( [] );
+        $base = Pages::save( $page->id, $content( $a ), $this->user )->latest_id;
+
+        // both editors added a photo
+        Pages::save( $page->id, $content( $a, $b ), $this->user, $base );
+        $page = Pages::save( $page->id, $content( $a, $c ), $this->user, $base );
+
+        $this->assertSame( [$a, $b, $c], array_column( $page->latest->aux->content[0]->data->files, 'id' ) );
+        $this->assertSame( [$a, $b, $c], $page->latest->aux->content[0]->files );
+        $this->assertEqualsCanonicalizing( [$a, $b, $c], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+
+        // one editor removed a photo while the other one moved them
+        $base = $page->latest_id;
+        Pages::save( $page->id, $content( $b, $c ), $this->user, $base );
+        $page = Pages::save( $page->id, $content( $c, $b, $a ), $this->user, $base );
+
+        $this->assertSame( [$c, $b], $page->latest->aux->content[0]->files );
+        $this->assertEqualsCanonicalizing( [$b, $c], $page->latest->files()->pluck( 'cms_files.id' )->all() );
+    }
+
+
     public function testSavePageKeepsUnsentFieldsFromStaleVersion()
     {
         $page = $this->page( [] );
