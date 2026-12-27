@@ -739,6 +739,17 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    public function testBlocksAddedWithSameKeyAreConflict()
+    {
+        $block = fn( string $text ) => ['id' => 'a', 'type' => 'text', 'data' => ['text' => $text]];
+
+        [$result, $diff] = Merge::content( [], [$block( 'A' )], [$block( 'B' )] );
+
+        $this->assertSame( [$block( 'B' )], $result );
+        $this->assertSame( ['a' => ['previous' => null, 'current' => $block( 'B' ), 'overwritten' => $block( 'A' ), 'merged' => null]], $diff );
+    }
+
+
     public function testBlocksWithSameKey()
     {
         $blocks = fn( string ...$texts ) => array_map( fn( $text ) => ['id' => 'a', 'type' => 'text', 'data' => ['text' => $text]], $texts );
@@ -746,6 +757,19 @@ class MergeTest extends CoreTestAbstract
         // edited or removed by the other editor
         $this->assertSame( $blocks( '1', '3' ), Merge::content( $blocks( '1', '2' ), $blocks( '1', '3' ), $blocks( '1', '2' ) )[0] );
         $this->assertSame( [], Merge::content( $blocks( '1', '2' ), [], $blocks( '1', '2' ) )[0] );
+        $this->assertSame( $blocks( '3' ), Merge::content( $blocks( '1', '2' ), $blocks( '2' ), $blocks( '1', '3' ) )[0] );
+    }
+
+
+    public function testBlockLastFileRemoved()
+    {
+        $block = fn( string $title, array $file ) => [['id' => 'a', 'type' => 'image', 'data' => ['title' => $title] + $file] + ( $file ? ['files' => ['F']] : [] )];
+        $file = ['file' => ['id' => 'F', 'type' => 'file']];
+
+        [$result] = Merge::content( $block( 'A', $file ), $block( 'B', $file ), $block( 'A', [] ) );
+
+        // same as saved without merge
+        $this->assertSame( $block( 'B', [] ), $result );
     }
 
 
@@ -886,9 +910,8 @@ class MergeTest extends CoreTestAbstract
         $a = ['title' => 'A', 'text' => ''];
         $conflict( [$a, ['title' => 'B', 'text' => '']], [$a, ['title' => 'C', 'text' => '']], [$a, ['title' => 'B', 'text' => 'b']] );
 
-        // table columns moved by the other one while this one added or edited a row
-        $conflict( [['a', 'b'], ['c', 'd']], [['b', 'a'], ['d', 'c']], [['a', 'b'], ['c', 'd'], ['e', 'f']] );
-        $conflict( [['a', 'b'], ['', '']], [['b', 'a'], ['', '']], [['a', 'b'], ['', 'x']] );
+        // equal entries
+        $conflict( [$a, $a], [['title' => 'X'] + $a, $a], [$a, ['title' => 'Y'] + $a] );
     }
 
 
@@ -917,11 +940,6 @@ class MergeTest extends CoreTestAbstract
 
         // edited by the other editor while moved by this one
         $this->assertSame( [$b, $c, $item( 'X', 'a' )], $merge( [$a, $b, $c], [$item( 'X', 'a' ), $b, $c], [$b, $c, $a] ) );
-
-        // table rows
-        $this->assertSame( [['a', 'b'], ['c', 'X'], ['e', 'Y'], ['g', 'h']], $merge(
-            [['a', 'b'], ['c', 'd'], ['e', 'f']], [['a', 'b'], ['c', 'd'], ['e', 'Y']], [['a', 'b'], ['c', 'X'], ['e', 'f'], ['g', 'h']]
-        ) );
     }
 
 
@@ -966,16 +984,16 @@ class MergeTest extends CoreTestAbstract
     }
 
 
-    public function testTableRows()
+    public function testTableIsSingleValue()
     {
         $base = [['a', 'b'], ['c', 'd']];
 
-        [$result] = Merge::structured( ['t' => $base], ['t' => [['x', 'y'], ...$base]], ['t' => [...$base, ['e', 'f']]] );
-        $this->assertSame( [['x', 'y'], ...$base, ['e', 'f']], $result['t'] );
+        // changed by one editor
+        $this->assertSame( ['t' => [['b', 'a'], ['d', 'c']], 'n' => 2], Merge::structured( ['t' => $base, 'n' => 1], ['t' => [['b', 'a'], ['d', 'c']], 'n' => 1], ['t' => $base, 'n' => 2] )[0] );
 
-        // all rows must have the same number of columns
+        // changed by both, the columns could have been moved
         $incoming = [...$base, ['e', 'f']];
-        [$result, $diff] = Merge::structured( ['t' => $base], ['t' => [['a', 'b', ''], ['c', 'd', '']]], ['t' => $incoming] );
+        [$result, $diff] = Merge::structured( ['t' => $base], ['t' => [['b', 'a'], ['d', 'c']]], ['t' => $incoming] );
         $this->assertSame( $incoming, $result['t'] );
         $this->assertNull( $diff['t']['merged'] );
     }

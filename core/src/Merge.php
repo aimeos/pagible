@@ -31,9 +31,14 @@ class Merge
      */
     public static function content( array $base, array $current, array $incoming ) : array
     {
-        $baseMap = self::indexBlocks( $base );
-        $currentMap = self::indexBlocks( $current );
-        $incomingMap = self::indexBlocks( $incoming );
+        $lists = array_map( self::normalize( ... ), [$base, $current, $incoming] );
+        $equal = [];
+
+        foreach( $lists as $list ) {
+            $equal += array_filter( array_count_values( array_filter( array_map( self::blockKey( ... ), $list ) ) ), fn( $num ) => $num > 1 );
+        }
+
+        [$baseMap, $currentMap, $incomingMap] = array_map( fn( $list ) => self::indexBlocks( $list, $equal ), $lists );
         $result = [];
         $diff = [];
         $keys = self::order( $baseMap, $currentMap, $incomingMap );
@@ -60,9 +65,9 @@ class Merge
 
                 $diff[$key] = ['previous' => $b, 'current' => $c];
             }
-            elseif( $b !== null && $c !== null )
+            elseif( $c !== null )
             {
-                $merged = self::try( $b, $c, $i );
+                $merged = self::try( $b ?? [], $c, $i );
                 $diff[$key] = ['previous' => $b, 'current' => $i, 'overwritten' => $c, 'merged' => $merged];
                 $result[] = $merged ?? $i;
             }
@@ -437,22 +442,31 @@ class Merge
 
 
     /**
-     * Indexes an array of content blocks by their key (id or refid), missing and equal ones are numbered.
+     * Indexes an array of normalized content blocks by their key (id or refid).
+     *
+     * Blocks without key or with a key used several times are identified by their content too.
      *
      * @param array<int, array<string, mixed>> $blocks
+     * @param array<array-key, int> $equal Keys used several times
      * @return array<string, array<string, mixed>>
      */
-    protected static function indexBlocks( array $blocks ) : array
+    protected static function indexBlocks( array $blocks, array $equal ) : array
     {
-        $map = $num = [];
+        $map = [];
 
         foreach( $blocks as $block )
         {
-            $block = (array) self::normalize( $block );
             $key = (string) self::blockKey( $block );
 
-            $num[$key] = ( $num[$key] ?? 0 ) + 1;
-            $map[$key && $num[$key] === 1 ? $key : $key . '#' . $num[$key]] = $block;
+            if( !$key || isset( $equal[$key] ) ) {
+                $key .= '#' . md5( serialize( self::sorted( $block ) ) );
+            }
+
+            while( isset( $map[$key] ) ) {
+                $key .= '#';
+            }
+
+            $map[$key] = $block;
         }
 
         return $map;
@@ -472,8 +486,12 @@ class Merge
     {
         [$b, $c, $i] = array_map( self::indexEntries( ... ), [$base, $current, $incoming] );
 
-        if( self::ragged( $b, $c, $i ) ) {
-            return null;
+        // equal entries without ID can't be told apart if one of them was edited
+        foreach( [$c, $i] as $list )
+        {
+            if( array_diff_key( $list, $b ) && preg_grep( '/^md5:\w+#(?!1$)/', array_keys( array_diff_key( $b, $list ) ) ) ) {
+                return null;
+            }
         }
 
         $texts = self::texts( $b );
@@ -704,32 +722,7 @@ class Merge
      */
     private static function plain( mixed $entry ) : mixed
     {
-        return is_array( $entry ) && !array_is_list( $entry ) ? array_diff_key( $entry, ['id' => 1] ) : $entry;
-    }
-
-
-    /**
-     * Tests if the entries are table rows whose columns may not fit together.
-     *
-     * That's the case if the number of columns differs or if one side changed all rows, e.g. by moving a column.
-     *
-     * @param array<string, mixed> $base Entries of the base list by their keys
-     * @param array<string, mixed> ...$lists Entries of the changed lists by their keys
-     * @return bool TRUE if the rows can't be merged
-     */
-    private static function ragged( array $base, array ...$lists ) : bool
-    {
-        $isRow = fn( $entry ) => is_array( $entry ) && array_is_list( $entry );
-        $counts = array_map( 'count', array_filter( array_merge( $base, ...$lists ), $isRow ) );
-
-        if( count( array_unique( $counts ) ) > 1 ) {
-            return true;
-        }
-
-        // rows with equal cells don't change if columns are moved
-        $rows = array_filter( $base, fn( $entry ) => $isRow( $entry ) && count( array_unique( $entry, SORT_REGULAR ) ) > 1 );
-
-        return $rows && array_filter( $lists, fn( $list ) => !array_intersect_key( $rows, $list ) );
+        return is_array( $entry ) ? array_diff_key( $entry, ['id' => 1] ) : $entry;
     }
 
 
@@ -851,6 +844,11 @@ class Merge
             $kept = array_diff( $kept, $used );
 
             $result['files'] = array_values( array_unique( [...Validation::files( $result['data'] ?? [] ), ...$kept] ) );
+
+            // validated blocks without files don't have a list
+            if( !$result['files'] ) {
+                unset( $result['files'] );
+            }
         }
 
         return $result;
@@ -867,10 +865,13 @@ class Merge
      */
     private static function value( mixed $base, mixed $current, mixed $incoming ) : array|string|null
     {
-        // lists of scalars like a focal point are single values which can't be merged
+        // lists of scalars like a focal point are single values which can't be merged, also the rows of tables
+        // because values would be in the wrong column if one side moved the columns
+        $single = fn( $entry ) => is_scalar( $entry ) || is_array( $entry ) && $entry && array_is_list( $entry );
+
         foreach( [$current, $incoming] as $value )
         {
-            if( is_array( $value ) && $value && array_is_list( $value ) && array_filter( $value, 'is_scalar' ) === $value ) {
+            if( is_array( $value ) && $value && array_is_list( $value ) && array_filter( $value, $single ) === $value ) {
                 return null;
             }
         }
