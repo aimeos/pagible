@@ -274,7 +274,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['a' => 1, 'b' => 3];
         $incoming = ['a' => 4, 'b' => 2];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertEquals( ['a' => 4, 'b' => 3], $result );
     }
@@ -286,7 +286,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['a' => 2];
         $incoming = ['a' => 3];
 
-        $this->assertNull( Merge::try( $base, $current, $incoming ) );
+        $this->assertNull( $this->merged( $base, $current, $incoming ) );
     }
 
 
@@ -315,7 +315,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['a' => 1, 'b' => 2];
         $incoming = ['a' => 1, 'b' => 2];
 
-        $this->assertEquals( ['a' => 1, 'b' => 2], Merge::try( $base, $current, $incoming ) );
+        $this->assertSame( [['x' => $incoming], null], Merge::structured( ['x' => $base], ['x' => $current], ['x' => $incoming] ) );
     }
 
 
@@ -405,7 +405,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['text' => 'Hi World'];
         $incoming = ['text' => 'Hello Earth'];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
         $this->assertEquals( 'Hi Earth', $result['text'] );
@@ -418,7 +418,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['text' => 'Hi World'];
         $incoming = ['text' => 'Hey World'];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNull( $result );
     }
@@ -430,7 +430,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['data' => (object) ['title' => 'new-title', 'text' => 'old']];
         $incoming = ['data' => (object) ['title' => 'old', 'text' => 'new-text']];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
         $this->assertEquals( 'new-title', $result['data']['title'] );
@@ -444,7 +444,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['text' => 'test 23'];
         $incoming = ['text' => 'new test 2'];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
         $this->assertEquals( 'new test 23', $result['text'] );
@@ -457,7 +457,7 @@ class MergeTest extends CoreTestAbstract
         $current = ['text' => 'one two three four'];
         $incoming = ['text' => 'one three'];
 
-        $result = Merge::try( $base, $current, $incoming );
+        $result = $this->merged( $base, $current, $incoming );
 
         $this->assertNotNull( $result );
         $this->assertEquals( 'one three four', $result['text'] );
@@ -632,6 +632,51 @@ class MergeTest extends CoreTestAbstract
     }
 
 
+    public function testListEntriesEditedAndRemoved()
+    {
+        $file = fn( string $id, string $name = '' ) => ['id' => $id, 'name' => $name];
+        $merge = fn( array $current, array $incoming ) => Merge::structured( ['l' => [$file( 'A' ), $file( 'B' )]], ['l' => $current], ['l' => $incoming] )[0]['l'];
+
+        // edited entries are kept, no matter which side removed them
+        $this->assertSame( [$file( 'A', 'x' ), $file( 'B' )], $merge( [$file( 'B' )], [$file( 'A', 'x' ), $file( 'B' )] ) );
+        $this->assertSame( [$file( 'A', 'x' ), $file( 'B' ), $file( 'C' )], $merge( [$file( 'A', 'x' ), $file( 'B' )], [$file( 'B' ), $file( 'C' )] ) );
+
+        // also if the order of the other side is used
+        [$result] = Merge::structured(
+            ['l' => [$file( 'A' ), $file( 'B' ), $file( 'C' )]],
+            ['l' => [$file( 'C' ), $file( 'B' )]],
+            ['l' => [$file( 'A', 'x' ), $file( 'B' ), $file( 'C' )]]
+        );
+        $this->assertSame( [$file( 'A', 'x' ), $file( 'C' ), $file( 'B' )], $result['l'] );
+    }
+
+
+    public function testListEntriesMixed()
+    {
+        [$result] = Merge::structured( ['l' => ['x', null]], ['l' => ['x', null, 'y']], ['l' => ['x', null, ['id' => 'A']]] );
+
+        $this->assertSame( ['x', null, 'y', ['id' => 'A']], $result['l'] );
+    }
+
+
+    public function testListEntriesWithGeneratedIds()
+    {
+        $item = fn( string $title, string $id = '' ) => ['title' => $title] + ( $id ? ['id' => $id] : [] );
+        $incoming = [$item( 'A', 'a2' ), $item( 'B', 'b2' )];
+
+        // items stored without ID get different ones from both editors
+        [$result, $diff] = Merge::structured(
+            ['l' => [$item( 'A' ), $item( 'B' )]],
+            ['l' => [$item( 'A', 'a1' ), $item( 'B', 'b1' ), $item( 'C', 'c1' )]],
+            ['l' => $incoming]
+        );
+
+        $this->assertSame( $incoming, $result['l'] );
+        $this->assertNull( $diff['l']['merged'] );
+        $this->assertArrayHasKey( 'overwritten', $diff['l'] );
+    }
+
+
     public function testListEntriesWithIdReplaced()
     {
         $file = fn( string $id ) => ['id' => $id, 'type' => 'file'];
@@ -675,5 +720,14 @@ class MergeTest extends CoreTestAbstract
         [$result, $diff] = Merge::structured( ['t' => $base], ['t' => [['a', 'b', ''], ['c', 'd', '']]], ['t' => $incoming] );
         $this->assertSame( $incoming, $result['t'] );
         $this->assertNull( $diff['t']['merged'] );
+    }
+
+
+    /**
+     * Returns the merged value of a field changed by both sides or NULL on conflict.
+     */
+    private function merged( array $base, array $current, array $incoming ) : ?array
+    {
+        return Merge::structured( ['x' => $base], ['x' => $current], ['x' => $incoming] )[1]['x']['merged'];
     }
 }
