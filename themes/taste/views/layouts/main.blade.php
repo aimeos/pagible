@@ -9,17 +9,6 @@
         <link href="{{ cmstheme($page, 'cms.css') }}" rel="stylesheet">
         @stack('head')
 
-        @php
-            $restaurant = cmsconfig($page, 'taste::restaurant.data');
-            $openingHours = collect((array) ($restaurant?->hours ?? []))->map(fn($hours) => [
-                '@type' => 'OpeningHoursSpecification',
-                'dayOfWeek' => 'https://schema.org/' . ($hours->day ?? ''),
-                'opens' => $hours->opens ?? '',
-                'closes' => $hours->closes ?? '',
-            ])->values()->all();
-            $cuisines = array_values(array_filter(array_map('trim', explode(',', (string) ($restaurant?->cuisine ?? '')))));
-        @endphp
-
         <script type="application/ld+json">
             [{
                 "@@context": "https://schema.org",
@@ -55,7 +44,7 @@
                 ]
             }
             @endif
-            @if($restaurant)
+            @if($restaurant = cmsconfig($page, 'taste::restaurant.data'))
             ,{
                 "@@context": "https://schema.org",
                 "@@type": "Restaurant",
@@ -68,8 +57,17 @@
                     "addressLocality": {!! cmsjson($restaurant->locality ?? '') !!},
                     "addressCountry": {!! cmsjson($restaurant->country ?? '') !!}
                 },
-                "servesCuisine": {!! cmsjson($cuisines) !!},
-                "openingHoursSpecification": {!! cmsjson($openingHours) !!},
+                "servesCuisine": {!! cmsjson(array_values(array_filter(array_map('trim', explode(',', (string) ($restaurant->cuisine ?? '')))))) !!},
+                "openingHoursSpecification": [
+                    @foreach(array_values((array) ($restaurant->hours ?? [])) as $hours)
+                    {
+                        "@@type": "OpeningHoursSpecification",
+                        "dayOfWeek": {!! cmsjson('https://schema.org/' . ($hours->day ?? '')) !!},
+                        "opens": {!! cmsjson($hours->opens ?? '') !!},
+                        "closes": {!! cmsjson($hours->closes ?? '') !!}
+                    }@if(!$loop->last),@endif
+                    @endforeach
+                ],
                 "hasMenu": {!! cmsjson(url($restaurant->menu ?? '/menu')) !!},
                 "priceRange": {!! cmsjson($restaurant->{'price-range'} ?? '') !!},
                 "telephone": {!! cmsjson($restaurant->telephone ?? '') !!}

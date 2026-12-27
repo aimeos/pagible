@@ -38,7 +38,7 @@ class ContactRequest extends FormRequest
         ];
 
         foreach( [...$this->mandatory(), ...$this->optional()] as $field ) {
-            $attributes[self::key( $field )] = __( $field === 'email' ? 'E-Mail' : \Illuminate\Support\Str::headline( $field ) );
+            $attributes[self::key( $field )] = self::label( $field );
         }
 
         return $attributes;
@@ -51,6 +51,48 @@ class ContactRequest extends FormRequest
     public function files(): int
     {
         return $this->sets()['files'] ?? 0;
+    }
+
+
+    /**
+     * Returns the data for rendering the contact form.
+     *
+     * @param \Aimeos\Cms\Models\PageView $page Page containing the form
+     * @param object $data Data of the contact element
+     * @return array{id: string, schema: string, files: int, fields: list<array{code: string, name: string, label: string, required: bool, type: mixed, placeholder: string, description: string, autocomplete: string|null}>}
+     */
+    public static function form( \Aimeos\Cms\Models\PageView $page, object $data ): array
+    {
+        [$mandatory, $optional, $types, $order] = self::inputs( $data );
+
+        $schema = self::schema( $mandatory, $optional, $types, (int) ( $data->attachments ?? 0 ) );
+        $sets = json_decode( $schema, true );
+        $codes = [...$sets['mandatory'], ...$sets['optional']];
+
+        $placeholders = ['name' => __( 'Your name' ), 'email' => __( 'Your e-mail address' )];
+        $descriptions = [
+            'name' => __( 'Full name of the person sending the message' ),
+            'email' => __( 'E-mail address of the sender for the reply' ),
+        ];
+        $autocomplete = ['name' => 'name', 'company' => 'organization', 'email' => 'email', 'telephone' => 'tel'];
+        $fields = [];
+
+        foreach( array_unique( array_filter( $order ?? $codes, fn( $code ) => in_array( $code, $codes, true ) ) ) as $code )
+        {
+            $label = self::label( $code );
+            $fields[] = [
+                'code' => $code,
+                'name' => self::key( $code ),
+                'label' => $label,
+                'required' => in_array( $code, $sets['mandatory'], true ),
+                'type' => $sets['types'][$code] ?? null,
+                'placeholder' => $placeholders[$code] ?? $label,
+                'description' => $descriptions[$code] ?? $label,
+                'autocomplete' => $autocomplete[$code] ?? null,
+            ];
+        }
+
+        return ['id' => (string) ( $data->id ?? cms( $page, 'id' ) ), 'schema' => $schema, 'files' => $sets['files'] ?? 0, 'fields' => $fields];
     }
 
 
@@ -219,6 +261,55 @@ class ContactRequest extends FormRequest
     public static function signature( string $schema ): string
     {
         return hash_hmac( 'sha256', $schema, (string) config( 'app.key' ) );
+    }
+
+
+    /**
+     * Returns the fields configured in the contact element, also those stored in the former format.
+     *
+     * @return array{mixed, array<int, mixed>, array<string, string|array<int, string>>, array<int, mixed>|null} Mandatory and optional fields, input types and order of the fields
+     */
+    private static function inputs( object $data ): array
+    {
+        $value = fn( $field ) => is_object( $field ) ? ( $field->value ?? null ) : $field;
+
+        if( !is_array( $data->inputs ?? null ) )
+        {
+            $mandatory = $data->mandatory ?? $data->fields ?? null;
+
+            return [is_array( $mandatory ) ? array_map( $value, $mandatory ) : $mandatory, array_map( $value, (array) ( $data->optional ?? [] ) ), [], null];
+        }
+
+        $mandatory = $order = $types = [];
+
+        foreach( $data->inputs as $input )
+        {
+            $input = (object) $input;
+            $order[] = $field = $value( $input->field ?? null );
+            $type = $value( $input->input ?? null );
+
+            if( !empty( $input->required ) ) {
+                $mandatory[] = $field;
+            }
+
+            if( is_string( $field ) && !isset( $types[$field] ) && in_array( $type, ['select', 'textarea'], true ) )
+            {
+                $types[$field] = $type === 'select'
+                    ? array_values( array_filter( array_map( 'trim', preg_split( '/\R/', (string) ( $input->options ?? '' ) ) ?: [] ) ) )
+                    : $type;
+            }
+        }
+
+        return [$mandatory, $order, $types, $order];
+    }
+
+
+    /**
+     * Returns the translated label of the field.
+     */
+    private static function label( string $field ): string
+    {
+        return __( $field === 'email' ? 'E-Mail' : \Illuminate\Support\Str::headline( $field ) );
     }
 
 

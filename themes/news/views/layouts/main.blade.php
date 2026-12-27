@@ -1,6 +1,3 @@
-@php
-    $nav ??= new \Aimeos\Cms\Navigation($page, auth()->user());
-@endphp
 <!DOCTYPE html>
 <html class="no-js" data-theme="light" lang="{{ cms($page, 'lang') }}" dir="{{ \Aimeos\Cms\Utils::textDir(cms($page, 'lang')) }}">
     <head>

@@ -186,6 +186,46 @@ class Theme
 
 
     /**
+     * Returns the OpenStreetMap URLs for the location.
+     *
+     * @param mixed $location Location object with latitude, longitude and optional zoom level
+     * @return array{embed: string, open: string}|null URL of the embedded map and of the website or NULL if the location is invalid
+     */
+    public static function map( mixed $location ) : ?array
+    {
+        $latitude = $location->latitude ?? null;
+        $longitude = $location->longitude ?? null;
+
+        if( !is_numeric( $latitude ) || !is_numeric( $longitude ) || abs( (float) $latitude ) > 90 || abs( (float) $longitude ) > 180 ) {
+            return null;
+        }
+
+        $zoom = is_numeric( $location->zoom ?? null ) ? max( 1, min( 19, (int) $location->zoom ) ) : 15;
+        $span = 360 / ( 2 ** $zoom ) * 1.5;
+        $vertical = $span * 0.6;
+
+        $format = fn( float $value ) => number_format( $value, 6, '.', '' );
+        $lat = $format( (float) $latitude );
+        $lon = $format( (float) $longitude );
+
+        return [
+            'embed' => 'https://www.openstreetmap.org/export/embed.html?' . http_build_query( [
+                'bbox' => implode( ',', [
+                    $format( (float) $longitude - $span ),
+                    $format( (float) $latitude - $vertical ),
+                    $format( (float) $longitude + $span ),
+                    $format( (float) $latitude + $vertical ),
+                ] ),
+                'layer' => 'mapnik',
+                'marker' => $lat . ',' . $lon,
+            ], '', '&', PHP_QUERY_RFC3986 ),
+            'open' => 'https://www.openstreetmap.org/?' . http_build_query( ['mlat' => $lat, 'mlon' => $lon], '', '&', PHP_QUERY_RFC3986 )
+                . '#map=' . $zoom . '/' . $lat . '/' . $lon,
+        ];
+    }
+
+
+    /**
      * Returns the view names to try for a CMS element, based on its type and the page theme.
      *
      * @param \Aimeos\Cms\Models\PageView $page The CMS page
