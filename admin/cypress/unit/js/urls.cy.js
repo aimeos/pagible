@@ -69,7 +69,6 @@ describe('url()', () => {
   beforeEach(() => {
     app = useAppStore()
     app.urlfile = '/storage/'
-    app.urlproxy = '/proxy?url=_url_'
   })
 
   it('keeps absolute and blob URLs', () => {
@@ -84,6 +83,6 @@ describe('url()', () => {
   })
 
   it('routes absolute URLs through the proxy', () => {
-    expect(url('https://example.com/a.jpg', true)).to.equal('/proxy?url=' + encodeURIComponent('https://example.com/a.jpg'))
+    expect(url('https://example.com/a.jpg', true)).to.equal('/cmsproxy?url=' + encodeURIComponent('https://example.com/a.jpg'))
   })
 })

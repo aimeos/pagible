@@ -1,4 +1,5 @@
 import Login from '../../../js/views/Login.vue'
+import router from '../../../js/routes'
 import { useSessionStore, useUserStore } from '../../../js/stores'
 import { browser } from '../../../js/utils'
 
@@ -79,6 +80,55 @@ describe('Login', () => {
 
       expect(login).to.have.been.calledOnce
       cy.contains('button', 'Login').should('have.class', 'v-btn--loading')
+    })
+  })
+
+  it('opens the first navigation panel unless another view was requested', () => {
+    const remove = router.addRoute({
+      path: '/first', name: 'first', component: {}, meta: { permission: 'first:view', title: 'First', nav: { position: 10 } }
+    })
+
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const replace = cy.stub(router, 'replace').resolves()
+
+      try {
+        useUserStore().me = { permission: { 'page:view': true, 'first:view': true } }
+        useSessionStore().urlintended = '/files'
+
+        // the requested view is only opened once
+        expect(vm.open()).to.be.true
+        expect(vm.open()).to.be.true
+
+        useUserStore().me = { permission: { 'page:view': true } }
+        expect(vm.open()).to.be.true
+
+        useUserStore().me = { permission: {} }
+        expect(vm.open()).to.be.false
+        expect(vm.error).to.equal('Not a CMS editor')
+
+        expect(replace.args.flat()).to.deep.equal(['/files', '/first', '/pages'])
+      } finally {
+        useSessionStore().urlintended = null
+        remove()
+      }
+    })
+  })
+
+  it('signs out users who can not access any view', () => {
+    mountLogin().then(({ wrapper }) => {
+      const vm = wrapper.findComponent(Login).vm
+      const logout = cy.stub(useSessionStore(), 'logout').resolves()
+
+      cy.stub(useSessionStore(), 'login').callsFake(async () => {
+        useUserStore().me = { permission: { 'page:save': true } }
+      })
+      vm.creds = { email: 'editor@example.com', password: 'secret' }
+      vm.cmslogin()
+
+      cy.contains('.v-alert', 'Not a CMS editor').should('be.visible').then(() => {
+        expect(logout).to.have.been.calledOnce
+      })
     })
   })
 

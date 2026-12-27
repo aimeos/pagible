@@ -92,7 +92,6 @@ describe('guard()', () => {
 
   it('redirects unauthenticated protected routes to login', async () => {
     const user = useUserStore()
-    const intended = cy.stub(useSessionStore(), 'intended')
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(false)
 
     const result = await guard({
@@ -102,32 +101,30 @@ describe('guard()', () => {
       name: 'page:view',
     })
 
-    expect(intended).to.have.been.calledOnceWith('/pages')
+    expect(useSessionStore().urlintended).to.equal('/pages')
     expect(result).to.deep.equal({ name: 'login' })
   })
 
   it('stays on the current page if the server is not reachable', async () => {
-    const intended = cy.stub(useSessionStore(), 'intended')
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
     const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
 
     expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
     expect(useMessageStore().queue.at(-1)?.text).to.equal('Connection failed, please try again')
-    expect(intended).not.to.have.been.called
+    expect(useSessionStore().urlintended).to.equal(null)
 
     // nothing to stay on when the admin is opened
     expect(await guard(to, { matched: [] })).to.deep.equal({ name: 'login' })
-    expect(intended).to.have.been.calledOnceWith('/pages')
+    expect(useSessionStore().urlintended).to.equal('/pages')
   })
 
   it('stays on the current page if the session check fails', async () => {
-    const intended = cy.stub(useSessionStore(), 'intended')
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new Error('Too many requests'))
     const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
 
     expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
     expect(useMessageStore().queue.at(-1)?.text).to.equal('Error checking the session, please try again')
-    expect(intended).not.to.have.been.called
+    expect(useSessionStore().urlintended).to.equal(null)
   })
 
   it('cancels the navigation when unsaved changes are kept', async () => {

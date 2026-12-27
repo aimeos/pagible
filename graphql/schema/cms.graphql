@@ -187,7 +187,7 @@ extend type Query {
 
 extend type Mutation {
   "Authenticated user"
-  cmsLogin(email: String!, password: String!): User! @throttle(name: "cms-login")
+  cmsLogin(email: String!, password: String!): CmsUser! @throttle(name: "cms-login")
 
   "Log out authenticated user"
   cmsLogout: User @guard

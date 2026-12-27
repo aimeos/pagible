@@ -58,6 +58,26 @@ class GraphqlAuthTest extends GraphqlTestAbstract
     }
 
 
+    public function testLoginUserData()
+    {
+        $this->expectsDatabaseQueryCount( 1 );
+
+        $data = $this->graphQL( '
+            mutation {
+                cmsLogin(email: "editor@testbench", password: "secret") {
+                    permission
+                    langs
+                    settings
+                }
+            }
+        ' )->assertGraphQLErrorFree()->json( 'data.cmsLogin' );
+
+        $this->assertTrue( json_decode( $data['permission'], true )['page:view'] );
+        $this->assertNull( $data['langs'] );
+        $this->assertNull( $data['settings'] );
+    }
+
+
     public function testRateLimiters()
     {
         $this->assertNotNull( RateLimiter::limiter( 'cms-graphql' ) );

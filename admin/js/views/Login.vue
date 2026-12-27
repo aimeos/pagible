@@ -1,10 +1,10 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
-import router from '../routes'
+import router, { panels } from '../routes'
 import { urllogin } from '../config'
 import { connectionError, loginError, unreachable } from '../graphql'
-import { useMessageStore, useSessionStore, useUserStore } from '../stores'
+import { useSessionStore } from '../stores'
 import { loginUrl } from '../urls'
 import { browser } from '../utils'
 import { mdiAlertOctagon } from '@mdi/js'
@@ -35,11 +35,9 @@ export default {
   }),
 
   setup() {
-    const messages = useMessageStore()
     const session = useSessionStore()
-    const user = useUserStore()
 
-    return { session, user, messages, mdiAlertOctagon }
+    return { session, mdiAlertOctagon }
   },
 
   computed: {
@@ -91,14 +89,8 @@ export default {
         }
 
         if (result) {
-          const url = this.next()
-
-          if (url) {
-            return router.replace(url)
-          }
-
           // signed in without any permitted view, single sign-on wouldn't change that
-          this.login = true
+          this.login = !this.open()
           return
         }
 
@@ -143,17 +135,10 @@ export default {
 
       this.session
         .login(this.creds.email, this.creds.password)
-        .then((user) => {
-          if (Object.values(user.permission || {}).some((perm) => perm === true)) {
-            const url = this.next()
-
-            if (url) {
-              router.replace(url)
-            }
-          } else {
+        .then(() => {
+          if (!this.open()) {
             // don't keep a session without CMS access
             this.session.logout().catch(() => {})
-            this.error = this.$gettext('Not a CMS editor')
           }
         })
         .catch((error) => {
@@ -162,6 +147,28 @@ export default {
         .finally(() => {
           this.loading = false
         })
+    },
+
+    /**
+     * Opens the requested view or the first item of the navigation
+     *
+     * @returns {Boolean} FALSE if the user can't access any view
+     */
+    open() {
+      const first = panels()[0]?.path
+      const url = this.session.urlintended
+
+      // only used once, the next login starts at the first item again
+      this.session.urlintended = null
+
+      if (!first) {
+        this.error = this.$gettext('Not a CMS editor')
+        return false
+      }
+
+      // the route guard rejects requested views the user isn't permitted to access
+      router.replace(url || first).then((failure) => failure && url && router.replace(first))
+      return true
     },
 
     /**
@@ -197,23 +204,8 @@ export default {
         // storage not available, e.g. in private mode
       }
 
-      const back = new URL(router.resolve(this.session.intended() || '/').href, window.location.origin)
+      const back = new URL(router.resolve(this.session.urlintended || '/').href, window.location.origin)
       browser.assign(loginUrl(this.urllogin, back.href))
-    },
-
-    next() {
-      const url =
-        this.session.intended() ||
-        router.getRoutes().find((route) => {
-          // navigation panels without route parameters, checked like in the route guard
-          return route.meta.nav && this.user.can(route.meta.permission || route.name)
-        })?.path
-
-      if (!url) {
-        this.messages.add(this.$gettext('Access denied'), 'error')
-      }
-
-      return url || null
     }
   }
 }

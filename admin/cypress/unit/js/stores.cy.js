@@ -434,14 +434,12 @@ describe('useSessionStore', () => {
       const clearStore = cy.stub(apolloClient, 'clearStore').resolves()
       const session = useSessionStore()
       const settings = useSettingStore()
-      const app = useAppStore()
       const clip = useClipboardStore()
       const drawer = useDrawerStore()
       const schema = useSchemaStore()
       const side = useSideStore()
       const views = useViewStack()
       const translations = useTranslationStore()
-      app.urlproxy = '/cmsproxy?token=old'
       translations.batches = [{ id: 'b1', total: 1, done: 0, failed: 0 }]
       clip.set('page', { id: 'page-1' })
       views.base.dirty = true
@@ -453,8 +451,6 @@ describe('useSessionStore', () => {
 
       return session.clear().then(() => {
         expect(settings.saveTimer).to.be.null
-        expect(app.urlproxy).to.include('url=')
-        expect(app.urlproxy).not.to.include('token=old')
         expect(clip.get('page')).to.be.null
         expect(views.dirty).to.be.false
         expect(drawer.nav).to.be.null
@@ -467,14 +463,14 @@ describe('useSessionStore', () => {
     })
   })
 
-  describe('applyProxyToken()', () => {
+  describe('scheduleToken()', () => {
     it('refreshes the token before it expires', () => {
       const session = useSessionStore()
       const refresh = cy.stub(session, 'refreshToken')
 
       cy.clock(Date.now()).then(() => {
         useUserStore().me = { token: btoa(`${Math.floor(Date.now() / 1000) + 120}|uid|hmac`) }
-        session.applyProxyToken()
+        session.scheduleToken()
       })
       cy.tick(59000).then(() => expect(refresh).not.to.have.been.called)
       cy.tick(2000).then(() => expect(refresh).to.have.been.calledOnce)
@@ -486,7 +482,7 @@ describe('useSessionStore', () => {
 
       cy.clock(Date.now()).then(() => {
         useUserStore().me = { token: btoa('soon|uid|hmac') }
-        session.applyProxyToken()
+        session.scheduleToken()
       })
       cy.tick(60000).then(() => expect(refresh).not.to.have.been.called)
     })
@@ -498,7 +494,7 @@ describe('useSessionStore', () => {
 
       cy.clock(Date.now()).then(() => {
         useUserStore().me = { token: btoa(`${Math.floor(Date.now() / 1000) + 120}|uid|hmac`) }
-        session.applyProxyToken()
+        session.scheduleToken()
         return session.clear()
       })
       cy.tick(120000).then(() => expect(refresh).not.to.have.been.called)
@@ -599,42 +595,29 @@ describe('useSessionStore', () => {
   })
 
   describe('login()', () => {
-    it('clears the previous session before loading the authenticated user', () => {
+    it('clears the previous session before using the returned user data', () => {
       cy.stub(window, 'fetch').resolves({ ok: true, json: () => Promise.resolve({}) })
-      cy.stub(apolloClient, 'mutate').resolves({ data: { cmsLogin: { id: 'user-1' } } })
+      cy.stub(apolloClient, 'mutate').resolves({
+        data: { cmsLogin: { email: 'editor@example.com', permission: '{"page:view":true}', settings: '{}', token: btoa('9999999999|1|hash') } }
+      })
+      const query = cy.stub(apolloClient, 'query')
 
       const user = useUserStore()
       const session = useSessionStore()
       const id = session.id
-      const clear = cy.stub(session, 'clear').resolves()
-      const authenticated = cy.stub(session, 'isAuthenticated').callsFake(() => {
-        user.me = { email: 'editor@example.com', permission: {}, settings: {} }
-        return Promise.resolve(true)
+      const clear = cy.stub(session, 'clear').callsFake(() => {
+        expect(user.me).to.be.null
+        return Promise.resolve()
       })
-
-      return session.login('editor@example.com', 'secret').then((result) => {
-        expect(session.id).to.equal(id + 1)
-        expect(clear).to.have.been.calledOnce
-        expect(authenticated).to.have.been.calledOnceWith(true)
-        expect(clear).to.have.been.calledBefore(authenticated)
-        expect(result.email).to.equal('editor@example.com')
-      })
-    })
-
-    it('keeps the session state unknown if the user check fails after signing in', () => {
-      cy.stub(window, 'fetch').resolves({ ok: true, json: () => Promise.resolve({}) })
-      cy.stub(apolloClient, 'mutate').resolves({ data: { cmsLogin: { id: 'user-1' } } })
-
-      const user = useUserStore()
-      const session = useSessionStore()
-      cy.stub(session, 'clear').resolves()
-      cy.stub(session, 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
+      const token = cy.stub(session, 'scheduleToken')
 
       return session.login('editor@example.com', 'secret').then(() => {
-        throw new Error('not rejected')
-      }, (error) => {
-        expect(error.message).to.equal('Failed to fetch')
-        expect(user.me).to.be.null
+        expect(session.id).to.equal(id + 1)
+        expect(clear).to.have.been.calledOnce
+        expect(token).to.have.been.calledOnce
+        expect(query).not.to.have.been.called
+        expect(user.me.email).to.equal('editor@example.com')
+        expect(user.me.permission).to.deep.equal({ 'page:view': true })
       })
     })
 
@@ -673,10 +656,10 @@ describe('useSessionStore', () => {
   describe('relogin()', () => {
     it('renews the session without resetting the state and releases waiting requests', () => {
       cy.stub(window, 'fetch').resolves({ ok: true, json: () => Promise.resolve({}) })
-      const mutate = cy.stub(apolloClient, 'mutate').resolves({ data: { cmsLogin: { id: 'user-1' } } })
-      cy.stub(apolloClient, 'query').resolves({
-        data: { me: { email: 'editor@example.com', permission: '{"page:save":true}', settings: '{}', token: '' } }
+      const mutate = cy.stub(apolloClient, 'mutate').resolves({
+        data: { cmsLogin: { email: 'editor@example.com', permission: '{"page:save":true}', settings: '{}', token: '' } }
       })
+      const query = cy.stub(apolloClient, 'query')
 
       const user = useUserStore()
       const session = useSessionStore()
@@ -689,6 +672,7 @@ describe('useSessionStore', () => {
       return session.relogin('secret').then(() => waiting).then(() => {
         expect(session.expired).to.equal(false)
         expect(clear).not.to.have.been.called
+        expect(query).not.to.have.been.called
         expect(user.me.permission).to.deep.equal({ 'page:save': true })
         expect(user.me.settings).to.deep.equal({ page: { sort: 'name' } })
         expect(mutate.firstCall.args[0].variables).to.deep.equal({ email: 'editor@example.com', password: 'secret' })
@@ -862,23 +846,22 @@ describe('useSessionStore', () => {
       })
     })
   })
+})
 
-  describe('intended()', () => {
-    it('stores and returns the intended URL', () => {
-      const session = useSessionStore()
-      session.intended('/pages')
-      expect(session.intended()).to.equal('/pages')
-    })
 
-    it('returns null when no URL has been set', () => {
-      const session = useSessionStore()
-      expect(session.intended()).to.be.null
-    })
+describe('useAppStore', () => {
+  it('adds the token of the signed-in user to the proxy URL', () => {
+    const app = useAppStore()
+    const user = useUserStore()
 
-    it('returns the URL when setting it', () => {
-      const session = useSessionStore()
-      expect(session.intended('/files')).to.equal('/files')
-    })
+    user.me = { token: 'a+b' }
+    expect(app.urlproxy).to.equal('/cmsproxy?token=a%2Bb&url=_url_')
+
+    user.me.token = null
+    expect(app.urlproxy).to.equal('/cmsproxy?url=_url_')
+
+    user.me = false
+    expect(app.urlproxy).to.equal('/cmsproxy?url=_url_')
   })
 })
 

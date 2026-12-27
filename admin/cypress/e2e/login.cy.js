@@ -12,11 +12,10 @@ describe('Login', () => {
    *
    * @param {object} options
    * @param {object|null} options.meResponse   – value returned as `data.me` after login
-   * @param {object|null} options.loginResponse – value returned as `data.cmsLogin`
    * @param {string|null} options.loginError    – error message for the cmsLogin mutation
    * @param {string|null} options.csrfToken      – token returned by /cmsapi/csrf
    */
-  function setupIntercept({ meResponse = null, loginResponse = null, loginError = null, csrfToken = 'test-csrf-token' } = {}) {
+  function setupIntercept({ meResponse = null, loginError = null, csrfToken = 'test-csrf-token' } = {}) {
     let authenticated = false
 
     cy.intercept('GET', '**/cmsapi/csrf*', {
@@ -35,8 +34,8 @@ describe('Login', () => {
           if (loginError) {
             return { errors: [{ message: loginError }] }
           }
-          authenticated = !!loginResponse
-          return { data: { cmsLogin: loginResponse } }
+          authenticated = true
+          return { data: { cmsLogin: meResponse } }
         }
 
         if (query.includes('pages')) {
@@ -106,7 +105,6 @@ describe('Login', () => {
         email: 'admin@example.com',
         name: 'Admin',
       },
-      loginResponse: { id: '1' },
     })
     visitAndShowForm()
 
@@ -121,6 +119,25 @@ describe('Login', () => {
     cy.location('pathname').should('equal', '/pages')
   })
 
+  it('opens the first panel if the requested view is not permitted', () => {
+    setupIntercept({
+      meResponse: {
+        permission: '{"page:view":true}',
+        email: 'admin@example.com',
+        name: 'Admin',
+      },
+    })
+    cy.visit('/files')
+    cy.get('.login.show').should('be.visible')
+
+    cy.get('input[autocomplete="username"]').type('admin@example.com')
+    cy.get('input[autocomplete="current-password"]').type('secret')
+    cy.get('button[type="submit"]').should('not.be.disabled').click()
+
+    cy.contains('You do not have permission to access /files').should('be.visible')
+    cy.location('pathname').should('equal', '/pages')
+  })
+
   it('shows "Not a CMS editor" when the logged-in user has no permissions', () => {
     setupIntercept({
       meResponse: {
@@ -128,7 +145,6 @@ describe('Login', () => {
         email: 'editor@example.com',
         name: 'Editor',
       },
-      loginResponse: { id: '1' },
     })
     visitAndShowForm()
 
