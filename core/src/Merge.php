@@ -33,16 +33,7 @@ class Merge
     {
         $baseMap = self::indexBlocks( $base );
         $currentMap = self::indexBlocks( $current );
-        $incomingMap = [];
-
-        // blocks sent without key or with the same one are kept too
-        foreach( $incoming as $pos => $block )
-        {
-            $block = (array) self::normalize( $block );
-            $key = self::blockKey( $block );
-            $incomingMap[$key && !isset( $incomingMap[$key] ) ? $key : '#' . $pos] = $block;
-        }
-
+        $incomingMap = self::indexBlocks( $incoming );
         $result = [];
         $diff = [];
         $keys = self::order( $baseMap, $currentMap, $incomingMap );
@@ -446,42 +437,25 @@ class Merge
 
 
     /**
-     * Indexes an array of content blocks by their key (id or refid).
+     * Indexes an array of content blocks by their key (id or refid), missing and equal ones are numbered.
      *
      * @param array<int, array<string, mixed>> $blocks
      * @return array<string, array<string, mixed>>
      */
     protected static function indexBlocks( array $blocks ) : array
     {
-        $map = [];
+        $map = $num = [];
 
         foreach( $blocks as $block )
         {
             $block = (array) self::normalize( $block );
-            $key = self::blockKey( $block );
+            $key = (string) self::blockKey( $block );
 
-            if( $key ) {
-                $map[$key] = $block;
-            }
+            $num[$key] = ( $num[$key] ?? 0 ) + 1;
+            $map[$key && $num[$key] === 1 ? $key : $key . '#' . $num[$key]] = $block;
         }
 
         return $map;
-    }
-
-
-    /**
-     * Tests if the list has as many entries as the base list and none of them is at another position.
-     *
-     * @param array<string, mixed> $base Entries of the base list by their keys
-     * @param array<string, mixed> $list Entries of the changed list by their keys
-     * @return bool TRUE if entries were only edited
-     */
-    private static function aligned( array $base, array $list ) : bool
-    {
-        $pos = array_flip( array_keys( $base ) );
-        $same = array_intersect_key( array_flip( array_keys( $list ) ), $pos );
-
-        return count( $base ) === count( $list ) && $same === array_intersect_key( $pos, $same );
     }
 
 
@@ -502,29 +476,17 @@ class Merge
             return null;
         }
 
-        // entries without ID which are only edited are merged by position because edited ones can't be found otherwise
-        if( self::unidentified( $b ) && self::aligned( $b, $c ) && self::aligned( $b, $i ) )
+        $texts = self::texts( $b );
+        [$c, $lostc] = self::pair( $b, $c, $texts );
+        [$i, $losti] = self::pair( $b, $i, $texts );
+
+        // entries changed by one side can't be merged if it's unclear what the other one did with them
+        foreach( [[$lostc, $i], [$losti, $c]] as [$lost, $list] )
         {
-            foreach( $base as $pos => $entry )
-            {
-                if( !self::related( $entry, $current[$pos], $incoming[$pos] ) ) {
+            foreach( $lost as $key ) {
+                if( !array_key_exists( $key, $list ) || !self::eq( $list[$key], $b[$key] ) ) {
                     return null;
                 }
-            }
-
-            return self::try( $base, $current, $incoming );
-        }
-
-        // entries without ID replaced by both sides may be the same one and would be contained twice
-        if( self::unidentified( $b, $c, $i ) && array_diff_key( $c, $b, $i ) && array_diff_key( $i, $b, $c ) ) {
-            return null;
-        }
-
-        // entries without ID which got a generated one can't be found any more
-        foreach( [$c, $i] as $list )
-        {
-            if( self::unidentified( $b, $list ) && preg_grep( '/^id:/', array_keys( array_diff_key( $list, $b ) ) ) ) {
-                return null;
             }
         }
 
@@ -532,26 +494,63 @@ class Merge
 
         foreach( self::order( $b, $c, $i ) as $key )
         {
-            $entry = $i[$key] ?? $c[$key] ?? null;
+            $bv = $b[$key] ?? null;
+            $cv = $c[$key] ?? null;
+            $iv = $i[$key] ?? null;
 
             if( !array_key_exists( $key, $c ) || !array_key_exists( $key, $i ) )
             {
-                // unchanged entries removed by one side stay removed
-                if( !self::eq( $entry, $b[$key] ?? null ) ) {
+                $entry = $iv ?? $cv;
+
+                // unchanged entries removed by one side stay removed, also if they only got a generated ID
+                if( !self::eq( isset( $bv['id'] ) ? $entry : self::plain( $entry ), $bv ) ) {
                     $result[] = $entry;
                 }
-
-                continue;
             }
-
-            if( !self::eq( $c[$key], $entry ) && ( $entry = self::value( $b[$key] ?? [], $c[$key], $entry ) ) === null ) {
-                return null;
+            elseif( self::eq( $cv, $iv ) || self::eq( $bv, $cv ) )
+            {
+                $result[] = $iv;
             }
+            elseif( self::eq( $bv, $iv ) )
+            {
+                $result[] = $cv;
+            }
+            else
+            {
+                // entries without ID may have been replaced by different ones
+                $kept = fn( $entry ) => in_array( $key, array_intersect_key( $texts, self::hashes( $entry ) ), true );
+                $same = str_starts_with( $key, 'id:' ) || $kept( $cv ) && $kept( $iv );
 
-            $result[] = $entry;
+                if( !$same || ( $merged = self::value( $bv ?? [], $cv, $iv ) ) === null ) {
+                    return null;
+                }
+
+                $result[] = $merged;
+            }
         }
 
         return $result;
+    }
+
+
+    /**
+     * Returns the hashes of the texts and structures in the fields of a list entry.
+     *
+     * @param mixed $entry List entry
+     * @return array<string, bool> Hashes as keys
+     */
+    private static function hashes( mixed $entry ) : array
+    {
+        $map = [];
+
+        foreach( is_array( $entry ) ? $entry : [] as $name => $value )
+        {
+            if( $value && ( is_string( $value ) || is_array( $value ) ) ) {
+                $map[$name . ':' . md5( serialize( self::sorted( $value ) ) )] = true;
+            }
+        }
+
+        return $map;
     }
 
 
@@ -630,6 +629,86 @@ class Merge
 
 
     /**
+     * Gives edited entries the key of the base entry without ID they originate from.
+     *
+     * These are the ones having a text which is unique in both lists or, if there are none, the ones
+     * between the same entries as in the base list if there are as many as before.
+     *
+     * @param array<string, mixed> $base Entries of the base list by their keys
+     * @param array<string, mixed> $list Entries of the changed list by their keys
+     * @param array<string, string> $texts Keys of the base entries by their unique texts
+     * @return array{0: array<string, mixed>, 1: array<int, string>} Entries by their new keys and the keys of the
+     *  base entries which may have been edited or removed
+     */
+    private static function pair( array $base, array $list, array $texts ) : array
+    {
+        // only an ID was generated
+        $new = array_diff_key( $list, $base );
+        $keys = array_keys( self::indexEntries( array_values( array_map( self::plain( ... ), $new ) ) ) );
+        $keys = array_combine( array_keys( $new ), $keys );
+        $list = self::rename( $list, array_filter( $keys, fn( $key ) => isset( $base[$key] ) && !isset( $list[$key] ) ) );
+
+        $old = array_filter( array_diff_key( $base, $list ), fn( $key ) => !str_starts_with( $key, 'id:' ), ARRAY_FILTER_USE_KEY );
+        $new = self::texts( $list );
+        $from = $to = [];
+
+        foreach( array_intersect_key( $texts, $new ) as $hash => $key )
+        {
+            if( array_key_exists( $key, $old ) && !array_key_exists( $new[$hash], $base ) ) {
+                $from[$new[$hash]][$key] = $key;
+                $to[$key][$new[$hash]] = true;
+            }
+        }
+
+        $from = array_map( 'current', array_filter( $from, fn( $keys ) => count( $keys ) === 1 ) );
+        $list = self::rename( $list, array_filter( $from, fn( $key ) => count( $to[$key] ) === 1 ) );
+
+        $moved = self::moved( $base, $list );
+        $gaps = $map = $lost = [];
+
+        foreach( [$base, $list] as $side => $entries )
+        {
+            $prev = '';
+
+            foreach( array_keys( $entries ) as $key )
+            {
+                if( array_key_exists( $key, $side ? $base : $list ) ) {
+                    $prev = $moved ? '' : $key;
+                } elseif( $side || !str_starts_with( $key, 'id:' ) ) {
+                    $gaps[$prev][$side][] = $key;
+                }
+            }
+        }
+
+        foreach( $gaps as $gap )
+        {
+            $old = $gap[0] ?? [];
+            $new = $gap[1] ?? [];
+
+            if( count( $old ) === count( $new ) && ( !$moved || count( $old ) === 1 ) ) {
+                $map += array_combine( $new, $old );
+            } elseif( $old && $new ) {
+                array_push( $lost, ...$old );
+            }
+        }
+
+        return [self::rename( $list, $map ), $lost];
+    }
+
+
+    /**
+     * Returns the entry without its ID.
+     *
+     * @param mixed $entry List entry
+     * @return mixed Entry without ID
+     */
+    private static function plain( mixed $entry ) : mixed
+    {
+        return is_array( $entry ) && !array_is_list( $entry ) ? array_diff_key( $entry, ['id' => 1] ) : $entry;
+    }
+
+
+    /**
      * Tests if the entries are table rows whose columns may not fit together.
      *
      * That's the case if the number of columns differs or if one side changed all rows, e.g. by moving a column.
@@ -655,33 +734,15 @@ class Merge
 
 
     /**
-     * Tests if entries at the same position are still the same one if both sides changed it.
+     * Replaces the keys of the entries without changing their order.
      *
-     * They must have kept at least one text or structure, otherwise the entry may have been replaced by another one.
-     *
-     * @param mixed $base Entry both sides started from
-     * @param mixed ...$entries Entries of both sides
-     * @return bool FALSE if the entries may be different ones
+     * @param array<string, mixed> $list Entries by their keys
+     * @param array<string, string> $map New keys by the existing ones
+     * @return array<string, mixed> Entries by their new keys
      */
-    private static function related( mixed $base, mixed ...$entries ) : bool
+    private static function rename( array $list, array $map ) : array
     {
-        foreach( $entries as $entry )
-        {
-            if( self::eq( $base, $entry ) ) {
-                return true;
-            }
-        }
-
-        foreach( $entries as $entry )
-        {
-            $same = fn( $value, $key ) => $value && ( is_string( $value ) || is_array( $value ) ) && self::eq( $value, $entry[$key] ?? null );
-
-            if( !is_array( $base ) || !is_array( $entry ) || !array_filter( $base, $same, ARRAY_FILTER_USE_BOTH ) ) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_combine( array_map( fn( $key ) => $map[$key] ?? $key, array_keys( $list ) ), $list );
     }
 
 
@@ -703,6 +764,29 @@ class Merge
 
 
     /**
+     * Returns the keys of the entries by those texts which are only used once in the same field.
+     *
+     * @param array<string, mixed> $list Entries by their keys
+     * @return array<string, string> Entry keys by hashes of their unique texts
+     */
+    private static function texts( array $list ) : array
+    {
+        $map = $num = [];
+
+        foreach( $list as $key => $entry )
+        {
+            foreach( self::hashes( $entry ) as $hash => $_ )
+            {
+                $map[$hash] = $key;
+                $num[$hash] = ( $num[$hash] ?? 0 ) + 1;
+            }
+        }
+
+        return array_filter( $map, fn( $hash ) => $num[$hash] === 1, ARRAY_FILTER_USE_KEY );
+    }
+
+
+    /**
      * Attempts a structural three-way merge for arrays with non-overlapping changes.
      *
      * Returns the merged array if all changed keys are non-conflicting, or null if any key
@@ -718,7 +802,7 @@ class Merge
         $result = $incoming;
         $keys = $base + $current;
 
-        // the "files" list of content, meta and config entries is always derived from their data
+        // the "files" list of content, meta and config entries is derived from their data
         $derived = isset( $incoming['type'], $incoming['data'] )
             && $incoming['type'] !== 'reference'
             && isset( ( $incoming + $keys )['files'] );
@@ -759,23 +843,17 @@ class Merge
         }
 
         if( $derived ) {
-            $result['files'] = Validation::files( $result['data'] ?? [] );
+            $files = array_map( fn( $v ) => (array) ( $v['files'] ?? [] ), [$base, $current, $incoming] );
+            $used = Validation::files( array_map( fn( $v ) => $v['data'] ?? [], [$base, $current, $incoming] ) );
+
+            // imported elements can have files which are only part of the list, they are kept if no side removed them
+            $kept = [...array_intersect( $files[2], $files[1] ), ...array_diff( [...$files[2], ...$files[1]], $files[0] )];
+            $kept = array_diff( $kept, $used );
+
+            $result['files'] = array_values( array_unique( [...Validation::files( $result['data'] ?? [] ), ...$kept] ) );
         }
 
         return $result;
-    }
-
-
-    /**
-     * Tests if the list contains entries without ID, optionally only ones which aren't part of the other lists.
-     *
-     * @param array<string, mixed> $list Entries of the list by their keys
-     * @param array<string, mixed> ...$others Entries of the other lists by their keys
-     * @return bool TRUE if there are such entries
-     */
-    private static function unidentified( array $list, array ...$others ) : bool
-    {
-        return (bool) array_filter( array_keys( array_diff_key( $list, ...$others ) ), fn( $key ) => !str_starts_with( $key, 'id:' ) );
     }
 
 
