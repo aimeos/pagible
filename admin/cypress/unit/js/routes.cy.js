@@ -80,8 +80,8 @@ describe('guard()', () => {
 
     const result = await guard({
       fullPath: '/public',
-      matched: [{ meta: {} }],
-      meta: {},
+      matched: [{ meta: { public: true } }],
+      meta: { public: true },
       name: 'public',
     })
 
@@ -94,12 +94,7 @@ describe('guard()', () => {
     const user = useUserStore()
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(false)
 
-    const result = await guard({
-      fullPath: '/pages',
-      matched: [{ meta: { auth: true } }],
-      meta: { auth: true },
-      name: 'page:view',
-    })
+    const result = await guard(router.resolve('/pages'))
 
     expect(useSessionStore().urlintended).to.equal('/pages')
     expect(result).to.deep.equal({ name: 'login' })
@@ -107,7 +102,7 @@ describe('guard()', () => {
 
   it('stays on the current page if the server is not reachable', async () => {
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
-    const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
+    const to = router.resolve('/pages')
 
     expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
     expect(useMessageStore().queue.at(-1)?.text).to.equal('Connection failed, please try again')
@@ -120,7 +115,7 @@ describe('guard()', () => {
 
   it('stays on the current page if the session check fails', async () => {
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new Error('Too many requests'))
-    const to = { fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }
+    const to = router.resolve('/pages')
 
     expect(await guard(to, { matched: [{ meta: {} }] })).to.equal(false)
     expect(useMessageStore().queue.at(-1)?.text).to.equal('Error checking the session, please try again')
@@ -132,7 +127,7 @@ describe('guard()', () => {
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
     cy.stub(useUserStore(), 'can').returns(true)
 
-    const result = await guard({ fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' })
+    const result = await guard(router.resolve('/pages'))
 
     expect(confirm).to.have.been.calledOnce
     expect(result).to.equal(false)
@@ -143,9 +138,9 @@ describe('guard()', () => {
     cy.stub(useSessionStore(), 'isAuthenticated').resolves(true)
     const can = cy.stub(useUserStore(), 'can').returns(false)
 
-    const result = await guard({ fullPath: '/access', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'access:view' })
+    const result = await guard(router.resolve('/access'))
 
-    expect(can).to.have.been.calledWith('access:view')
+    expect(can).to.have.been.calledWith(['access:view', 'user:access', 'user:permission', 'user:create'])
     expect(confirm).not.to.have.been.called
     expect(result).to.equal(false)
   })
@@ -154,7 +149,7 @@ describe('guard()', () => {
     const confirm = cy.stub(useViewStack(), 'confirm').resolves(true)
     cy.stub(useSessionStore(), 'isAuthenticated').rejects(new TypeError('Failed to fetch'))
 
-    const result = await guard({ fullPath: '/pages', matched: [{ meta: { auth: true } }], meta: { auth: true }, name: 'page:view' }, { matched: [{ meta: {} }] })
+    const result = await guard(router.resolve('/pages'), { matched: [{ meta: {} }] })
 
     expect(confirm).not.to.have.been.called
     expect(result).to.equal(false)
@@ -163,7 +158,7 @@ describe('guard()', () => {
   it('asks for unsaved changes before leaving to public routes', async () => {
     const confirm = cy.stub(useViewStack(), 'confirm').resolves(false)
 
-    expect(await guard({ fullPath: '/login', matched: [{ meta: {} }], meta: {}, name: 'login' })).to.equal(false)
+    expect(await guard(router.resolve('/'))).to.equal(false)
     expect(confirm).to.have.been.calledOnce
   })
 })
