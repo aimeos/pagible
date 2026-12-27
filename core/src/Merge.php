@@ -45,8 +45,9 @@ class Merge
 
         $result = [];
         $diff = [];
+        $keys = self::order( $baseMap, $currentMap, $incomingMap );
 
-        foreach( self::order( $baseMap, $currentMap, $incomingMap ) as $key )
+        foreach( $keys as $key )
         {
             $b = $baseMap[$key] ?? null;
             $c = $currentMap[$key] ?? null;
@@ -77,6 +78,16 @@ class Merge
             else
             {
                 $result[] = $i;
+            }
+        }
+
+        // blocks only moved by the other editor must be reported too, otherwise the next save restores the old order
+        $sent = array_keys( $incomingMap );
+
+        foreach( array_diff_assoc( array_values( array_intersect( $keys, $sent ) ), $sent ) as $key )
+        {
+            if( isset( $currentMap[$key] ) ) {
+                $diff[$key] ??= ['previous' => $baseMap[$key] ?? null, 'current' => $currentMap[$key]];
             }
         }
 
@@ -487,19 +498,34 @@ class Merge
     {
         [$b, $c, $i] = array_map( self::indexEntries( ... ), [$base, $current, $incoming] );
 
+        if( self::ragged( $b, $c, $i ) ) {
+            return null;
+        }
+
         // entries without ID which are only edited are merged by position because edited ones can't be found otherwise
-        if( self::unidentified( $b ) && self::aligned( $b, $c ) && self::aligned( $b, $i ) ) {
+        if( self::unidentified( $b ) && self::aligned( $b, $c ) && self::aligned( $b, $i ) )
+        {
+            foreach( $base as $pos => $entry )
+            {
+                if( !self::related( $entry, $current[$pos], $incoming[$pos] ) ) {
+                    return null;
+                }
+            }
+
             return self::try( $base, $current, $incoming );
         }
 
-        // entries without ID replaced by both sides may be the same one and would be contained twice,
-        // even if both got a generated ID
+        // entries without ID replaced by both sides may be the same one and would be contained twice
         if( self::unidentified( $b, $c, $i ) && array_diff_key( $c, $b, $i ) && array_diff_key( $i, $b, $c ) ) {
             return null;
         }
 
-        if( self::ragged( ...$base, ...$current, ...$incoming ) ) {
-            return null;
+        // entries without ID which got a generated one can't be found any more
+        foreach( [$c, $i] as $list )
+        {
+            if( self::unidentified( $b, $list ) && preg_grep( '/^id:/', array_keys( array_diff_key( $list, $b ) ) ) ) {
+                return null;
+            }
         }
 
         $result = [];
@@ -508,12 +534,21 @@ class Merge
         {
             $entry = $i[$key] ?? $c[$key] ?? null;
 
-            if( array_key_exists( $key, $c ) && array_key_exists( $key, $i ) ) {
-                $merged = is_array( $c[$key] ) && is_array( $i[$key] ) ? self::try( $b[$key] ?? [], $c[$key], $i[$key] ) : null;
-                $result[] = $merged ?? $entry;
-            } elseif( !self::eq( $entry, $b[$key] ?? null ) ) {
-                $result[] = $entry;
+            if( !array_key_exists( $key, $c ) || !array_key_exists( $key, $i ) )
+            {
+                // unchanged entries removed by one side stay removed
+                if( !self::eq( $entry, $b[$key] ?? null ) ) {
+                    $result[] = $entry;
+                }
+
+                continue;
             }
+
+            if( !self::eq( $c[$key], $entry ) && ( $entry = self::value( $b[$key] ?? [], $c[$key], $entry ) ) === null ) {
+                return null;
+            }
+
+            $result[] = $entry;
         }
 
         return $result;
@@ -595,29 +630,71 @@ class Merge
 
 
     /**
-     * Tests if the entries are table rows with different numbers of columns, which don't fit together.
+     * Tests if the entries are table rows whose columns may not fit together.
      *
-     * @param mixed ...$entries List entries
-     * @return bool TRUE if the number of columns differs
+     * That's the case if the number of columns differs or if one side changed all rows, e.g. by moving a column.
+     *
+     * @param array<string, mixed> $base Entries of the base list by their keys
+     * @param array<string, mixed> ...$lists Entries of the changed lists by their keys
+     * @return bool TRUE if the rows can't be merged
      */
-    private static function ragged( mixed ...$entries ) : bool
+    private static function ragged( array $base, array ...$lists ) : bool
     {
-        $rows = array_filter( $entries, fn( $entry ) => is_array( $entry ) && array_is_list( $entry ) );
+        $isRow = fn( $entry ) => is_array( $entry ) && array_is_list( $entry );
+        $counts = array_map( 'count', array_filter( array_merge( $base, ...$lists ), $isRow ) );
 
-        return count( array_unique( array_map( 'count', $rows ) ) ) > 1;
+        if( count( array_unique( $counts ) ) > 1 ) {
+            return true;
+        }
+
+        // rows with equal cells don't change if columns are moved
+        $rows = array_filter( $base, fn( $entry ) => $isRow( $entry ) && count( array_unique( $entry, SORT_REGULAR ) ) > 1 );
+
+        return $rows && array_filter( $lists, fn( $list ) => !array_intersect_key( $rows, $list ) );
     }
 
 
     /**
-     * Sorts the fields recursively, as databases may return them in another order.
+     * Tests if entries at the same position are still the same one if both sides changed it.
+     *
+     * They must have kept at least one text or structure, otherwise the entry may have been replaced by another one.
+     *
+     * @param mixed $base Entry both sides started from
+     * @param mixed ...$entries Entries of both sides
+     * @return bool FALSE if the entries may be different ones
+     */
+    private static function related( mixed $base, mixed ...$entries ) : bool
+    {
+        foreach( $entries as $entry )
+        {
+            if( self::eq( $base, $entry ) ) {
+                return true;
+            }
+        }
+
+        foreach( $entries as $entry )
+        {
+            $same = fn( $value, $key ) => $value && ( is_string( $value ) || is_array( $value ) ) && self::eq( $value, $entry[$key] ?? null );
+
+            if( !is_array( $base ) || !is_array( $entry ) || !array_filter( $base, $same, ARRAY_FILTER_USE_BOTH ) ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Sorts the fields recursively and unifies numbers, as databases may return them in another order or type.
      *
      * @param mixed $value Value to sort
-     * @return mixed Value with sorted fields
+     * @return mixed Value which is identical for equal values
      */
     private static function sorted( mixed $value ) : mixed
     {
         if( !is_array( $value ) ) {
-            return $value;
+            return is_int( $value ) ? (float) $value : $value;
         }
 
         ksort( $value );
@@ -682,7 +759,7 @@ class Merge
         }
 
         if( $derived ) {
-            $result['files'] = Validation::files( $result['data'] );
+            $result['files'] = Validation::files( $result['data'] ?? [] );
         }
 
         return $result;
