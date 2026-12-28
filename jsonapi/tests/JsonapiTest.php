@@ -165,6 +165,29 @@ class JsonapiTest extends JsonapiTestAbstract
     }
 
 
+    public function testFileMetaIsHidden()
+    {
+        $page = PageView::where( 'tag', 'root' )->firstOrFail();
+        $file = File::firstOrFail();
+        $file->forceFill( ['meta' => ['size' => [640, 480], 'test::lat' => 38.714]] );
+
+        Schema::source( fn() => ['test' => ['content' => ['action' => ['fields' => [
+            'action' => ['type' => 'hidden', 'value' => fn() => [(object) ['file' => $file]]],
+        ]]]]] );
+
+        $items = [(object) ['type' => 'test::action', 'files' => [$file->id], 'data' => new \stdClass()]];
+        $json = (string) json_encode( $this->resolveFiles( $page, $items, collect( [$file->id => $file] ) ) );
+
+        // neither in the files of the elements nor in the results of their actions
+        $this->assertSame( 2, substr_count( $json, '"mime"' ) );
+        $this->assertStringNotContainsString( '"meta"', $json );
+        $this->assertStringNotContainsString( '38.714', $json );
+
+        // still part of new versions
+        $this->assertEquals( (object) ['size' => [640, 480], 'test::lat' => 38.714], (object) File::snapshot( $file->toArray() )['data']['meta'] );
+    }
+
+
     public function testSchemaActionOverridesStoredCallable()
     {
         $page = PageView::where( 'tag', 'root' )->firstOrFail();

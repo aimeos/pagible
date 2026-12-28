@@ -68,6 +68,8 @@ Pages have these attributes:
 | `content` | Content elements, with shared elements and referenced files resolved |
 | `variants` | Language variants of the page with their `lang`, `path`, `domain` and `url` |
 
+Referenced files contain no `meta` values because extensions can store internal data there, e.g. where a photo was taken.
+
 Lists are paginated by `page[number]` and `page[size]` (both up to 100) and sparse fieldsets reduce the response, e.g. `fields[pages]=title,path`. Example fetching a page by its path with its child pages:
 
 ```bash
