@@ -199,6 +199,20 @@ class File extends Base
 
 
     /**
+     * Returns the values for public JSON output like the JSON:API and the results of its actions.
+     *
+     * The meta data can contain internal values of extensions, e.g. where a photo was taken, so it's only part of toArray(),
+     * which the versions are created from.
+     *
+     * @return array<string, mixed> Visible attributes without meta data
+     */
+    public function jsonSerialize() : array
+    {
+        return array_diff_key( parent::jsonSerialize(), ['meta' => true] );
+    }
+
+
+    /**
      * Get the prunable model query.
      *
      * @return Builder<static> Eloquent query builder instance for pruning
