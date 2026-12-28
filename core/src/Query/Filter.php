@@ -207,7 +207,10 @@ class Filter
      */
     public static function search( string $class, mixed $term ) : Builder
     {
-        return $class::search( static::term( $term ) )->searchFields( 'draft' );
+        /** @var Builder<Model> $search */
+        $search = $class::search( static::term( $term ) );
+
+        return $search->searchFields( 'draft' );
     }
 
 
