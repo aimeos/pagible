@@ -79,6 +79,17 @@ class UtilsTest extends CoreTestAbstract
     }
 
 
+    public function testIsValidUrlRejectsBackslashes(): void
+    {
+        foreach( ['/\\evil.com', '\\/evil.com', '\\\\evil.com', 'https://good.com\\@evil.com', 'https://example.com/a\\b', '/a\\b'] as $url ) {
+            $this->assertFalse( Utils::isValidUrl( $url, false ), $url );
+        }
+
+        $this->assertTrue( Utils::isValidUrl( '/search?q=\\d+', false ) );
+        $this->assertTrue( Utils::isValidUrl( 'https://example.com/#a\\b', false ) );
+    }
+
+
     public function testIsValidUrlPathTraversal()
     {
         $this->assertFalse( Utils::isValidUrl( '/path/../etc/passwd' ) );
