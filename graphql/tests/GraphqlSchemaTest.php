@@ -106,6 +106,7 @@ class GraphqlSchemaTest extends GraphqlTestAbstract
 			'content' => [
 				'custom-block' => ['group' => 'basic', 'fields' => ['title' => ['type' => 'string']]],
 			],
+			'file' => ['taken' => ['type' => 'number'], 'camera' => ['type' => 'string', 'default' => 'Canon'], 'text' => ['type' => 'html']],
 		] ) );
 
 		Schema::register( $path, 'nstest' );
@@ -114,6 +115,7 @@ class GraphqlSchemaTest extends GraphqlTestAbstract
 			schemas {
 				name
 				content
+				file
 			}
 		}' );
 
@@ -125,5 +127,8 @@ class GraphqlSchemaTest extends GraphqlTestAbstract
 		$content = is_string( $nstest['content'] ) ? json_decode( $nstest['content'], true ) : $nstest['content'];
 		$this->assertArrayHasKey( 'nstest::custom-block', $content );
 		$this->assertArrayNotHasKey( 'custom-block', $content );
+
+		$file = is_string( $nstest['file'] ) ? json_decode( $nstest['file'], true ) : $nstest['file'];
+		$this->assertSame( ['nstest::taken' => ['type' => 'number'], 'nstest::camera' => ['type' => 'string', 'max' => 255]], $file );
 	}
 }

@@ -110,6 +110,10 @@ class Validation
                 self::lang( (string) $value );
             }
         }
+
+        if( $model === File::class && isset( $input['meta'] ) ) {
+            self::fileMeta( $input['meta'], true );
+        }
     }
 
 
@@ -163,33 +167,40 @@ class Validation
     /**
      * Validates the meta data of a file, e.g. the focal point and the size of an image.
      *
-     * Only known keys are accepted and keys with NULL values are removed.
+     * Besides the built-in keys, the ones registered in the "file" sections of the schemas are known.
+     * New input with unknown keys is rejected while stored data drops them, so files can still be saved
+     * and published after an extension was removed. Keys with NULL values or empty strings are removed.
      *
      * @param mixed $meta Meta data of the file
+     * @param bool $strict TRUE to reject unknown keys, FALSE to drop them
      * @return \stdClass Validated meta data
      * @throws InvalidInputException If the meta data contains unknown keys or invalid values
      */
-    public static function fileMeta( mixed $meta ) : \stdClass
+    public static function fileMeta( mixed $meta, bool $strict = false ) : \stdClass
     {
         if( $meta !== null && !is_array( $meta ) && !is_object( $meta ) ) {
             throw new InvalidInputException( __( 'Invalid file meta data, expected an object' ) );
         }
 
         $result = new \stdClass();
+        $meta = array_filter( (array) $meta, fn( $value ) => $value !== null && $value !== '' );
+        $custom = array_diff_key( $meta, array_flip( Schema::FILE_KEYS ) );
+        $fields = $custom ? Schema::file() : [];
+        $unknown = array_diff_key( $custom, $fields );
 
-        foreach( (array) $meta as $key => $value )
+        if( $strict && $unknown ) {
+            throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => array_key_first( $unknown )] ) );
+        }
+
+        foreach( array_diff_key( $meta, $unknown ) as $key => $value )
         {
-            if( $value === null ) {
-                continue;
-            }
-
             $result->{$key} = match( $key ) {
                 'focus' => self::pair( $value, 0, 100 )
                     ?? throw new InvalidInputException( __( 'Invalid focal point, expected two integers between 0 and 100' ) ),
                 // width and height in pixels, limited like in the PNG format
                 'size' => self::pair( $value, 1, 2147483647 )
                     ?? throw new InvalidInputException( __( 'Invalid value of setting ":name"', ['name' => $key] ) ),
-                default => throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => $key] ) ),
+                default => SettingsValidation::value( $fields[$key], $value, (string) $key ),
             };
         }
 

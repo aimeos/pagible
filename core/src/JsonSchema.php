@@ -116,6 +116,18 @@ class JsonSchema
 
 
     /**
+     * Returns the strict JSON Schemas of the file meta data registered in the "file" sections.
+     *
+     * @return array<string, array<string, mixed>> JSON Schema type definitions by meta data key
+     */
+    public static function file() : array
+    {
+        // the validation only accepts integers by default
+        return array_map( fn( array $field ) => self::field( $field + ['step' => 1], true ), Schema::file() );
+    }
+
+
+    /**
      * Returns the JSON schema for the keyed entries of the meta and config sections.
      *
      * @param array<string, mixed> $schemas Schemas of the section entries by type

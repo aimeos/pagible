@@ -22,6 +22,7 @@ class SchemaResolver
     public function schemas( $rootValue, array $args ) : array
     {
         $result = [];
+        $fields = Schema::file();
 
         foreach( Schema::all() as $name => $theme )
         {
@@ -32,6 +33,8 @@ class SchemaResolver
                 'content' => $theme['content'] ?? null,
                 'meta' => $theme['meta'] ?? null,
                 'config' => $theme['config'] ?? null,
+                // only the keys which can be stored including their default limits
+                'file' => array_intersect_key( $fields, $theme['file'] ?? [] ) ?: null,
             ];
         }
 

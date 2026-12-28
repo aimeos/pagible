@@ -11,7 +11,7 @@ use Aimeos\Cms\Exceptions\InvalidInputException;
 
 
 /**
- * Validates the values of tenant settings against their field definitions.
+ * Validates the values of tenant settings and file meta data against their field definitions.
  */
 class SettingsValidation
 {
@@ -19,7 +19,55 @@ class SettingsValidation
     private const MAX_ENTRIES = 100;
 
     /** Maximum number of characters of strings if the field doesn't define a maximum */
-    private const MAX_LENGTH = 255;
+    public const MAX_LENGTH = 255;
+
+    /** Maximum number of characters of file meta data URLs if the field doesn't define a maximum */
+    public const MAX_URL = 2048;
+
+
+    /**
+     * Returns the PHP regular expression for the "pattern" of a field.
+     *
+     * @param string $pattern Regular expression without delimiters
+     * @return string Regular expression for the preg_*() functions
+     */
+    public static function regex( string $pattern ) : string
+    {
+        // patterns can contain all printable characters
+        return "\x01" . $pattern . "\x01uD";
+    }
+
+
+    /**
+     * Validates a value and casts it to the type of the field.
+     *
+     * @param array<string, mixed> $field Field definition with resolved options
+     * @param mixed $value Value which isn't NULL
+     * @param string $name Configuration or meta data key or path of the sub-field used in error messages
+     * @return mixed Validated value
+     * @throws InvalidInputException If the value is invalid
+     */
+    public static function value( array $field, mixed $value, string $name ) : mixed
+    {
+        $invalid = fn( ?string $msg = null ) => new InvalidInputException( $msg ?? __( 'Invalid value of setting ":name"', ['name' => $name] ) );
+
+        if( !empty( $field['required'] ) && ( $value === '' || $value === [] || ( $value === false && !empty( $field['secret'] ) ) ) ) {
+            throw $invalid( __( 'Setting ":name" requires a value', ['name' => $name] ) );
+        }
+
+        if( !empty( $field['secret'] ) ) {
+            return self::secret( $field, $value ) ?? throw $invalid();
+        }
+
+        return match( $field['type'] ?? null ) {
+            'switch' => is_bool( $value ) ? $value : null,
+            'number', 'slider' => self::number( $field, $value ),
+            'select' => self::choice( $field, $value ),
+            'composite' => self::fields( (array) $field['fields'], $value, $name ),
+            'date' => self::date( $field, $value ),
+            default => self::string( $field, $value ),
+        } ?? throw $invalid();
+    }
 
 
     /**
@@ -85,6 +133,21 @@ class SettingsValidation
 
 
     /**
+     * Returns the date if it's valid and within the limits of the field.
+     *
+     * @param array<string, mixed> $field Field definition with optional "min" and "max" dates
+     * @param mixed $value Value to validate
+     * @return string|null Date as "YYYY-MM-DD" or NULL if invalid
+     */
+    private static function date( array $field, mixed $value ) : ?string
+    {
+        return is_string( $value ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $m )
+            && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] )
+            && $value >= (string) ( $field['min'] ?? '' ) && $value <= (string) ( $field['max'] ?? $value ) ? $value : null;
+    }
+
+
+    /**
      * Validates the sub-fields of a composite setting.
      *
      * @param array<string, array<string, mixed>> $fields Sub-field definitions
@@ -132,7 +195,7 @@ class SettingsValidation
      * Like the number and slider fields of the admin panel, the step is 1 if none is defined,
      * so only whole numbers are valid by default.
      *
-     * @param array<string, mixed> $field Field definition with "min", "max" and optional "step"
+     * @param array<string, mixed> $field Field definition with optional "min", "max" and "step"
      * @param mixed $value Value to validate
      * @return int|float|null Number or NULL if invalid
      */
@@ -144,14 +207,17 @@ class SettingsValidation
 
         $value = +$value;
 
-        if( !is_finite( $value ) || $value < $field['min'] || $value > $field['max'] ) {
+        $min = (float) ( $field['min'] ?? 0 );
+        $step = (float) ( $field['step'] ?? 1 ) ?: 1;
+
+        if( !is_finite( $value ) || isset( $field['min'] ) && $value < $min || isset( $field['max'] ) && $value > (float) $field['max'] ) {
             return null;
         }
 
         // tolerance for binary rounding errors of fractional steps like 0.1
-        $steps = ( $value - $field['min'] ) / ( $field['step'] ?? 1 );
+        $diff = round( ( $value - $min ) / $step ) * $step + $min - $value;
 
-        return abs( $steps - round( $steps ) ) < 1e-9 ? $value : null;
+        return abs( $diff ) <= 4 * PHP_FLOAT_EPSILON * max( 1, abs( $value ), abs( $min ) ) ? $value : null;
     }
 
 
@@ -171,7 +237,7 @@ class SettingsValidation
 
 
     /**
-     * Returns the string if it's within the length limits and matches the pattern of the field.
+     * Returns the string if it's within the length limits and matches the pattern and type of the field.
      *
      * @param array<string, mixed> $field Field definition with optional "min", "max" and "pattern"
      * @param mixed $value Value to validate
@@ -179,57 +245,25 @@ class SettingsValidation
      */
     private static function string( array $field, mixed $value ) : ?string
     {
-        if( !is_string( $value ) || mb_strlen( $value ) > (int) ( $field['max'] ?? self::MAX_LENGTH ) ) {
-            return null;
-        }
-
-        if( $value !== '' && ( mb_strlen( $value ) < (int) ( $field['min'] ?? 0 )
-            || isset( $field['pattern'] ) && preg_match( '#' . str_replace( '#', '\#', $field['pattern'] ) . '#u', $value ) !== 1 )
+        // invalid UTF-8 can't be stored as JSON
+        if( !is_string( $value ) || !mb_check_encoding( $value, 'UTF-8' )
+            || mb_strlen( $value ) > (int) ( $field['max'] ?? self::MAX_LENGTH )
         ) {
             return null;
         }
 
-        return $value;
-    }
-
-
-    /**
-     * Validates a setting value and casts it to the type of the field.
-     *
-     * @param array<string, mixed> $field Field definition with resolved options
-     * @param mixed $value Value which isn't NULL
-     * @param string $name Configuration key or path of the sub-field used in error messages
-     * @return mixed Validated value
-     * @throws InvalidInputException If the value is invalid
-     */
-    private static function value( array $field, mixed $value, string $name ) : mixed
-    {
-        $invalid = fn( ?string $msg = null ) => new InvalidInputException( $msg ?? __( 'Invalid value of setting ":name"', ['name' => $name] ) );
-
-        if( !empty( $field['required'] ) && ( $value === '' || $value === [] || ( $value === false && !empty( $field['secret'] ) ) ) ) {
-            throw $invalid( __( 'Setting ":name" requires a value', ['name' => $name] ) );
+        if( $value !== '' && ( mb_strlen( $value ) < (int) ( $field['min'] ?? 0 )
+            || isset( $field['pattern'] ) && @preg_match( self::regex( (string) $field['pattern'] ), $value ) !== 1 )
+        ) {
+            return null;
         }
 
-        if( !empty( $field['secret'] ) ) {
-            return self::secret( $field, $value ) ?? throw $invalid();
-        }
-
-        switch( $field['type'] ?? null )
-        {
-            case 'switch':
-                return is_bool( $value ) ? $value : throw $invalid();
-
-            case 'number':
-            case 'slider':
-                return self::number( $field, $value ) ?? throw $invalid();
-
-            case 'select':
-                return self::choice( $field, $value ) ?? throw $invalid();
-
-            case 'composite':
-                return self::fields( (array) $field['fields'], $value, $name ) ?? throw $invalid();
-        }
-
-        return self::string( $field, $value ) ?? throw $invalid();
+        return match( $field['type'] ?? null ) {
+            'color' => preg_match( '/^#[0-9A-Fa-f]{3,8}$/D', $value ) === 1,
+            // the strict check would resolve the host by DNS
+            'url' => Utils::isValidUrl( $value, strict: false )
+                && ( empty( $field['absolute'] ) || preg_match( '#^https?://#', $value ) === 1 ),
+            default => true,
+        } ? $value : null;
     }
 }

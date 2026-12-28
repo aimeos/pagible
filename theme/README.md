@@ -155,6 +155,33 @@ The `parent-page` field of the bundled `blog` element searches pages by title:
 
 `cms:schema:check` reports `autocomplete` fields without `options`, `query` or `url`. See `theme/schema.json` for more examples.
 
+### Meta data of files
+
+Extensions can store additional meta data for files next to the built-in `focus` and `size`. Define the keys with their types and limits in the `file` section of the `schema.json`:
+
+```json
+{
+    "label": "Photos",
+    "file": {
+        "taken": {"type": "number", "step": 1, "label": "Taken"},
+        "camera": {"type": "string", "max": 100, "label": "Camera"}
+    }
+}
+```
+
+After registering it by `Schema::register( $path, 'photos' )`, the values are stored in the `meta` property of the files using the schema name as prefix, or without prefix if `prefix: false` is passed:
+
+```php
+Files::save( $id, ['meta' => ['photos::taken' => 1784019600] + (array) $file->latest->data->meta], $user );
+```
+
+The types `color`, `date`, `markdown`, `number`, `plaintext`, `select` (without `multiple`), `string`, `switch`, `text` and `url` are supported and `min`, `max`, `step`, `pattern` and `options` are enforced. Numbers must be integers by default, set `step` for others and `precision` for the input field to allow fractions, e.g. `"step": 0.1, "precision": 1`. The options `allowed`, `on`, `off`, `rel`, `required` and `secret` aren't supported and `default` is ignored. Texts are limited to 255 characters and URLs to 2048 unless `max` is set. Invalid values and keys which aren't registered are rejected, only the GraphQL `saveFile` mutation ignores unknown keys because the admin panel sends back the stored meta data. Editors can change the values in the detail view of the files in the admin panel, using the `label` as name of the input field.
+
+- The meta data of files is public, e.g. it's part of the JSON:API responses. Don't store confidential data like the location of private photos.
+- Texts are stored unchanged and can contain HTML, so escape them in your views, e.g. by using `{{ }}` in Blade templates.
+- If the extension is removed, its values are dropped when a file is saved or published the next time.
+- If a limit is tightened, files with values exceeding it can't be saved or published until the values are corrected.
+
 Fields with unknown types aren't shown in the admin panel, so check your schemas after changing them:
 
 ```bash

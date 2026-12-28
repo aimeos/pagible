@@ -358,6 +358,22 @@ class GraphqlFileTest extends GraphqlTestAbstract
     }
 
 
+    public function testSaveFileMetaRemovedExtension()
+    {
+        $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();
+
+        $response = $this->actingAs( $this->user )->graphQL( '
+            mutation ($id: ID!, $meta: JSON) {
+                saveFile(id: $id, input: { meta: $meta }) {
+                    latest { data }
+                }
+            }
+        ', ['id' => $file->id, 'meta' => json_encode( ['focus' => [30, 60], 'removed::key' => 1] )] );
+
+        $this->assertSame( ['focus' => [30, 60]], json_decode( $response->json( 'data.saveFile.latest.data' ), true )['meta'] ?? null );
+    }
+
+
     public function testSaveFileRejectsInvalidMeta()
     {
         $file = File::where( 'mime', 'image/jpeg' )->firstOrFail();

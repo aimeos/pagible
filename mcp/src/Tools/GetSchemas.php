@@ -19,7 +19,7 @@ use Laravel\Mcp\Request;
 #[IsReadOnly]
 #[Name('get-schemas')]
 #[Title('Get available content type schemas')]
-#[Description('Returns the available content, meta, and config element types and their field definitions. Use this to understand what structures are valid when creating or saving pages.')]
+#[Description('Returns the available content, meta, and config element types and their field definitions. The "file" schema contains the additional meta data keys of files. Use this to understand what structures are valid when creating or saving pages and files.')]
 class GetSchemas extends Tool
 {
     protected const PERMISSIONS = ['*'];
@@ -34,6 +34,7 @@ class GetSchemas extends Tool
             'content' => JsonSchema::build( 'content' ),
             'meta' => JsonSchema::build( 'meta' ),
             'config' => JsonSchema::build( 'config' ),
+            'file' => ['type' => 'object', 'properties' => (object) JsonSchema::file()],
         ] );
     }
 }

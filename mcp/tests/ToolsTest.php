@@ -76,4 +76,23 @@ class ToolsTest extends McpTestAbstract
             ->assertSee( ['contents'] )
             ->assertSee( ['anyOf'] );
     }
+
+
+    public function testGetSchemasFile()
+    {
+        CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\GetSchemas::class )
+            ->assertOk()->assertSee( ['"file":{"type":"object","properties":{}}'] );
+
+        \Aimeos\Cms\Schema::source( fn() => ['photos' => ['file' => ['day' => ['type' => 'date'], 'camera' => ['type' => 'string']]]] );
+
+        try
+        {
+            CmsServer::actingAs($this->user)->tool( \Aimeos\Cms\Tools\GetSchemas::class )
+                ->assertOk()->assertSee( ['"photos::day":{"type":"string","format":"date"', '"photos::camera":{"type":"string","maxLength":255}'] );
+        }
+        finally
+        {
+            \Aimeos\Cms\Schema::source( null );
+        }
+    }
 }

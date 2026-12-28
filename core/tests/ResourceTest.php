@@ -9,6 +9,7 @@ namespace Tests;
 
 use Aimeos\Cms\Action;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Validation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -1095,6 +1096,181 @@ class ResourceTest extends CoreTestAbstract
         }
 
         $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
+    }
+
+
+    public function testFileMetaRegistered()
+    {
+        $this->fileSchema( [
+            'taken' => ['type' => 'number', 'step' => 1],
+            'rating' => ['type' => 'number', 'min' => 0.5, 'max' => 5, 'step' => 0.1],
+            'lat' => ['type' => 'number', 'min' => -90, 'max' => 90, 'step' => 0.000001],
+            'camera' => ['type' => 'string', 'max' => 10, 'pattern' => '^[A-Z/]'],
+            'note' => ['type' => 'plaintext'],
+            'broken' => ['type' => 'string', 'pattern' => '('],
+            'day' => ['type' => 'date'],
+            'since' => ['type' => 'date', 'min' => '2024-01-01', 'max' => '2024-12-31'],
+            'color' => ['type' => 'color'],
+            'source' => ['type' => 'url'],
+            'site' => ['type' => 'url', 'absolute' => true],
+            'license' => ['type' => 'select', 'options' => [['value' => 'cc0'], ['value' => 'by']]],
+            'level' => ['type' => 'select', 'options' => [['value' => 1], ['value' => 2]]],
+            'public' => ['type' => 'switch'],
+            'text' => ['type' => 'html'],
+            'tags' => ['type' => 'select', 'multiple' => true, 'options' => [['value' => 'a']]],
+            'title' => ['type' => 'string', 'required' => true],
+        ], function() {
+            $valid = [
+                'taken' => [1784019600, 0, -86400], 'rating' => [0.5, 3.3, 5], 'lat' => [48.137154, -0.000001], 'camera' => ['Canon', 'A/ÄÖÜäöüß'],
+                'note' => [str_repeat( 'ä', 255 )], 'day' => ['2024-02-29'], 'since' => ['2024-01-01', '2024-12-31'], 'color' => ['#ff0000'],
+                'source' => ['https://example.com/' . str_repeat( 'a', 300 ), '/a'], 'site' => ['https://host.invalid/a'], 'license' => ['by'], 'level' => [2], 'public' => [true, false],
+            ];
+            $invalid = [
+                'taken' => ['now', 1.5, 1784019600.5, true], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
+                'note' => [str_repeat( 'a', 256 ), "Canon\xff"], 'since' => ['2023-12-31', '2025-01-01'], 'day' => ['2023-02-29', '29.02.2024', "2024-02-29\n"], 'color' => ['red'],
+                'source' => ['javascript:alert(1)'], 'site' => ['/a', '#a', 'ftp://host.invalid/a'], 'license' => ['mit'], 'level' => [3, '2'], 'public' => [1, 'true'],
+            ];
+
+            foreach( $valid as $key => $values )
+            {
+                foreach( $values as $value ) {
+                    $this->assertSame( $value, Validation::fileMeta( ["photos::$key" => $value] )->{"photos::$key"} );
+                }
+            }
+
+            foreach( $invalid as $key => $values )
+            {
+                foreach( $values as $value ) {
+                    $this->assertMetaError( 'Invalid value of setting "photos::' . $key . '"', fn() => Validation::fileMeta( ["photos::$key" => $value] ) );
+                }
+            }
+
+            // unsupported types and options, missing prefixes and other keys are unknown
+            foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
+            {
+                $this->assertMetaError( 'Unknown file meta data "' . $key . '"', fn() => Validation::fileMeta( [$key => $value], true ) );
+                $this->assertEquals( (object) [], Validation::fileMeta( [$key => $value] ) );
+            }
+
+            $this->assertEquals( (object) [], Validation::fileMeta( ['photos::taken' => null, 'photos::day' => '', 'other' => null], true ) );
+        } );
+    }
+
+
+    public function testFileMetaBuiltin()
+    {
+        $dir = sys_get_temp_dir() . '/cms-file-' . uniqid();
+        mkdir( $dir );
+        file_put_contents( $dir . '/schema.json', json_encode( ['file' => ['focus' => ['type' => 'string'], 'taken' => ['type' => 'number']]] ) );
+
+        try
+        {
+            \Aimeos\Cms\Schema::register( $dir, 'photos', prefix: false );
+
+            $this->assertSame( 5, Validation::fileMeta( ['taken' => 5], true )->taken );
+            $this->assertMetaError( 'Invalid focal point', fn() => Validation::fileMeta( ['focus' => 'left'] ) );
+            $this->assertSame( ['taken'], array_keys( \Aimeos\Cms\JsonSchema::file() ) );
+        }
+        finally
+        {
+            unset( \Aimeos\Cms\Hooks::get()->themes['photos'] );
+            unlink( $dir . '/schema.json' );
+            rmdir( $dir );
+        }
+    }
+
+
+    public function testFileMetaValidatedOnce()
+    {
+        $count = 0;
+
+        \Aimeos\Cms\Schema::source( function() use ( &$count ) {
+            $count++;
+            return ['photos' => ['file' => ['taken' => ['type' => 'number']]]];
+        } );
+
+        try
+        {
+            $file = new File();
+            $file->meta = (object) ['photos::taken' => 5];
+
+            $this->assertSame( 5, $file->meta->{'photos::taken'} );
+            $this->assertSame( '{"photos::taken":5}', $file->getAttributes()['meta'] );
+            $this->assertArrayHasKey( 'meta', $file->getDirty() );
+            $this->assertSame( 1, $count );
+        }
+        finally
+        {
+            \Aimeos\Cms\Schema::source( null );
+        }
+    }
+
+
+    public function testFileMetaRemovedExtension()
+    {
+        $id = null;
+        $meta = ['focus' => [30, 60], 'photos::taken' => 1784019600];
+
+        $this->fileSchema( ['taken' => ['type' => 'number']], function() use ( &$id, $meta ) {
+            $file = FileResource::add( UploadedFile::fake()->image( 'taken.jpg' ), ['meta' => $meta], $this->user );
+            $id = $file->id;
+
+            $this->assertSame( 1784019600, $file->latest?->data->meta->{'photos::taken'} );
+
+            foreach( [
+                fn( $input ) => FileResource::add( UploadedFile::fake()->image( 'a.jpg' ), $input, $this->user ),
+                fn( $input ) => FileResource::save( $id, $input, $this->user ),
+                fn( $input ) => FileResource::bulk( [$id], $input, $this->user ),
+                fn( $input ) => FileResource::saveMany( [$id => $input], $this->user ),
+            ] as $fn ) {
+                $this->assertMetaError( 'Unknown file meta data "photos::other"', fn() => $fn( ['meta' => ['photos::other' => 1]] ) );
+                $this->assertMetaError( 'Invalid value of setting "photos::taken"', fn() => $fn( ['meta' => ['photos::taken' => 'now']] ) );
+            }
+        } );
+
+        // stored values of removed extensions don't block publishing and saving
+        FileResource::publish( $id, $this->user );
+        $this->assertObjectNotHasProperty( 'photos::taken', File::findOrFail( $id )->meta );
+        $this->assertSame( [30, 60], File::findOrFail( $id )->meta->focus );
+
+        $saved = FileResource::save( $id, ['name' => 'renamed'], $this->user );
+        $this->assertSame( [30, 60], $saved->latest?->data->meta->focus );
+        $this->assertObjectNotHasProperty( 'photos::taken', $saved->latest?->data->meta );
+
+        $this->assertMetaError( 'Unknown file meta data "photos::taken"', fn() => FileResource::save( $id, ['meta' => $meta], $this->user ) );
+    }
+
+
+    /**
+     * Asserts that the callback fails with the message for the file meta data.
+     */
+    protected function assertMetaError( string $message, \Closure $fn ) : void
+    {
+        try {
+            $fn();
+        } catch( \Aimeos\Cms\Exceptions\InvalidInputException $e ) {
+            $this->assertStringStartsWith( $message, $e->getMessage() );
+            return;
+        }
+
+        $this->fail( 'No exception: ' . $message );
+    }
+
+
+    /**
+     * Runs the callback while the "photos" extension registers the file meta data.
+     *
+     * @param array<string, array<string, mixed>> $fields
+     */
+    protected function fileSchema( array $fields, \Closure $fn ) : void
+    {
+        \Aimeos\Cms\Schema::source( fn() => ['photos' => ['file' => $fields]] );
+
+        try {
+            $fn();
+        } finally {
+            \Aimeos\Cms\Schema::source( null );
+        }
     }
 
 

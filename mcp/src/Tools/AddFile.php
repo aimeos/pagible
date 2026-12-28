@@ -78,7 +78,7 @@ class AddFile extends Tool
             'description' => $schema->object()
                 ->description('Multilingual description object, e.g., {"en": "A sunset photo", "de": "Ein Sonnenuntergangsfoto"}. Up to 10000 characters per language. Used as alt text for images.'),
             'meta' => $schema->object()
-                ->description('Meta data of the file. Supported: "focus", the focal point of an image kept visible in cropped images as horizontal and vertical position in whole percent, e.g., {"focus": [30, 60]}.'),
+                ->description('Meta data of the file. Supported: "focus", the focal point of an image kept visible in cropped images as horizontal and vertical position in whole percent, e.g., {"focus": [30, 60]}, and the keys of the "file" schema returned by get-schemas.'),
         ];
     }
 }

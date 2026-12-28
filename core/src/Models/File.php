@@ -415,9 +415,10 @@ class File extends Base
      */
     protected function meta(): Attribute
     {
+        // Eloquent would validate assigned objects again each time the attributes are read
         return Attribute::make(
             set: fn( $value ) => json_encode( Validation::fileMeta( $value ) ),
-        );
+        )->withoutObjectCaching();
     }
 
 

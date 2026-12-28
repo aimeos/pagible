@@ -16,6 +16,8 @@ export default {
     compact: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
     group: { type: String, default: 'content' },
+    // field definitions used instead of those of the type in the group
+    schema: { type: Object, default: null },
     type: { type: String, default: '' }
   },
 
@@ -62,7 +64,7 @@ export default {
 
     // field definitions of the schema type in the group
     fields() {
-      return schemaFields(this, this.schemas, this.group, this.type)
+      return this.schema || schemaFields(this, this.schemas, this.group, this.type)
     }
   },
 

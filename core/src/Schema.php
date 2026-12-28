@@ -13,9 +13,21 @@ namespace Aimeos\Cms;
 class Schema
 {
     /**
-     * Schema sections whose keys are element, meta and config types
+     * Schema sections whose keys are element, meta and config types or file meta data
      */
-    public const SECTIONS = ['content', 'meta', 'config'];
+    public const SECTIONS = ['content', 'meta', 'config', 'file'];
+
+    /**
+     * Built-in keys of the file meta data which can't be redefined by the "file" section
+     */
+    public const FILE_KEYS = ['focus', 'size'];
+
+    /**
+     * Field types supported by the "file" section
+     */
+    private const FILE_TYPES = [
+        'color', 'date', 'markdown', 'number', 'plaintext', 'select', 'string', 'switch', 'text', 'url',
+    ];
 
 
     /**
@@ -63,6 +75,33 @@ class Schema
 
 
     /**
+     * Returns the field definitions of the file meta data registered in the "file" sections.
+     *
+     * The built-in keys and definitions with unsupported types or options and invalid patterns are left out.
+     *
+     * @return array<string, array<string, mixed>> Field definitions by meta data key
+     */
+    public static function file() : array
+    {
+        $options = array_flip( ['allowed', 'multiple', 'off', 'on', 'rel', 'required', 'secret'] );
+
+        $fields = array_filter( array_diff_key( self::schemas( 'file' ), array_flip( self::FILE_KEYS ) ), fn( $field ) => is_array( $field )
+            && in_array( $field['type'] ?? null, self::FILE_TYPES, true )
+            && !array_filter( array_intersect_key( $field, $options ) )
+            && @preg_match( SettingsValidation::regex( (string) ( $field['pattern'] ?? '' ) ), '' ) !== false
+        );
+
+        // default values would be shown in the admin panel but not stored, while the
+        // default limits are also used by the admin panel and MCP clients
+        return array_map( fn( $field ) => array_diff_key( $field, ['default' => null] ) + match( $field['type'] ) {
+            'markdown', 'plaintext', 'string', 'text' => ['max' => SettingsValidation::MAX_LENGTH],
+            'url' => ['max' => SettingsValidation::MAX_URL],
+            default => [],
+        }, $fields );
+    }
+
+
+    /**
      * Returns a single theme by name.
      *
      * @param string $name Theme name
@@ -103,7 +142,7 @@ class Schema
      * Core keys and keys of schemas registered without prefix are un-prefixed, other keys are
      * prefixed with "{name}::". The first schema of a key wins and the core schemas come first.
      *
-     * @param string $section Schema section (content, meta, config)
+     * @param string $section Schema section (content, meta, config, file)
      * @return array<string, mixed> Flattened schemas
      */
     public static function schemas( string $section ) : array
