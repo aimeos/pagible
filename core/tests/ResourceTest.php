@@ -1191,6 +1191,28 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testFileMetaStoredByCode()
+    {
+        $data = ['name' => 'a', 'mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => [], 'editor' => 'test'];
+        $meta = ['photos::gps' => ['lat' => 1.5, 'lng' => 2], 'photos::taken' => 5];
+
+        // values of the file itself are known if it has no version
+        $file = File::forceCreate( $data + ['meta' => $meta] );
+        $saved = FileResource::save( $file->id, ['name' => 'b', 'meta' => $meta], $this->user );
+        $this->assertEquals( (object) ['lat' => 1.5, 'lng' => 2], $saved->latest?->data->meta->{'photos::gps'} );
+
+        // nested values of versions
+        $file = File::forceCreate( $data );
+        $version = $file->versions()->forceCreate( ['data' => $data + ['meta' => $meta], 'editor' => 'test'] );
+        $file->forceFill( ['latest_id' => $version->id] )->save();
+        $saved = FileResource::save( $file->id, ['name' => 'b', 'meta' => $meta], $this->user );
+        $this->assertSame( 'b', $saved->latest?->data->name );
+
+        $changed = ['photos::gps' => ['lat' => 1.5, 'lng' => 3]] + $meta;
+        $this->assertMetaError( 'Unknown file meta data "photos::gps"', fn() => FileResource::save( $file->id, ['meta' => $changed], $this->user ) );
+    }
+
+
     public function testFileMetaRemovedExtension()
     {
         $id = null;

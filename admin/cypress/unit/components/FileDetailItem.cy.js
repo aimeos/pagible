@@ -102,6 +102,22 @@ describe('FileDetailItem', () => {
     })
   })
 
+  it('resets the error state when it is shown again', () => {
+    mountDetail({}, { 'file:save': true }).then(() => {
+      expect(Cypress.vueWrapper.findComponent(FileDetailItem).emitted('error')).to.deep.equal([[false]])
+    })
+  })
+
+  it('does not report errors of read-only meta data', () => {
+    mountDetail({ item: { meta: { 'photos::camera': 'Canon' } } }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', max: 3, label: 'Camera' } })
+    })
+
+    cy.get('.item.error').should('contain', 'Camera').then(() => {
+      expect(Cypress.vueWrapper.findComponent(FileDetailItem).emitted('error').flat()).to.not.include(true)
+    })
+  })
+
   it('shows the registered meta data read-only without file:save permission', () => {
     mountDetail({ item: { meta: { 'photos::camera': 'Canon' } } }).then(() => {
       registerMeta({ 'photos::camera': { type: 'string', label: 'Camera' } })

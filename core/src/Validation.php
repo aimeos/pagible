@@ -140,13 +140,16 @@ class Validation
 
         $base = $latestId && $latestId !== $item->latest_id ? $item->versions()->find( $latestId ) : null;
 
-        // meta data known from any version, e.g. of removed extensions if an old version is restored
+        // meta data known from the file or any version, e.g. of removed extensions if an old version is restored
         if( $model === File::class && ( is_array( $input['meta'] ?? null ) || is_object( $input['meta'] ?? null ) ) )
         {
-            foreach( $item->versions()->get( ['id', 'data'] ) as $version )
+            $metas = $item->versions()->get( ['id', 'data'] )->map( fn( $version ) => $version->data->meta ?? null );
+
+            foreach( [$item->getAttribute( 'meta' ), ...$metas] as $stored )
             {
-                $stored = (array) ( $version->data->meta ?? [] );
-                $input['meta'] = array_filter( (array) $input['meta'], fn( $value, $key ) => $value !== ( $stored[$key] ?? null ), ARRAY_FILTER_USE_BOTH );
+                // nested values are stored as objects but passed as arrays
+                $stored = (array) json_decode( (string) json_encode( $stored ), true );
+                $input['meta'] = array_filter( (array) $input['meta'], fn( $value, $key ) => json_encode( $value ) !== json_encode( $stored[$key] ?? null ), ARRAY_FILTER_USE_BOTH );
             }
         }
 

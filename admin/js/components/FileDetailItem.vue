@@ -55,6 +55,8 @@ export default {
   },
 
   created() {
+    // the fields only report errors, so an outdated one would be kept if the tab is opened again
+    this.$emit('error', false)
     this.schemas.load().catch((error) => this.messages.error(this.$gettext('Error fetching content elements'), error))
   },
 
@@ -220,13 +222,13 @@ export default {
         :readonly="readonly"
         @patch="$emit('patch', $event)"
       />
-      <!-- meta data registered by extensions -->
+      <!-- meta data registered by extensions, errors of read-only fields can't be fixed and must not block publishing -->
       <Fields
         :data="item.meta || {}"
         :readonly="readonly"
         :schema="schemas.file"
         @update:data="$emit('patch', { meta: $event })"
-        @error="$emit('error', $event)"
+        @error="$emit('error', $event && !readonly)"
       />
     </v-sheet>
   </v-container>
