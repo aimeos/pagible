@@ -31,6 +31,14 @@ export default {
   },
 
   computed: {
+    // the rules get the date object of the input, so the stored value is compared
+    extraRules() {
+      const { max, min, strict } = this.config
+      const valid = !strict || !this.value || ((!min || this.value >= min) && (!max || this.value <= max))
+
+      return [() => valid || this.$gettext('Value has invalid format')]
+    },
+
     dates() {
       const value = this.modelValue ?? this.config.default ?? null
       return Array.isArray(value) ? value.map(toDate).filter(Boolean) : toDate(value)

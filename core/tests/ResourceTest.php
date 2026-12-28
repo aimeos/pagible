@@ -1121,6 +1121,8 @@ class ResourceTest extends CoreTestAbstract
             'text' => ['type' => 'html'],
             'tags' => ['type' => 'select', 'multiple' => true, 'options' => [['value' => 'a']]],
             'title' => ['type' => 'string', 'required' => true],
+            'code' => ['type' => 'plaintext', 'pattern' => '^A'],
+            'long' => ['type' => 'url', 'max' => 4000],
         ], function() {
             $valid = [
                 'taken' => [1784019600, 0, -86400], 'steps' => [1, 6], 'plain' => ['b'], 'rating' => [0.5, 3.3, 5], 'lat' => [48.137154, -0.000001], 'camera' => ['Canon', 'A/ÄÖÜäöüß'],
@@ -1155,7 +1157,7 @@ class ResourceTest extends CoreTestAbstract
             $this->assertSame( ['enum' => ['a', 'b']], $schemas['photos::plain'] );
 
             // unsupported types and options, missing prefixes and other keys are unknown
-            foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
+            foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'photos::code' => 'A', 'photos::long' => '/a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
             {
                 $this->assertMetaError( 'Unknown file meta data "' . $key . '"', fn() => Validation::fileMeta( [$key => $value], true ) );
                 $this->assertEquals( (object) [$key => $value], Validation::fileMeta( [$key => $value] ) );

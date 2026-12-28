@@ -40,11 +40,16 @@ export default {
 
     // compiled once instead of on every keystroke, an invalid pattern disables the check
     regex() {
-      try {
-        return this.config.pattern ? new RegExp(this.config.pattern) : null
-      } catch {
-        return null
+      // Unicode patterns like on the server if possible
+      for (const flags of ['u', '']) {
+        try {
+          return this.config.pattern ? new RegExp(this.config.pattern, flags) : null
+        } catch {
+          continue
+        }
       }
+
+      return null
     },
 
     // secrets are TRUE or FALSE if no new value is entered and must never be shown

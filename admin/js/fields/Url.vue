@@ -142,12 +142,23 @@ export default {
 
     checkStrict(v) {
       const path = v.split(/[?#]/)[0]
+      let decoded = path, last
+
+      // traversal segments are rejected at every encoding layer
+      do {
+        last = decoded
+        decoded = last.replace(/%(?:2e|2f|5c|25)/gi, decodeURIComponent)
+      } while (decoded !== last)
 
       return v.length <= (this.config.max || Infinity)
         && !/\s/.test(v)
-        && !/^\/\/|\\|(^|\/)\.\.(\/|$)/.test(path)
+        && !/^\/\/|\\/.test(path)
+        && !/(^|[/\\])\.\.([/\\]|$)/.test(decoded)
         // user and port are only allowed in absolute URLs, whose scheme must be in lower case
-        && (/^https?:\/\//.test(v) || !/^[^/]*[:@]/.test(path))
+        // and PHP can't parse relative URLs with segments ending like a port, e.g. "/item:80"
+        && (/^https?:\/\//.test(v)
+          ? !(/^[^/]*\/\/[^/]*:(\d+)$/.exec(path.split('/').slice(0, 3).join('/'))?.[1] > 65535)
+          : !/^[^/]*[:@]/.test(path) && !/^[^?#]*:\d{1,5}(\/|$)/.test(v))
     },
 
     search(value) {

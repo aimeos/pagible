@@ -88,16 +88,20 @@ class Schema
         $fields = array_filter( array_diff_key( self::schemas( 'file' ), array_flip( self::FILE_KEYS ) ), fn( $field ) => is_array( $field )
             && in_array( $field['type'] ?? null, self::FILE_TYPES, true )
             && !array_filter( array_intersect_key( $field, $options ) )
+            // only the input field for strings checks the pattern
+            && ( !isset( $field['pattern'] ) || $field['type'] === 'string' )
             && @preg_match( SettingsValidation::regex( (string) ( $field['pattern'] ?? '' ) ), '' ) !== false
+            // longer URLs are always rejected
+            && ( $field['type'] !== 'url' || ( $field['max'] ?? 0 ) <= SettingsValidation::MAX_URL )
         );
 
         // default values would be shown in the admin panel but not stored, while the
         // default limits are also used by the admin panel and MCP clients
         return array_map( fn( $field ) => array_diff_key( $field, ['default' => null] ) + match( $field['type'] ) {
             'markdown', 'plaintext', 'string', 'text' => ['max' => SettingsValidation::MAX_LENGTH],
-            'url' => ['max' => SettingsValidation::MAX_URL, 'strict' => true],
             // input fields only show errors for values rejected by the server if they are strict
-            'number' => ['strict' => true],
+            'date', 'number' => ['strict' => true],
+            'url' => ['strict' => true, 'max' => SettingsValidation::MAX_URL],
             default => [],
         }, $fields );
     }
