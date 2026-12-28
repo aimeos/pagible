@@ -105,7 +105,7 @@ class Utils
      * Validates an URL, allowing relative paths and absolute http(s) URLs.
      *
      * Rejects protocol-relative URLs (//evil.com), non-http schemes (javascript:, data:),
-     * and paths containing control characters.
+     * and URLs containing control characters or backslashes before the query string.
      *
      * @param string|null $url The URL to validate
      * @param bool $strict Whether to apply strict validation rules
@@ -130,8 +130,8 @@ class Utils
             return false;
         }
 
-        // Reject protocol-relative URLs (//evil.com)
-        if( str_starts_with( $url, '//' ) ) {
+        // Reject protocol-relative URLs (//evil.com) and backslashes, which browsers handle like slashes (/\evil.com)
+        if( str_starts_with( $url, '//' ) || preg_match( '/^[^?#]*\\\\/', $url ) ) {
             return false;
         }
 
