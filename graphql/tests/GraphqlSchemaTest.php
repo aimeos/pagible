@@ -129,6 +129,6 @@ class GraphqlSchemaTest extends GraphqlTestAbstract
 		$this->assertArrayNotHasKey( 'custom-block', $content );
 
 		$file = is_string( $nstest['file'] ) ? json_decode( $nstest['file'], true ) : $nstest['file'];
-		$this->assertSame( ['nstest::taken' => ['type' => 'number', 'precision' => 0], 'nstest::camera' => ['type' => 'string', 'max' => 255]], $file );
+		$this->assertSame( ['nstest::taken' => ['type' => 'number', 'strict' => true], 'nstest::camera' => ['type' => 'string', 'max' => 255]], $file );
 	}
 }

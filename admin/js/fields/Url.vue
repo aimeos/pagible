@@ -9,6 +9,7 @@
  * - `placeholder`: string, placeholder text for the input field
  * - `rel`: boolean, if true, show relationship options for external links
  * - `required`: boolean, if true, the field is required
+ * - `strict`: boolean, if true, only URLs accepted by Utils::isValidUrl() of the server with up to `max` characters are valid
  *
  * The `rel` prop carries the selected relationship. Its parent stores the value
  * in a sibling `<field>-rel` data property, keeping the URL itself a string.
@@ -121,6 +122,10 @@ export default {
         return this.$gettext('Invalid URL schema configuration')
       }
 
+      if (v && this.config.strict && !this.checkStrict(v)) {
+        return false
+      }
+
       if (v && this.config.absolute) {
         try {
           const url = new URL(v)
@@ -133,6 +138,16 @@ export default {
       }
 
       return v ? /^[#?][^\s]*$/.test(v) || this.regex.test(v) : true
+    },
+
+    checkStrict(v) {
+      const path = v.split(/[?#]/)[0]
+
+      return v.length <= (this.config.max || Infinity)
+        && !/\s/.test(v)
+        && !/^\/\/|\\|(^|\/)\.\.(\/|$)/.test(path)
+        // user and port are only allowed in absolute URLs, whose scheme must be in lower case
+        && (/^https?:\/\//.test(v) || !/^[^/]*[:@]/.test(path))
     },
 
     search(value) {

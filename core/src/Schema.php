@@ -91,15 +91,13 @@ class Schema
             && @preg_match( SettingsValidation::regex( (string) ( $field['pattern'] ?? '' ) ), '' ) !== false
         );
 
-        $decimals = fn( $value ) => strlen( rtrim( substr( sprintf( '%.10F', (float) $value ), -10 ), '0' ) );
-
         // default values would be shown in the admin panel but not stored, while the
         // default limits are also used by the admin panel and MCP clients
         return array_map( fn( $field ) => array_diff_key( $field, ['default' => null] ) + match( $field['type'] ) {
             'markdown', 'plaintext', 'string', 'text' => ['max' => SettingsValidation::MAX_LENGTH],
-            'url' => ['max' => SettingsValidation::MAX_URL],
-            // the input field would round the values to integers
-            'number' => ['precision' => max( $decimals( $field['step'] ?? 1 ), $decimals( $field['min'] ?? 0 ) )],
+            'url' => ['max' => SettingsValidation::MAX_URL, 'strict' => true],
+            // input fields only show errors for values rejected by the server if they are strict
+            'number' => ['strict' => true],
             default => [],
         }, $fields );
     }

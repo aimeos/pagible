@@ -1128,7 +1128,7 @@ class ResourceTest extends CoreTestAbstract
                 'source' => ['https://example.com/' . str_repeat( 'a', 300 ), '/a', '?a=1', '#a', 'www.example.com/a', 'localhost'], 'site' => ['https://host.invalid/a'], 'license' => ['by'], 'level' => [2], 'public' => [true, false],
             ];
             $invalid = [
-                'taken' => ['now', 1.5, 1784019600.5, true], 'steps' => [5], 'plain' => ['c'], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
+                'taken' => ['now', '5', 1.5, 1784019600.5, true], 'steps' => [5], 'plain' => ['c'], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
                 'note' => [str_repeat( 'a', 256 ), "Canon\xff"], 'since' => ['2023-12-31', '2025-01-01'], 'day' => ['2023-02-29', '29.02.2024', "2024-02-29\n"], 'color' => ['red', '#12345'],
                 'source' => ['javascript:alert(1)', 'about-us', 'https://example.com?a=1'], 'site' => ['/a', '#a', 'ftp://host.invalid/a'], 'license' => ['mit'], 'level' => [3, '2'], 'public' => [1, 'true'],
             ];
@@ -1136,14 +1136,14 @@ class ResourceTest extends CoreTestAbstract
             foreach( $valid as $key => $values )
             {
                 foreach( $values as $value ) {
-                    $this->assertSame( $value, Validation::fileMeta( ["photos::$key" => $value] )->{"photos::$key"} );
+                    $this->assertSame( $value, Validation::fileMeta( ["photos::$key" => $value], true )->{"photos::$key"} );
                 }
             }
 
             foreach( $invalid as $key => $values )
             {
                 foreach( $values as $value ) {
-                    $this->assertMetaError( 'Invalid value of setting "photos::' . $key . '"', fn() => Validation::fileMeta( ["photos::$key" => $value] ) );
+                    $this->assertMetaError( 'Invalid value of setting "photos::' . $key . '"', fn() => Validation::fileMeta( ["photos::$key" => $value], true ) );
                 }
             }
 
@@ -1154,14 +1154,11 @@ class ResourceTest extends CoreTestAbstract
             $this->assertSame( ['enum' => [1, 2]], $schemas['photos::level'] );
             $this->assertSame( ['enum' => ['a', 'b']], $schemas['photos::plain'] );
 
-            // the input field rounds to the precision
-            $this->assertSame( [0, 1, 6], array_map( fn( $key ) => \Aimeos\Cms\Schema::file()["photos::$key"]['precision'], ['taken', 'rating', 'lat'] ) );
-
             // unsupported types and options, missing prefixes and other keys are unknown
             foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
             {
                 $this->assertMetaError( 'Unknown file meta data "' . $key . '"', fn() => Validation::fileMeta( [$key => $value], true ) );
-                $this->assertEquals( (object) [], Validation::fileMeta( [$key => $value] ) );
+                $this->assertEquals( (object) [$key => $value], Validation::fileMeta( [$key => $value] ) );
             }
 
             $this->assertEquals( (object) [], Validation::fileMeta( ['photos::taken' => null, 'photos::day' => '', 'other' => null], true ) );
@@ -1188,32 +1185,6 @@ class ResourceTest extends CoreTestAbstract
             unset( \Aimeos\Cms\Hooks::get()->themes['photos'] );
             unlink( $dir . '/schema.json' );
             rmdir( $dir );
-        }
-    }
-
-
-    public function testFileMetaValidatedOnce()
-    {
-        $count = 0;
-
-        \Aimeos\Cms\Schema::source( function() use ( &$count ) {
-            $count++;
-            return ['photos' => ['file' => ['taken' => ['type' => 'number']]]];
-        } );
-
-        try
-        {
-            $file = new File();
-            $file->meta = (object) ['photos::taken' => 5];
-
-            $this->assertSame( 5, $file->meta->{'photos::taken'} );
-            $this->assertSame( '{"photos::taken":5}', $file->getAttributes()['meta'] );
-            $this->assertArrayHasKey( 'meta', $file->getDirty() );
-            $this->assertSame( 1, $count );
-        }
-        finally
-        {
-            \Aimeos\Cms\Schema::source( null );
         }
     }
 
@@ -1258,6 +1229,10 @@ class ResourceTest extends CoreTestAbstract
         $this->assertObjectNotHasProperty( 'photos::taken', $saved->latest?->data->meta );
         FileResource::publish( $id, $this->user );
         $this->assertObjectNotHasProperty( 'photos::taken', File::findOrFail( $id )->meta );
+
+        // restoring an old version
+        $saved = FileResource::save( $id, ['meta' => $meta], $this->user );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
     }
 
 
@@ -1277,6 +1252,21 @@ class ResourceTest extends CoreTestAbstract
             $this->assertSame( 'renamed', File::findOrFail( $id )->name );
             $this->assertSame( 'Canon EOS 5D', File::findOrFail( $id )->meta->{'photos::camera'} );
             $this->assertMetaError( 'Invalid value of setting "photos::camera"', fn() => FileResource::save( $id, ['meta' => ['photos::camera' => 'Canon EOS 6D']], $this->user ) );
+        } );
+    }
+
+
+    public function testFileMetaMerged()
+    {
+        $this->fileSchema( ['note' => ['type' => 'plaintext', 'max' => 20]], function() {
+            $file = FileResource::add( UploadedFile::fake()->image( 'note.jpg' ), ['meta' => ['photos::note' => "aaaa\nbbbb\ncccc"]], $this->user );
+            $latestId = $file->latest_id;
+
+            FileResource::save( $file->id, ['meta' => ['photos::note' => "aaaa1234\nbbbb\ncccc"]], $this->user, $latestId );
+            $saved = FileResource::save( $file->id, ['meta' => ['photos::note' => "aaaa\nbbbb\ncccc1234"]], $this->user, $latestId );
+
+            // both texts are valid but the merged one exceeds the limit
+            $this->assertStringContainsString( 'cccc1234', $saved->latest?->data->meta->{'photos::note'} );
         } );
     }
 

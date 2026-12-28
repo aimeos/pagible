@@ -409,20 +409,16 @@ class File extends Base
     /**
      * Interact with the "meta" property.
      *
-     * Validates the meta data for all writers, e.g. resources and imports. Values of extensions which are
-     * the same in the published file or its latest version are kept.
+     * Validates the built-in meta data for all writers, e.g. resources, imports and publishing versions.
+     * The values of extensions are validated by the resources when they are added or changed.
      *
      * @return Attribute<mixed, mixed> Eloquent attribute for the "meta" property
      */
     protected function meta(): Attribute
     {
-        // Eloquent would validate assigned objects again each time the attributes are read
         return Attribute::make(
-            set: fn( $value, array $attributes ) => json_encode( Validation::fileMeta( $value, stored: [
-                ...(array) json_decode( (string) ( $attributes['meta'] ?? '' ), true ),
-                ...( $this->relationLoaded( 'latest' ) ? (array) ( $this->latest?->data->meta ?? [] ) : [] ),
-            ] ) ),
-        )->withoutObjectCaching();
+            set: fn( $value ) => json_encode( Validation::fileMeta( $value ), JSON_THROW_ON_ERROR ),
+        );
     }
 
 
