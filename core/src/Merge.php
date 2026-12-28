@@ -149,6 +149,11 @@ class Merge
         [$merged['meta'], $md] = self::structured( (array) ( $base->aux->meta ?? [] ), (array) ( $latestAux['meta'] ?? [] ), (array) ( $merged['meta'] ?? [] ) );
         [$merged['content'], $xd] = self::content( (array) ( $base->aux->content ?? [] ), (array) ( $latestAux['content'] ?? [] ), (array) ( $merged['content'] ?? [] ) );
 
+        // type and data of an element can be from different editors
+        if( $xd ) {
+            $merged['content'] = Validation::blocks( $merged['content'] );
+        }
+
         $cd = null;
         if( Permission::allowed( 'page:config', $user ) ) {
             [$merged['config'], $cd] = self::structured( (array) ( $base->aux->config ?? [] ), (array) ( $latestAux['config'] ?? [] ), (array) ( $merged['config'] ?? [] ) );

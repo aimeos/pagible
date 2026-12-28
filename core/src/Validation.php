@@ -170,6 +170,31 @@ class Validation
 
 
     /**
+     * Applies the schemas of the element types to merged or generated content elements.
+     *
+     * The data must fit the final type of the element, unknown types are kept unchanged.
+     *
+     * @param array<int, mixed> $items Content element items
+     * @return array<int, mixed> Content elements with normalized data
+     */
+    public static function blocks( array $items ) : array
+    {
+        $schemas = Schema::schemas( section: 'content' );
+
+        return array_map( function( mixed $item ) use ( $schemas ) {
+            $entry = (array) $item;
+
+            if( !is_string( $entry['type'] ?? null ) || !is_array( $entry['data'] ?? null ) && !is_object( $entry['data'] ?? null ) ) {
+                return $item;
+            }
+
+            $entry['data'] = self::defaults( $entry['type'], $entry['data'], 'content', $schemas );
+            return $entry;
+        }, $items );
+    }
+
+
+    /**
      * Validates and builds content elements with auto IDs and group defaults.
      *
      * Elements without an explicit group, or with a group that is not a section of

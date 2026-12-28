@@ -263,6 +263,21 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSavePageNormalizesMergedDataForType()
+    {
+        $content = fn( string $type, string $text ) => ['content' => [['id' => 'a', 'type' => $type, 'group' => 'main', 'data' => ['text' => $text]]]];
+
+        $page = $this->page( [] );
+        $base = Pages::save( $page->id, $content( 'text', 'A' ), $this->user )->latest_id;
+
+        Pages::save( $page->id, $content( 'html', 'A' ), $this->user, $base );
+        $page = Pages::save( $page->id, $content( 'text', '<p>A<unknown>B</unknown></p>' ), $this->user, $base );
+
+        $this->assertSame( 'html', $page->latest->aux->content[0]->type );
+        $this->assertSame( '<p>AB</p>', $page->latest->aux->content[0]->data->text );
+    }
+
+
     public function testSaveElementClearsLanguage()
     {
         $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Neutral', 'data' => ['text' => 'Text']], $this->user );
