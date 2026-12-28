@@ -100,7 +100,7 @@ Schema::register( resource_path( 'cms' ), 'app' );
 View::addNamespace( 'app', resource_path( 'cms/views' ) );
 ```
 
-Element types are stored with the schema name as prefix (`app::promo`) and rendered by the first existing view of `app::promo`, `cms::promo` and `cms::invalid`. The view `resources/cms/views/promo.blade.php` gets:
+Element types are stored with the schema name as prefix (`app::promo`) and rendered by the first existing view of `<theme>::app.promo`, `app::promo`, `cms::promo` and `cms::invalid`. Themes can therefore bring their own view for the elements of other packages in a sub-directory named like the prefix, e.g. `views/app/promo.blade.php`. The view `resources/cms/views/promo.blade.php` gets:
 
 | Variable | Content |
 |----------|---------|
@@ -494,7 +494,7 @@ These PHP functions are available in all views:
 
 | Directive | Description |
 |-----------|-------------|
-| `@element($page, $item)` | Renders a content element or a reference to a shared element with the view of the page theme for its type (falling back to `cms::<type>` and `cms::invalid`), passing its data, the page files and the result of its schema action |
+| `@element($page, $item)` | Renders a content element or a reference to a shared element with the view of the page theme for its type (falling back to the view of the package for prefixed types, `cms::<type>` and `cms::invalid`), passing its data, the page files and the result of its schema action |
 | `@localDate($date, $format)` | Formats a date in the current locale: no format for day and month (e.g. "October 5"), `short`, `medium`, `long` or `full` for ICU date styles, otherwise a Carbon `isoFormat` pattern |
 | `@markdown($text)` | Converts Markdown to HTML using GitHub-flavored CommonMark |
 | `@text($text)` | Converts inline Markdown like emphasis, links and code to HTML without paragraphs, e.g. for headings and short texts; HTML in the text is stripped |
