@@ -242,6 +242,27 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testSaveElementNormalizesDataForType()
+    {
+        $text = '<p>A<unknown>B</unknown></p>';
+        $add = fn() => Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Type', 'data' => ['text' => $text]], $this->user );
+
+        // only the type is changed
+        $element = $add();
+        $element = Elements::save( $element->id, ['type' => 'html'], $this->user );
+        $this->assertSame( 'html', $element->latest->data->type );
+        $this->assertSame( '<p>AB</p>', $element->latest->data->data->text );
+
+        // type changed by the other editor
+        $element = $add();
+        $base = $element->latest_id;
+        Elements::save( $element->id, ['type' => 'html'], $this->user, $base );
+        $element = Elements::save( $element->id, ['type' => 'text', 'data' => ['text' => $text . '!']], $this->user, $base );
+        $this->assertSame( 'html', $element->latest->data->type );
+        $this->assertStringNotContainsString( '<unknown>', $element->latest->data->data->text );
+    }
+
+
     public function testSaveElementClearsLanguage()
     {
         $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Neutral', 'data' => ['text' => 'Text']], $this->user );

@@ -339,6 +339,11 @@ class Elements
     {
         [$data, , $diffs] = Merge::model( $element, $input, [], $latestId );
 
+        // the data must fit the final type, which can be changed separately or by another editor
+        if( isset( $input['type'] ) || isset( $input['data'] ) ) {
+            $data['data'] = Validation::element( (string) ( $data['type'] ?? $element->type ), $data['data'] ?? [], false );
+        }
+
         // without new data, the file references of the previous version are copied
         $element->draft( [
             'data' => $data,
