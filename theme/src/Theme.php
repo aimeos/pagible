@@ -228,6 +228,9 @@ class Theme
     /**
      * Returns the view names to try for a CMS element, based on its type and the page theme.
      *
+     * Themes can replace the views of elements from other packages by views in a sub-directory named like the
+     * prefix of the type, e.g. "mytheme::app.promo" for "app::promo".
+     *
      * @param \Aimeos\Cms\Models\PageView $page The CMS page
      * @param object $item The CMS element with references already resolved
      * @return array<int, string> View names in the order they are tried, without the "cms::invalid" fallback
@@ -240,13 +243,14 @@ class Theme
 
         $type = (string) $item->type;
 
-        [$theme, $type] = str_contains( $type, '::' )
-            ? explode( '::', $type, 2 )
-            : [cms( $page, 'theme' ) ?: 'cms', $type];
+        $theme = cms( $page, 'theme' ) ?: 'cms';
+        [$prefix, $type] = str_contains( $type, '::' ) ? explode( '::', $type, 2 ) : [$theme, $type];
 
-        return $theme === 'cms'
-            ? ['cms::' . $type]
-            : [$theme . '::' . $type, 'cms::' . $type];
+        return array_values( array_unique( [
+            ...( $prefix !== $theme ? [$theme . '::' . $prefix . '.' . $type] : [] ),
+            $prefix . '::' . $type,
+            'cms::' . $type,
+        ] ) );
     }
 
 

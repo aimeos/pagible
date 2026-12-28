@@ -1582,15 +1582,16 @@ class ThemeTest extends ThemeTestAbstract
 	}
 
 
-	public function testNamesIgnoresPageThemeForNamespacedType()
+	public function testNamesWithPageThemeForNamespacedType()
 	{
 		$page = new \Aimeos\Cms\Models\PageView();
-		$page->theme = 'cms';
+		$page->theme = 'mytheme';
 		$item = (object) ['type' => 'style::hero'];
 
 		$views = \Aimeos\Cms\Theme::names( $page, $item );
 
-		$this->assertEquals( ['style::hero', 'cms::hero'], $views );
+		// not the view of the page theme for its own hero element
+		$this->assertEquals( ['mytheme::style.hero', 'style::hero', 'cms::hero'], $views );
 	}
 
 
