@@ -101,6 +101,8 @@ class Schema
             'markdown', 'plaintext', 'string', 'text' => ['max' => SettingsValidation::MAX_LENGTH],
             // input fields only show errors for values rejected by the server if they are strict
             'date', 'number' => ['strict' => true],
+            // values of files are always optional
+            'select' => ['clearable' => true],
             'url' => ['strict' => true, 'max' => SettingsValidation::MAX_URL],
             default => [],
         }, $fields );

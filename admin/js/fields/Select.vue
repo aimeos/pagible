@@ -1,6 +1,11 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+/**
+ * Configuration:
+ * - `clearable`: boolean, if true, the selected value can be removed
+ */
+
 import { fieldBase } from '../field'
 
 export default {
@@ -16,7 +21,7 @@ export default {
   <v-select
     v-bind="input"
     :items="options"
-    :clearable="false"
+    :clearable="!!config.clearable && !readonly && (modelValue ?? '') !== ''"
     :multiple="config.multiple"
     :chips="config.multiple"
     :modelValue="modelValue ?? config.default ?? (config.multiple ? [] : '')"

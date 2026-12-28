@@ -284,6 +284,11 @@ export default {
 
     versionFiles(version, data) {
       return this.media(data)
+    },
+
+    writeContext() {
+      const { name, mime, description, meta } = this.item
+      return 'file data as JSON: ' + JSON.stringify({ name, mime, description, meta })
     }
   }
 }
