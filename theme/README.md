@@ -175,12 +175,12 @@ After registering it by `Schema::register( $path, 'photos' )`, the values are st
 Files::save( $id, ['meta' => ['photos::taken' => 1784019600] + (array) $file->latest->data->meta], $user );
 ```
 
-The types `color`, `date`, `markdown`, `number`, `plaintext`, `select` (without `multiple`), `string`, `switch`, `text` and `url` are supported and `min`, `max`, `step`, `pattern` and `options` are enforced. Numbers must be integers by default, set `step` for others and `precision` for the input field to allow fractions, e.g. `"step": 0.1, "precision": 1`. The options `allowed`, `on`, `off`, `rel`, `required` and `secret` aren't supported and `default` is ignored. Texts are limited to 255 characters and URLs to 2048 unless `max` is set. Invalid values and keys which aren't registered are rejected, only the GraphQL `saveFile` mutation ignores unknown keys because the admin panel sends back the stored meta data. Editors can change the values in the detail view of the files in the admin panel, using the `label` as name of the input field.
+The types `color`, `date`, `markdown`, `number`, `plaintext`, `select` (without `multiple`), `string`, `switch`, `text` and `url` are supported and `min`, `max`, `step`, `pattern` and `options` are enforced. Numbers must be integers by default, set `step` to allow fractions, e.g. `"step": 0.1`. The options `allowed`, `on`, `off`, `rel`, `required` and `secret` aren't supported and `default` is ignored. Texts are limited to 255 characters and URLs to 2048 unless `max` is set. Invalid values and keys which aren't registered are rejected unless they are already stored and unchanged. Editors can change the values in the detail view of the files in the admin panel, using the `label` as name of the input field.
 
 - The meta data of files is public, e.g. it's part of the JSON:API responses. Don't store confidential data like the location of private photos.
 - Texts are stored unchanged and can contain HTML, so escape them in your views, e.g. by using `{{ }}` in Blade templates.
-- If the extension is removed, its values are dropped when a file is saved or published the next time.
-- If a limit is tightened, files with values exceeding it can't be saved or published until the values are corrected.
+- If the extension is removed, its values stay in the files and are still public until `meta` is saved without them.
+- If a limit is tightened, stored values exceeding it are kept until they are changed, but editors have to correct them before they can save the file in the admin panel.
 
 Fields with unknown types aren't shown in the admin panel, so check your schemas after changing them:
 

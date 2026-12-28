@@ -182,8 +182,10 @@ describe('Fields', () => {
   })
 
   function mountTyped(onError, types, type, extra = {}) {
+    // a new object would be handled like reloaded data
+    const data = { title: 'Hello', body: 'World' }
     const Host = {
-      render: () => h(Fields, { data: { title: 'Hello', body: 'World' }, type: type.value, onError })
+      render: () => h(Fields, { data, type: type.value, onError })
     }
 
     return cy.mount(Host, {
@@ -255,6 +257,22 @@ describe('Fields', () => {
         expect(('title' in vm.original)).to.equal(false)
       })
     })
+  })
+
+  it('reports the error again if the data is replaced', () => {
+    const onError = cy.spy().as('error')
+    const data = ref({ title: 'Too long' })
+    // like the real fields, the error is only reported if it changes
+    const String = { emits: ['error'], mounted() { this.$emit('error', true) }, render: () => h('div') }
+
+    cy.mount({ render: () => h(Fields, { data: data.value, schema: { title: fields.title }, onError }) }, {
+      global: { stubs: { ...stubs, String }, provide: { write: () => Promise.resolve(''), translate: () => Promise.resolve(['']) } }
+    })
+    cy.get('@error').should('have.been.calledWith', true).then(() => {
+      onError.resetHistory()
+      data.value = { title: 'Still too long' }
+    })
+    cy.get('@error').should('have.been.calledWith', true)
   })
 
   it('uses the state reported by fields remounted for the new type', () => {

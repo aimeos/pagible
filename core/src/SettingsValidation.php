@@ -15,6 +15,9 @@ use Aimeos\Cms\Exceptions\InvalidInputException;
  */
 class SettingsValidation
 {
+    /** Hex colors with three, four, six or eight digits */
+    public const COLOR = '^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$';
+
     /** Maximum number of entries in lists if the field doesn't define less */
     private const MAX_ENTRIES = 100;
 
@@ -23,6 +26,24 @@ class SettingsValidation
 
     /** Maximum number of characters of file meta data URLs if the field doesn't define a maximum */
     public const MAX_URL = 2048;
+
+    /** Domain, "localhost" or IPv4 address with optional port */
+    private const HOST = '(?:(?:[0-9a-z]+(?:-[0-9a-z]+)*\.)+[a-z]{2,}|localhost|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]{1,5})?';
+
+    /** URLs accepted by the input field of the admin panel */
+    private const URL = '~^(?:[?#].*|(?:https?://(?:[^/@: ]+(?::[^/@: ]+)?@)?' . self::HOST . '|(?:' . self::HOST . ')?)(?:/.*)?)$~iD';
+
+
+    /**
+     * Returns the allowed values of a select field.
+     *
+     * @param array<string, mixed> $field Field definition with "options"
+     * @return list<mixed> Option values
+     */
+    public static function options( array $field ) : array
+    {
+        return array_map( fn( $option ) => is_array( $option ) ? $option['value'] ?? null : $option, array_values( (array) ( $field['options'] ?? [] ) ) );
+    }
 
 
     /**
@@ -107,7 +128,7 @@ class SettingsValidation
      */
     private static function choice( array $field, mixed $value ) : string|int|float|bool|array|null
     {
-        $options = array_map( fn( $option ) => is_array( $option ) ? $option['value'] ?? null : $option, (array) ( $field['options'] ?? [] ) );
+        $options = self::options( $field );
         $valid = fn( $entry ) => is_scalar( $entry ) && in_array( $entry, $options, true );
 
         if( empty( $field['multiple'] ) ) {
@@ -259,10 +280,10 @@ class SettingsValidation
         }
 
         return match( $field['type'] ?? null ) {
-            'color' => preg_match( '/^#[0-9A-Fa-f]{3,8}$/D', $value ) === 1,
+            'color' => preg_match( self::regex( self::COLOR ), $value ) === 1,
             // the strict check would resolve the host by DNS
             'url' => Utils::isValidUrl( $value, strict: false )
-                && ( empty( $field['absolute'] ) || preg_match( '#^https?://#', $value ) === 1 ),
+                && preg_match( empty( $field['absolute'] ) ? self::URL : '#^https?://#', $value ) === 1,
             default => true,
         } ? $value : null;
     }

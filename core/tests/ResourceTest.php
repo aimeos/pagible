@@ -1105,6 +1105,8 @@ class ResourceTest extends CoreTestAbstract
             'taken' => ['type' => 'number', 'step' => 1],
             'rating' => ['type' => 'number', 'min' => 0.5, 'max' => 5, 'step' => 0.1],
             'lat' => ['type' => 'number', 'min' => -90, 'max' => 90, 'step' => 0.000001],
+            'steps' => ['type' => 'number', 'min' => 1, 'step' => 5],
+            'plain' => ['type' => 'select', 'options' => ['a', 'b']],
             'camera' => ['type' => 'string', 'max' => 10, 'pattern' => '^[A-Z/]'],
             'note' => ['type' => 'plaintext'],
             'broken' => ['type' => 'string', 'pattern' => '('],
@@ -1121,14 +1123,14 @@ class ResourceTest extends CoreTestAbstract
             'title' => ['type' => 'string', 'required' => true],
         ], function() {
             $valid = [
-                'taken' => [1784019600, 0, -86400], 'rating' => [0.5, 3.3, 5], 'lat' => [48.137154, -0.000001], 'camera' => ['Canon', 'A/ÄÖÜäöüß'],
+                'taken' => [1784019600, 0, -86400], 'steps' => [1, 6], 'plain' => ['b'], 'rating' => [0.5, 3.3, 5], 'lat' => [48.137154, -0.000001], 'camera' => ['Canon', 'A/ÄÖÜäöüß'],
                 'note' => [str_repeat( 'ä', 255 )], 'day' => ['2024-02-29'], 'since' => ['2024-01-01', '2024-12-31'], 'color' => ['#ff0000'],
-                'source' => ['https://example.com/' . str_repeat( 'a', 300 ), '/a'], 'site' => ['https://host.invalid/a'], 'license' => ['by'], 'level' => [2], 'public' => [true, false],
+                'source' => ['https://example.com/' . str_repeat( 'a', 300 ), '/a', '?a=1', '#a', 'www.example.com/a', 'localhost'], 'site' => ['https://host.invalid/a'], 'license' => ['by'], 'level' => [2], 'public' => [true, false],
             ];
             $invalid = [
-                'taken' => ['now', 1.5, 1784019600.5, true], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
-                'note' => [str_repeat( 'a', 256 ), "Canon\xff"], 'since' => ['2023-12-31', '2025-01-01'], 'day' => ['2023-02-29', '29.02.2024', "2024-02-29\n"], 'color' => ['red'],
-                'source' => ['javascript:alert(1)'], 'site' => ['/a', '#a', 'ftp://host.invalid/a'], 'license' => ['mit'], 'level' => [3, '2'], 'public' => [1, 'true'],
+                'taken' => ['now', 1.5, 1784019600.5, true], 'steps' => [5], 'plain' => ['c'], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
+                'note' => [str_repeat( 'a', 256 ), "Canon\xff"], 'since' => ['2023-12-31', '2025-01-01'], 'day' => ['2023-02-29', '29.02.2024', "2024-02-29\n"], 'color' => ['red', '#12345'],
+                'source' => ['javascript:alert(1)', 'about-us', 'https://example.com?a=1'], 'site' => ['/a', '#a', 'ftp://host.invalid/a'], 'license' => ['mit'], 'level' => [3, '2'], 'public' => [1, 'true'],
             ];
 
             foreach( $valid as $key => $values )
@@ -1144,6 +1146,16 @@ class ResourceTest extends CoreTestAbstract
                     $this->assertMetaError( 'Invalid value of setting "photos::' . $key . '"', fn() => Validation::fileMeta( ["photos::$key" => $value] ) );
                 }
             }
+
+            // the JSON Schemas for MCP clients match the validation
+            $schemas = \Aimeos\Cms\JsonSchema::file();
+            $this->assertSame( ['type' => 'number', 'multipleOf' => 0.1, 'minimum' => 0.5, 'maximum' => 5], $schemas['photos::rating'] );
+            $this->assertSame( ['type' => 'number', 'minimum' => 1, 'description' => 'Steps of 5 starting at 1'], $schemas['photos::steps'] );
+            $this->assertSame( ['enum' => [1, 2]], $schemas['photos::level'] );
+            $this->assertSame( ['enum' => ['a', 'b']], $schemas['photos::plain'] );
+
+            // the input field rounds to the precision
+            $this->assertSame( [0, 1, 6], array_map( fn( $key ) => \Aimeos\Cms\Schema::file()["photos::$key"]['precision'], ['taken', 'rating', 'lat'] ) );
 
             // unsupported types and options, missing prefixes and other keys are unknown
             foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
@@ -1228,16 +1240,58 @@ class ResourceTest extends CoreTestAbstract
             }
         } );
 
-        // stored values of removed extensions don't block publishing and saving
+        // stored values of removed extensions are kept and don't block publishing and saving
         FileResource::publish( $id, $this->user );
-        $this->assertObjectNotHasProperty( 'photos::taken', File::findOrFail( $id )->meta );
-        $this->assertSame( [30, 60], File::findOrFail( $id )->meta->focus );
+        $this->assertSame( 1784019600, File::findOrFail( $id )->meta->{'photos::taken'} );
 
         $saved = FileResource::save( $id, ['name' => 'renamed'], $this->user );
-        $this->assertSame( [30, 60], $saved->latest?->data->meta->focus );
-        $this->assertObjectNotHasProperty( 'photos::taken', $saved->latest?->data->meta );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
 
-        $this->assertMetaError( 'Unknown file meta data "photos::taken"', fn() => FileResource::save( $id, ['meta' => $meta], $this->user ) );
+        $saved = FileResource::save( $id, ['meta' => ['focus' => [10, 20]] + $meta], $this->user );
+        $this->assertSame( [10, 20], $saved->latest?->data->meta->focus );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
+
+        $this->assertMetaError( 'Unknown file meta data "photos::taken"', fn() => FileResource::save( $id, ['meta' => ['photos::taken' => 1]], $this->user ) );
+
+        // the values are removed if they aren't sent any more
+        $saved = FileResource::save( $id, ['meta' => ['focus' => [10, 20]]], $this->user );
+        $this->assertObjectNotHasProperty( 'photos::taken', $saved->latest?->data->meta );
+        FileResource::publish( $id, $this->user );
+        $this->assertObjectNotHasProperty( 'photos::taken', File::findOrFail( $id )->meta );
+    }
+
+
+    public function testFileMetaTightenedLimit()
+    {
+        $id = null;
+        $meta = ['photos::camera' => 'Canon EOS 5D'];
+
+        $this->fileSchema( ['camera' => ['type' => 'string']], function() use ( &$id, $meta ) {
+            $id = FileResource::add( UploadedFile::fake()->image( 'camera.jpg' ), ['meta' => $meta], $this->user )->id;
+        } );
+
+        $this->fileSchema( ['camera' => ['type' => 'string', 'max' => 5]], function() use ( $id, $meta ) {
+            FileResource::saveMany( [$id => ['name' => 'renamed', 'meta' => $meta]], $this->user );
+            FileResource::publish( $id, $this->user );
+
+            $this->assertSame( 'renamed', File::findOrFail( $id )->name );
+            $this->assertSame( 'Canon EOS 5D', File::findOrFail( $id )->meta->{'photos::camera'} );
+            $this->assertMetaError( 'Invalid value of setting "photos::camera"', fn() => FileResource::save( $id, ['meta' => ['photos::camera' => 'Canon EOS 6D']], $this->user ) );
+        } );
+    }
+
+
+    public function testAddFileLongSourceUrl()
+    {
+        // the source URL in the input isn't the stored path, so the error is the one of the download
+        $url = 'https://host.invalid/a.jpg?signature=' . str_repeat( 'a', 400 );
+
+        try {
+            FileResource::add( $url, ['path' => $url], $this->user, 'private' );
+            $this->fail( 'No exception' );
+        } catch( \Aimeos\Cms\Exceptions\InvalidInputException $e ) {
+            $this->assertStringNotContainsString( 'expected up to 255 characters', $e->getMessage() );
+        }
     }
 
 

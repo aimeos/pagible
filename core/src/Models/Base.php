@@ -620,12 +620,13 @@ abstract class Base extends Model
      */
     public function stage( Version $version ) : void
     {
+        // first, because the stored values are compared to the ones of the latest version
+        $this->setRelation( 'latest', $version );
         $this->forceFill( [
             ...array_intersect_key( (array) $version->data, array_flip( $this->getFillable() ) ),
             ...$this->values( $version ),
             'editor' => $version->editor,
         ] );
-        $this->setRelation( 'latest', $version );
     }
 
 

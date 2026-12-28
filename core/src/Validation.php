@@ -140,6 +140,14 @@ class Validation
 
         $base = $latestId && $latestId !== $item->latest_id ? $item->versions()->find( $latestId ) : null;
 
+        // unchanged meta data, e.g. of removed extensions
+        if( is_array( $input['meta'] ?? null ) || is_object( $input['meta'] ?? null ) )
+        {
+            foreach( $model === File::class ? [$item->latestValue( 'meta' ), $base?->data->meta ?? null] : [] as $stored ) {
+                $input['meta'] = array_diff_key( (array) $input['meta'], self::unchanged( (array) $input['meta'], (array) $stored ) );
+            }
+        }
+
         foreach( array_intersect_key( $input, self::LIMITS[$model] ) as $key => $value )
         {
             if( !isset( self::TEXTS[$key] ) )
@@ -168,15 +176,17 @@ class Validation
      * Validates the meta data of a file, e.g. the focal point and the size of an image.
      *
      * Besides the built-in keys, the ones registered in the "file" sections of the schemas are known.
-     * New input with unknown keys is rejected while stored data drops them, so files can still be saved
-     * and published after an extension was removed. Keys with NULL values or empty strings are removed.
+     * Stored values of other keys than the built-in ones are kept if they are unchanged, so files can still
+     * be saved and published if an extension was removed or changed its limits. Keys with NULL values or
+     * empty strings are removed.
      *
      * @param mixed $meta Meta data of the file
      * @param bool $strict TRUE to reject unknown keys, FALSE to drop them
+     * @param array<string, mixed> $stored Stored meta data of the file
      * @return \stdClass Validated meta data
      * @throws InvalidInputException If the meta data contains unknown keys or invalid values
      */
-    public static function fileMeta( mixed $meta, bool $strict = false ) : \stdClass
+    public static function fileMeta( mixed $meta, bool $strict = false, array $stored = [] ) : \stdClass
     {
         if( $meta !== null && !is_array( $meta ) && !is_object( $meta ) ) {
             throw new InvalidInputException( __( 'Invalid file meta data, expected an object' ) );
@@ -185,8 +195,10 @@ class Validation
         $result = new \stdClass();
         $meta = array_filter( (array) $meta, fn( $value ) => $value !== null && $value !== '' );
         $custom = array_diff_key( $meta, array_flip( Schema::FILE_KEYS ) );
-        $fields = $custom ? Schema::file() : [];
-        $unknown = array_diff_key( $custom, $fields );
+        $kept = self::unchanged( $custom, $stored );
+        $changed = array_diff_key( $custom, $kept );
+        $fields = $changed ? Schema::file() : [];
+        $unknown = array_diff_key( $changed, $fields );
 
         if( $strict && $unknown ) {
             throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => array_key_first( $unknown )] ) );
@@ -200,7 +212,7 @@ class Validation
                 // width and height in pixels, limited like in the PNG format
                 'size' => self::pair( $value, 1, 2147483647 )
                     ?? throw new InvalidInputException( __( 'Invalid value of setting ":name"', ['name' => $key] ) ),
-                default => SettingsValidation::value( $fields[$key], $value, (string) $key ),
+                default => array_key_exists( $key, $kept ) ? $value : SettingsValidation::value( $fields[$key], $value, (string) $key ),
             };
         }
 
@@ -667,5 +679,18 @@ class Validation
                 throw new InvalidInputException( __( 'Invalid value for ":key", expected up to :max characters', ['key' => $key . '.' . $lang, 'max' => $max] ) );
             }
         }
+    }
+
+
+    /**
+     * Returns the values which are the same in the stored data.
+     *
+     * @param array<mixed> $values Values by key
+     * @param array<mixed> $stored Stored values by key
+     * @return array<mixed> Unchanged values by key
+     */
+    private static function unchanged( array $values, array $stored ) : array
+    {
+        return array_filter( $values, fn( $value, $key ) => $value === ( $stored[$key] ?? null ), ARRAY_FILTER_USE_BOTH );
     }
 }

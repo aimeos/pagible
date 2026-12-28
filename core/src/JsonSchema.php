@@ -122,8 +122,31 @@ class JsonSchema
      */
     public static function file() : array
     {
-        // the validation only accepts integers by default
-        return array_map( fn( array $field ) => self::field( $field + ['step' => 1], true ), Schema::file() );
+        return array_map( function( array $field ) {
+            // the validation only accepts integers by default
+            $schema = self::field( $field + ['step' => 1], true );
+
+            if( isset( $schema['multipleOf'], $schema['minimum'] ) )
+            {
+                $steps = $schema['minimum'] / $schema['multipleOf'];
+
+                // the validation counts the steps from the minimum but "multipleOf" from zero
+                if( abs( $steps - round( $steps ) ) > 1e-6 )
+                {
+                    $schema['description'] = trim( ( $schema['description'] ?? '' ) . ' Steps of ' . $schema['multipleOf'] . ' starting at ' . $schema['minimum'] );
+                    unset( $schema['multipleOf'] );
+                }
+            }
+
+            if( $field['type'] === 'select' )
+            {
+                // the values can be numbers or booleans too
+                $schema['enum'] = SettingsValidation::options( $field );
+                unset( $schema['type'] );
+            }
+
+            return $schema;
+        }, Schema::file() );
     }
 
 
@@ -215,8 +238,12 @@ class JsonSchema
      */
     private static function bounds( array $schema, array $field ) : array
     {
-        $min = isset( $field['min'] ) ? (int) $field['min'] : null;
-        $max = isset( $field['max'] ) ? (int) $field['max'] : null;
+        // only the limits of numbers can have fractions
+        [$min, $max] = array_map( fn( $value ) => match( true ) {
+            $value === null => null,
+            ( $schema['type'] ?? null ) === 'number' && is_numeric( $value ) => $value + 0,
+            default => (int) $value,
+        }, [$field['min'] ?? null, $field['max'] ?? null] );
 
         $keys = match( $schema['type'] ?? null ) {
             'number' => ['minimum', 'maximum'],
@@ -344,7 +371,7 @@ class JsonSchema
             'table' => ['type' => 'array', 'items' => ['type' => 'array', 'items' => ['type' => 'string']]],
             'map' => self::map( $field, $strict ),
             'url' => self::url( $field, $strict ),
-            'color' => ['type' => 'string', 'pattern' => '^#[0-9A-Fa-f]{3,8}$'],
+            'color' => ['type' => 'string', 'pattern' => SettingsValidation::COLOR],
             'date' => $strict ? ['type' => 'string', 'format' => 'date'] : ['type' => 'string'],
             'autocomplete' => ( $field['item-value'] ?? 'id' ) === 'id' ? ['type' => 'string', 'pattern' => self::UUID] : ['type' => 'string'],
             'combobox' => self::combobox( $field, $strict ),

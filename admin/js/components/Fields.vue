@@ -120,7 +120,11 @@ export default {
     // the parent passed back the emitted data or replaced it, e.g. by reloading or saving,
     // then the values to revert to don't apply any more; the parent's data is a reactive proxy
     data(val) {
-      if (toRaw(val) !== toRaw(this.pending)) this.resetDirty()
+      if (toRaw(val) !== toRaw(this.pending)) {
+        this.resetDirty()
+        // the parent resets its error state if the data is reloaded
+        if (this.failed) this.$emit('error', true)
+      }
       this.pending = null
     },
 
