@@ -1,13 +1,14 @@
 /** @license MIT, https://opensource.org/license/mit */
 
 <script>
+import Fields from './Fields.vue'
 import FileDescriptions from './FileDescriptions.vue'
 import FileProtect from './FileProtect.vue'
 import FileTranscriptions from './FileTranscriptions.vue'
 import { defineAsyncComponent } from 'vue'
 import FileTypeIcon from './FileTypeIcon.vue'
 import ItemNameLang from './ItemNameLang.vue'
-import { useUserStore, useLanguageStore, useMessageStore } from '../stores'
+import { useUserStore, useLanguageStore, useMessageStore, useSchemaStore } from '../stores'
 import { mdiContentCopy } from '@mdi/js'
 import { copyText } from '../clipboard'
 import { relocateFiles } from '../files'
@@ -19,6 +20,7 @@ const FileDetailItemVideo = defineAsyncComponent(() => import('./FileDetailItemV
 
 export default {
   components: {
+    Fields,
     FileDescriptions,
     FileDetailItemImage,
     FileDetailItemVideo,
@@ -32,7 +34,7 @@ export default {
     item: { type: Object, required: true }
   },
 
-  emits: ['patch', 'sync', 'update:file'],
+  emits: ['error', 'patch', 'sync', 'update:file'],
 
   data() {
     return {
@@ -45,10 +47,17 @@ export default {
       user: useUserStore(),
       languages: useLanguageStore(),
       messages: useMessageStore(),
+      schemas: useSchemaStore(),
       copyText,
       MAX_TAG,
       mdiContentCopy
     }
+  },
+
+  created() {
+    // the fields only report errors, so an outdated one would be kept if the tab is opened again
+    this.$emit('error', false)
+    this.schemas.load().catch((error) => this.messages.error(this.$gettext('Error fetching content elements'), error))
   },
 
   computed: {
@@ -212,6 +221,14 @@ export default {
         :lang="lang"
         :readonly="readonly"
         @patch="$emit('patch', $event)"
+      />
+      <!-- meta data registered by extensions, errors of read-only fields can't be fixed and must not block publishing -->
+      <Fields
+        :data="item.meta || {}"
+        :readonly="readonly"
+        :schema="schemas.file"
+        @update:data="$emit('patch', { meta: $event })"
+        @error="$emit('error', $event && !readonly)"
       />
     </v-sheet>
   </v-container>

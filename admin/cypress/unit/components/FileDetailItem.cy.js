@@ -3,12 +3,15 @@ import FileDescriptions from '../../../js/components/FileDescriptions.vue'
 import FileDetailItem from '../../../js/components/FileDetailItem.vue'
 import FileTranscriptions from '../../../js/components/FileTranscriptions.vue'
 import LocalizedText from '../../../js/components/LocalizedText.vue'
-import { useAppStore, useMessageStore, useUserStore } from '../../../js/stores'
+import StringField from '../../../js/fields/String.vue'
+import { useAppStore, useMessageStore, useSchemaStore, useUserStore } from '../../../js/stores'
 import { apolloClient } from '../../../js/graphql'
 
 const stubs = {
   FileDetailItemImage: { template: '<div class="image-stub" />' },
   FileDetailItemVideo: { template: '<div class="video-stub" />' },
+  // the app registers all schema fields globally
+  String: StringField,
 }
 
 const item = {
@@ -54,10 +57,72 @@ function mountDetail(props = {}, perms = {}, apollo = {}) {
   })
 }
 
+// replaces the schemas being fetched
+function registerMeta(file) {
+  Object.assign(useSchemaStore(), { file, loading: true })
+}
+
 describe('FileDetailItem', () => {
   it('renders the component', () => {
     mountDetail()
     cy.get('.v-container').should('exist')
+  })
+
+  it('edits the meta data registered by extensions and keeps the other entries', () => {
+    const meta = { focus: [30, 60], 'photos::camera': 'Canon' }
+
+    mountDetail({ item: { meta } }, { 'file:save': true }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', max: 10, label: 'Camera' } })
+    })
+
+    cy.contains('.item .label', 'Camera').parent().find('textarea:not(.v-textarea__sizer)').should('have.value', 'Canon').type('X').then(() => {
+      const emitted = Cypress.vueWrapper.findComponent(FileDetailItem).emitted('patch')
+      expect(emitted.at(-1)[0]).to.deep.equal({ meta: { focus: [30, 60], 'photos::camera': 'CanonX' } })
+    })
+  })
+
+  it('adds registered meta data to files without meta data', () => {
+    mountDetail({ item: { meta: null } }, { 'file:save': true }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', label: 'Camera' } })
+    })
+
+    cy.contains('.item .label', 'Camera').parent().find('textarea:not(.v-textarea__sizer)').type('X').then(() => {
+      const emitted = Cypress.vueWrapper.findComponent(FileDetailItem).emitted('patch')
+      expect(emitted.at(-1)[0]).to.deep.equal({ meta: { 'photos::camera': 'X' } })
+    })
+  })
+
+  it('reports registered meta data exceeding its limits', () => {
+    mountDetail({ item: { meta: { 'photos::camera': 'Canon' } } }, { 'file:save': true }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', max: 3, label: 'Camera' } })
+    })
+
+    cy.get('.item.error').should('contain', 'Camera').then(() => {
+      expect(Cypress.vueWrapper.findComponent(FileDetailItem).emitted('error').at(-1)).to.deep.equal([true])
+    })
+  })
+
+  it('resets the error state when it is shown again', () => {
+    mountDetail({}, { 'file:save': true }).then(() => {
+      expect(Cypress.vueWrapper.findComponent(FileDetailItem).emitted('error')).to.deep.equal([[false]])
+    })
+  })
+
+  it('does not report errors of read-only meta data', () => {
+    mountDetail({ item: { meta: { 'photos::camera': 'Canon' } } }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', max: 3, label: 'Camera' } })
+    })
+
+    cy.get('.item.error').should('contain', 'Camera').then(() => {
+      expect(Cypress.vueWrapper.findComponent(FileDetailItem).emitted('error').flat()).to.not.include(true)
+    })
+  })
+
+  it('shows the registered meta data read-only without file:save permission', () => {
+    mountDetail({ item: { meta: { 'photos::camera': 'Canon' } } }).then(() => {
+      registerMeta({ 'photos::camera': { type: 'string', label: 'Camera' } })
+    })
+    cy.contains('.item .label', 'Camera').parent().find('textarea:not(.v-textarea__sizer)').should('have.attr', 'readonly')
   })
 
   it('uses the surface color for the URL and copy button area', () => {

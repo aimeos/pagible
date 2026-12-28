@@ -284,6 +284,11 @@ export default {
 
     versionFiles(version, data) {
       return this.media(data)
+    },
+
+    writeContext() {
+      const { name, mime, description, meta } = this.item
+      return 'file data as JSON: ' + JSON.stringify({ name, mime, description, meta })
     }
   }
 }
@@ -313,7 +318,7 @@ export default {
     </template>
 
     <template #tab-file>
-      <v-tab value="file" :class="{ changed: dirty.file }">{{
+      <v-tab value="file" :class="{ changed: dirty.file, error: error }">{{
         $gettext('File')
       }}</v-tab>
     </template>
@@ -324,6 +329,7 @@ export default {
           @patch="apply"
           @sync="itemSynced"
           @update:file="fileUpdated"
+          @error="error = $event"
           :item="item"
         />
       </v-window-item>

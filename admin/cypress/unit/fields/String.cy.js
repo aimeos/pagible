@@ -153,4 +153,14 @@ describe('String (textarea)', () => {
     cy.get('textarea').should('not.exist')
     cy.get('input[type="password"]').should('have.value', '').and('have.attr', 'maxlength', '1000')
   })
+
+  it('supports Unicode and legacy patterns', () => {
+    // the last one is only valid without Unicode mode
+    const cases = [['^\\p{Lu}', 'Ärger', false], ['^\\p{Lu}', 'ärger', true], ['^[a-z]+\\-1$', 'a-1', false]]
+
+    cases.forEach(([pattern, modelValue, error]) => {
+      cy.mount(StringField, { props: { modelValue, config: { pattern } } })
+      cy.get('.v-input--error').should(error ? 'exist' : 'not.exist')
+    })
+  })
 })

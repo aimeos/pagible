@@ -48,6 +48,30 @@ class PreviewsCommandTest extends CoreTestAbstract
     }
 
 
+    public function testKeepsMetaOfRemovedExtensions(): void
+    {
+        config( ['cms.image.preview-sizes' => [['width' => 480]]] );
+        \Aimeos\Cms\Schema::source( fn() => ['photos' => ['file' => ['camera' => ['type' => 'string']]]] );
+
+        try {
+            $file = $this->file();
+            $user = new \App\Models\User( ['name' => 'Test', 'email' => 'editor@testbench', 'password' => 'secret', 'cmsperms' => Permission::all()] );
+            Files::save( $file->id, ['meta' => ['focus' => [10, 20], 'photos::camera' => 'Canon']], $user );
+            Files::publish( $file->id, $user );
+        } finally {
+            \Aimeos\Cms\Schema::source( null );
+        }
+
+        config( ['cms.image.preview-sizes' => [['width' => 720]]] );
+        $this->artisan( 'cms:previews', ['--tenant' => 'test'] )->assertExitCode( 0 );
+
+        $file = File::findOrFail( $file->id );
+        $this->assertEquals( [720], array_keys( (array) $file->previews ) );
+        $this->assertSame( 'Canon', $file->meta->{'photos::camera'} );
+        $this->assertSame( 'Canon', $file->latest?->data->meta->{'photos::camera'} );
+    }
+
+
     public function testPreviews(): void
     {
         config( ['cms.image.preview-sizes' => [['width' => 480], ['width' => 960]]] );

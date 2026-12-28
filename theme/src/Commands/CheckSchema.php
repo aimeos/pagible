@@ -113,9 +113,14 @@ class CheckSchema extends Command
         {
             $schemas = Schema::schemas( $section );
 
+            // built-in meta data of files
+            if( $section === 'file' ) {
+                $schemas = array_fill_keys( Schema::FILE_KEYS, null ) + $schemas;
+            }
+
             foreach( (array) ( $data[$section] ?? [] ) as $key => $schema )
             {
-                if( ( $schemas[$key] ?? $schema ) !== $schema ) {
+                if( $schemas[$key] !== $schema ) {
                     $warnings[] = sprintf( '"%s" is already defined by another schema and ignored', $key );
                 }
             }
@@ -153,10 +158,17 @@ class CheckSchema extends Command
                 }
 
                 // themes from the storage disk resolve their views at runtime
-                if( $section !== 'config' && isset( $data['path'] ) && !$this->view( $key ) ) {
+                if( !in_array( $section, ['config', 'file'], true ) && isset( $data['path'] ) && !$this->view( $key ) ) {
                     $errors[] = sprintf( '"%s" has no view', $key );
                 }
             }
+        }
+
+        $meta = (array) ( $data['file'] ?? [] );
+        $errors = array_merge( $errors, $this->fields( 'file', $meta ) );
+
+        foreach( array_keys( array_diff_key( $meta, Schema::file(), array_flip( Schema::FILE_KEYS ) ) ) as $name ) {
+            $errors[] = sprintf( '"file.%s" has a type, option or pattern which isn\'t supported for files', $name );
         }
 
         return $errors;

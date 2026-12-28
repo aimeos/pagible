@@ -110,6 +110,10 @@ class Validation
                 self::lang( (string) $value );
             }
         }
+
+        if( $model === File::class && isset( $input['meta'] ) ) {
+            self::fileMeta( $input['meta'], true );
+        }
     }
 
 
@@ -135,6 +139,19 @@ class Validation
         }
 
         $base = $latestId && $latestId !== $item->latest_id ? $item->versions()->find( $latestId ) : null;
+
+        // meta data known from the file or any version, e.g. of removed extensions if an old version is restored
+        if( $model === File::class && ( is_array( $input['meta'] ?? null ) || is_object( $input['meta'] ?? null ) ) )
+        {
+            $metas = $item->versions()->get( ['id', 'data'] )->map( fn( $version ) => $version->data->meta ?? null );
+
+            foreach( [$item->getAttribute( 'meta' ), ...$metas] as $stored )
+            {
+                // nested values are stored as objects but passed as arrays
+                $stored = (array) json_decode( (string) json_encode( $stored ), true );
+                $input['meta'] = array_filter( (array) $input['meta'], fn( $value, $key ) => json_encode( $value ) !== json_encode( $stored[$key] ?? null ), ARRAY_FILTER_USE_BOTH );
+            }
+        }
 
         foreach( array_intersect_key( $input, self::LIMITS[$model] ) as $key => $value )
         {
@@ -163,33 +180,34 @@ class Validation
     /**
      * Validates the meta data of a file, e.g. the focal point and the size of an image.
      *
-     * Only known keys are accepted and keys with NULL values are removed.
+     * Besides the built-in keys, the ones registered in the "file" sections of the schemas are known. They are
+     * only validated for new input, so stored values don't get lost or block saving and publishing files if an
+     * extension was removed or changed its limits. Keys with NULL values or empty strings are removed.
      *
      * @param mixed $meta Meta data of the file
+     * @param bool $strict TRUE to reject unknown keys and invalid values of extensions, FALSE to keep them
      * @return \stdClass Validated meta data
      * @throws InvalidInputException If the meta data contains unknown keys or invalid values
      */
-    public static function fileMeta( mixed $meta ) : \stdClass
+    public static function fileMeta( mixed $meta, bool $strict = false ) : \stdClass
     {
         if( $meta !== null && !is_array( $meta ) && !is_object( $meta ) ) {
             throw new InvalidInputException( __( 'Invalid file meta data, expected an object' ) );
         }
 
         $result = new \stdClass();
+        $meta = array_filter( (array) $meta, fn( $value ) => $value !== null && $value !== '' );
+        $fields = $strict && array_diff_key( $meta, array_flip( Schema::FILE_KEYS ) ) ? Schema::file() : [];
 
-        foreach( (array) $meta as $key => $value )
+        foreach( $meta as $key => $value )
         {
-            if( $value === null ) {
-                continue;
-            }
-
             $result->{$key} = match( $key ) {
                 'focus' => self::pair( $value, 0, 100 )
                     ?? throw new InvalidInputException( __( 'Invalid focal point, expected two integers between 0 and 100' ) ),
                 // width and height in pixels, limited like in the PNG format
                 'size' => self::pair( $value, 1, 2147483647 )
                     ?? throw new InvalidInputException( __( 'Invalid value of setting ":name"', ['name' => $key] ) ),
-                default => throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => $key] ) ),
+                default => $strict ? self::metaValue( $fields[$key] ?? null, $value, (string) $key ) : $value,
             };
         }
 
@@ -569,6 +587,30 @@ class Validation
         if( !Utils::isValidLang( $code ) && $code !== config( 'app.locale' ) ) {
             throw new InvalidInputException( __( 'Invalid language code ":lang"', ['lang' => mb_substr( $code, 0, 100 )] ) );
         }
+    }
+
+
+    /**
+     * Returns the meta data value of an extension if it's valid.
+     *
+     * @param array<string, mixed>|null $field Field definition or NULL if the key isn't registered
+     * @param mixed $value Value which isn't NULL
+     * @param string $key Meta data key
+     * @return mixed Unchanged value
+     * @throws InvalidInputException If the key is unknown or the value is invalid
+     */
+    private static function metaValue( ?array $field, mixed $value, string $key ) : mixed
+    {
+        if( !$field ) {
+            throw new InvalidInputException( __( 'Unknown file meta data ":key"', ['key' => $key] ) );
+        }
+
+        // the value is stored as it is, so numbers passed as strings are invalid too
+        if( SettingsValidation::value( $field, $value, $key ) !== $value ) {
+            throw new InvalidInputException( __( 'Invalid value of setting ":name"', ['name' => $key] ) );
+        }
+
+        return $value;
     }
 
 

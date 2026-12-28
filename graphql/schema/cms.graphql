@@ -898,6 +898,9 @@ type Schema {
 
   "Config element definitions"
   config: JSON
+
+  "Definitions of the additional file meta data"
+  file: JSON
 }
 
 extend type Query {

@@ -85,7 +85,8 @@ class Files
 
         // checked before storing the file
         Permission::checkLang( $file->lang, $user );
-        Validation::limits( File::class, $file->toArray() );
+        // unknown meta data is already removed from the file
+        Validation::limits( File::class, ['meta' => $input['meta'] ?? null] + $file->toArray() );
 
         // Store the file and generate previews outside the transaction to keep
         // slow network, disk and image work off the database connection.

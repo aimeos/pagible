@@ -16,6 +16,8 @@ export default {
     compact: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
     group: { type: String, default: 'content' },
+    // field definitions used instead of those of the type in the group
+    schema: { type: Object, default: null },
     type: { type: String, default: '' }
   },
 
@@ -62,7 +64,7 @@ export default {
 
     // field definitions of the schema type in the group
     fields() {
-      return schemaFields(this, this.schemas, this.group, this.type)
+      return this.schema || schemaFields(this, this.schemas, this.group, this.type)
     }
   },
 
@@ -118,7 +120,11 @@ export default {
     // the parent passed back the emitted data or replaced it, e.g. by reloading or saving,
     // then the values to revert to don't apply any more; the parent's data is a reactive proxy
     data(val) {
-      if (toRaw(val) !== toRaw(this.pending)) this.resetDirty()
+      if (toRaw(val) !== toRaw(this.pending)) {
+        this.resetDirty()
+        // the parent resets its error state if the data is reloaded
+        if (this.failed) this.$emit('error', true)
+      }
       this.pending = null
     },
 

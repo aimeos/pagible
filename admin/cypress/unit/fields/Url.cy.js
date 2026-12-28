@@ -375,4 +375,30 @@ describe('Url', () => {
     cy.mount(Url, { props: { modelValue: 'https://example.com', config: {}, readonly: true } })
     cy.get('.v-field__clearable').should('not.exist')
   })
+
+  it('only accepts URLs accepted by the server if strict', () => {
+    const cases = {
+      'example.com:8080/photo': false,
+      'user@example.com': false,
+      'https://example.com/a b': false,
+      'HTTP://example.com': false,
+      '/a/../b': false,
+      '//example.com': false,
+      '/a/%252e%252e/b': false,
+      '/shop/item:1234': false,
+      'https://example.com:99999/': false,
+      '/item:80?a=1': true,
+      '/a?b:80': true,
+      ['https://example.com/' + 'a'.repeat(30)]: false,
+      'https://example.com:8080/a@b': true,
+      'www.example.com/a': true,
+      '/a?b=c:d': true,
+      '#a': true
+    }
+
+    Object.entries(cases).forEach(([modelValue, valid]) => {
+      cy.mount(Url, { props: { modelValue, config: { max: 40, strict: true } } })
+      cy.get('.v-input--error').should(valid ? 'not.exist' : 'exist')
+    })
+  })
 })

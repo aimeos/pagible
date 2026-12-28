@@ -115,6 +115,43 @@ class CheckSchemaTest extends ThemeTestAbstract
     }
 
 
+    public function testFile() : void
+    {
+        $dir = sys_get_temp_dir() . '/cms-check-' . uniqid();
+        mkdir( $dir );
+        file_put_contents( $dir . '/schema.json', json_encode( ['file' => [
+            'taken' => ['type' => 'number'],
+            'text' => ['type' => 'html'],
+            'license' => ['type' => 'select'],
+            'other' => ['type' => 'unknown'],
+            'code' => ['type' => 'string', 'pattern' => '('],
+            'source' => ['type' => 'url', 'rel' => true],
+            'title' => ['type' => 'string', 'required' => true],
+            'size' => ['type' => 'string'],
+        ]] ) );
+
+        try
+        {
+            Schema::register( $dir, 'photos', prefix: false );
+
+            $this->artisan( 'cms:schema:check', ['theme' => ['photos']] )
+                ->expectsOutput( 'photos: "file.license" has no options' )
+                ->expectsOutput( 'photos: "file.other" has the unknown type "unknown"' )
+                ->expectsOutput( 'photos: "file.text" has a type, option or pattern which isn\'t supported for files' )
+                ->expectsOutput( 'photos: "file.code" has a type, option or pattern which isn\'t supported for files' )
+                ->expectsOutput( 'photos: "file.source" has a type, option or pattern which isn\'t supported for files' )
+                ->expectsOutput( 'photos: "file.title" has a type, option or pattern which isn\'t supported for files' )
+                ->expectsOutput( 'photos: "size" is already defined by another schema and ignored' )
+                ->doesntExpectOutputToContain( 'taken' )
+                ->assertExitCode( 1 );
+        }
+        finally
+        {
+            File::deleteDirectory( $dir );
+        }
+    }
+
+
     public function testTypesWithoutPrefix() : void
     {
         $dir = sys_get_temp_dir() . '/cms-check-' . uniqid();

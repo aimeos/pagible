@@ -100,4 +100,26 @@ describe('Select', () => {
     cy.get('.v-select').should('contain', 'Two')
     cy.get('@warn').should('not.have.been.calledWithMatch', /Invalid prop/)
   })
+
+  it('removes the value if it is clearable', () => {
+    const onUpdate = cy.spy().as('update')
+
+    cy.mount(Select, { props: { modelValue: 'banana', config: { options, clearable: true }, 'onUpdate:modelValue': onUpdate } })
+    cy.get('.v-field__clearable .v-icon').click({ force: true })
+    cy.get('@update').should('have.been.calledWith', null)
+  })
+
+  it('has no clear button by default, if read-only or without value', () => {
+    const cases = [
+      { modelValue: 'banana', config: { options } },
+      { modelValue: 'banana', config: { options, clearable: true }, readonly: true },
+      { modelValue: null, config: { options, clearable: true } }
+    ]
+
+    cases.forEach((props) => {
+      cy.mount(Select, { props })
+      cy.get('.v-select').should('exist')
+      cy.get('.v-field__clearable').should('not.exist')
+    })
+  })
 })

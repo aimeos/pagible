@@ -155,6 +155,33 @@ The `parent-page` field of the bundled `blog` element searches pages by title:
 
 `cms:schema:check` reports `autocomplete` fields without `options`, `query` or `url`. See `theme/schema.json` for more examples.
 
+### Meta data of files
+
+Extensions can store additional meta data for files next to the built-in `focus` and `size`. Define the keys with their types and limits in the `file` section of the `schema.json`:
+
+```json
+{
+    "label": "Photos",
+    "file": {
+        "taken": {"type": "number", "step": 1, "label": "Taken"},
+        "camera": {"type": "string", "max": 100, "label": "Camera"}
+    }
+}
+```
+
+After registering it by `Schema::register( $path, 'photos' )`, the values are stored in the `meta` property of the files using the schema name as prefix, or without prefix if `prefix: false` is passed:
+
+```php
+Files::save( $id, ['meta' => ['photos::taken' => 1784019600] + (array) $file->latest->data->meta], $user );
+```
+
+The types `color`, `date`, `markdown`, `number`, `plaintext`, `select` (without `multiple`), `string`, `switch`, `text` and `url` are supported and `min`, `max`, `step`, `pattern` and `options` are enforced. Numbers must be integers by default, set `step` to allow fractions, e.g. `"step": 0.1`. The options `allowed`, `on`, `off`, `rel`, `required` and `secret` aren't supported and `default` is ignored. `pattern` is only supported for `string`. Texts are limited to 255 characters unless `max` is set, and URLs to 2048 characters or a lower `max`. Invalid values and keys which aren't registered are rejected unless the file or one of its versions already contains them. PHP code setting `meta` directly at the `File` model isn't checked. Editors can change the values in the detail view of the files in the admin panel, using the `label` as name of the input field.
+
+- The meta data of files is public, e.g. it's part of the JSON:API responses. Don't store confidential data like the location of private photos.
+- Texts are stored unchanged and can contain HTML, so escape them in your views, e.g. by using `{{ }}` in Blade templates.
+- If the extension is removed, its values stay in the files and are still public until `meta` is saved without them.
+- If a limit is tightened, stored values exceeding it are kept until they are changed, but editors have to correct them before they can save the file in the admin panel.
+
 Fields with unknown types aren't shown in the admin panel, so check your schemas after changing them:
 
 ```bash

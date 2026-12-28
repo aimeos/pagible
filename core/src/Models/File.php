@@ -409,14 +409,15 @@ class File extends Base
     /**
      * Interact with the "meta" property.
      *
-     * Validates the meta data for all writers, e.g. resources, imports and publishing versions.
+     * Validates the built-in meta data for all writers, e.g. resources, imports and publishing versions.
+     * The values of extensions are validated by the resources when they are added or changed.
      *
      * @return Attribute<mixed, mixed> Eloquent attribute for the "meta" property
      */
     protected function meta(): Attribute
     {
         return Attribute::make(
-            set: fn( $value ) => json_encode( Validation::fileMeta( $value ) ),
+            set: fn( $value ) => json_encode( Validation::fileMeta( $value ), JSON_THROW_ON_ERROR ),
         );
     }
 

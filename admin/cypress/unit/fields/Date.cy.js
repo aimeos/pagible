@@ -93,4 +93,17 @@ describe('Date', () => {
       expect(wrapper.findComponent(DateField).vm.dates.map((d) => d.getDate())).to.deep.equal([1, 2])
     })
   })
+
+  it('reports dates out of range if strict', () => {
+    const config = { min: '2024-01-01', max: '2024-12-31' }
+    const cases = [['2023-12-31', true], ['2024-01-01', false], ['2024-12-31', false], ['2025-01-01', true], ['', false]]
+
+    cases.forEach(([modelValue, error]) => {
+      cy.mount(DateField, { props: { modelValue, config: { ...config, strict: true } } })
+      cy.get('.v-input--error').should(error ? 'exist' : 'not.exist')
+    })
+
+    cy.mount(DateField, { props: { modelValue: '2025-01-01', config } })
+    cy.get('.v-input--error').should('not.exist')
+  })
 })

@@ -9,6 +9,7 @@ namespace Tests;
 
 use Aimeos\Cms\Action;
 use Aimeos\Cms\Permission;
+use Aimeos\Cms\Validation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -1095,6 +1096,249 @@ class ResourceTest extends CoreTestAbstract
         }
 
         $this->assertSame( $file->latest_id, File::findOrFail( $file->id )->latest_id );
+    }
+
+
+    public function testFileMetaRegistered()
+    {
+        $this->fileSchema( [
+            'taken' => ['type' => 'number', 'step' => 1],
+            'rating' => ['type' => 'number', 'min' => 0.5, 'max' => 5, 'step' => 0.1],
+            'lat' => ['type' => 'number', 'min' => -90, 'max' => 90, 'step' => 0.000001],
+            'steps' => ['type' => 'number', 'min' => 1, 'step' => 5],
+            'plain' => ['type' => 'select', 'options' => ['a', 'b']],
+            'camera' => ['type' => 'string', 'max' => 10, 'pattern' => '^[A-Z/]'],
+            'note' => ['type' => 'plaintext'],
+            'broken' => ['type' => 'string', 'pattern' => '('],
+            'day' => ['type' => 'date'],
+            'since' => ['type' => 'date', 'min' => '2024-01-01', 'max' => '2024-12-31'],
+            'color' => ['type' => 'color'],
+            'source' => ['type' => 'url'],
+            'site' => ['type' => 'url', 'absolute' => true],
+            'license' => ['type' => 'select', 'options' => [['value' => 'cc0'], ['value' => 'by']]],
+            'level' => ['type' => 'select', 'options' => [['value' => 1], ['value' => 2]]],
+            'public' => ['type' => 'switch'],
+            'text' => ['type' => 'html'],
+            'tags' => ['type' => 'select', 'multiple' => true, 'options' => [['value' => 'a']]],
+            'title' => ['type' => 'string', 'required' => true],
+            'code' => ['type' => 'plaintext', 'pattern' => '^A'],
+            'long' => ['type' => 'url', 'max' => 4000],
+        ], function() {
+            $valid = [
+                'taken' => [1784019600, 0, -86400], 'steps' => [1, 6], 'plain' => ['b'], 'rating' => [0.5, 3.3, 5], 'lat' => [48.137154, -0.000001], 'camera' => ['Canon', 'A/ÄÖÜäöüß'],
+                'note' => [str_repeat( 'ä', 255 )], 'day' => ['2024-02-29'], 'since' => ['2024-01-01', '2024-12-31'], 'color' => ['#ff0000'],
+                'source' => ['https://example.com/' . str_repeat( 'a', 300 ), '/a', '?a=1', '#a', 'www.example.com/a', 'localhost'], 'site' => ['https://host.invalid/a'], 'license' => ['by'], 'level' => [2], 'public' => [true, false],
+            ];
+            $invalid = [
+                'taken' => ['now', '5', 1.5, 1784019600.5, true], 'steps' => [5], 'plain' => ['c'], 'rating' => [0.4, 5.1, 3.33], 'lat' => [48.1371545], 'camera' => ['canon', 'Canon EOS 5D', 5, ['A']],
+                'note' => [str_repeat( 'a', 256 ), "Canon\xff"], 'since' => ['2023-12-31', '2025-01-01'], 'day' => ['2023-02-29', '29.02.2024', "2024-02-29\n"], 'color' => ['red', '#12345'],
+                'source' => ['javascript:alert(1)', 'about-us', 'https://example.com?a=1'], 'site' => ['/a', '#a', 'ftp://host.invalid/a'], 'license' => ['mit'], 'level' => [3, '2'], 'public' => [1, 'true'],
+            ];
+
+            foreach( $valid as $key => $values )
+            {
+                foreach( $values as $value ) {
+                    $this->assertSame( $value, Validation::fileMeta( ["photos::$key" => $value], true )->{"photos::$key"} );
+                }
+            }
+
+            foreach( $invalid as $key => $values )
+            {
+                foreach( $values as $value ) {
+                    $this->assertMetaError( 'Invalid value of setting "photos::' . $key . '"', fn() => Validation::fileMeta( ["photos::$key" => $value], true ) );
+                }
+            }
+
+            // the JSON Schemas for MCP clients match the validation
+            $schemas = \Aimeos\Cms\JsonSchema::file();
+            $this->assertSame( ['type' => 'number', 'multipleOf' => 0.1, 'minimum' => 0.5, 'maximum' => 5], $schemas['photos::rating'] );
+            $this->assertSame( ['type' => 'number', 'minimum' => 1, 'description' => 'Steps of 5 starting at 1'], $schemas['photos::steps'] );
+            $this->assertSame( ['enum' => [1, 2]], $schemas['photos::level'] );
+            $this->assertSame( ['enum' => ['a', 'b']], $schemas['photos::plain'] );
+
+            // unsupported types and options, missing prefixes and other keys are unknown
+            foreach( ['photos::text' => 'a', 'photos::tags' => ['a'], 'photos::broken' => 'a', 'photos::title' => 'a', 'photos::code' => 'A', 'photos::long' => '/a', 'taken' => 1, 'photos::other' => 1] as $key => $value )
+            {
+                $this->assertMetaError( 'Unknown file meta data "' . $key . '"', fn() => Validation::fileMeta( [$key => $value], true ) );
+                $this->assertEquals( (object) [$key => $value], Validation::fileMeta( [$key => $value] ) );
+            }
+
+            $this->assertEquals( (object) [], Validation::fileMeta( ['photos::taken' => null, 'photos::day' => '', 'other' => null], true ) );
+        } );
+    }
+
+
+    public function testFileMetaBuiltin()
+    {
+        $dir = sys_get_temp_dir() . '/cms-file-' . uniqid();
+        mkdir( $dir );
+        file_put_contents( $dir . '/schema.json', json_encode( ['file' => ['focus' => ['type' => 'string'], 'taken' => ['type' => 'number']]] ) );
+
+        try
+        {
+            \Aimeos\Cms\Schema::register( $dir, 'photos', prefix: false );
+
+            $this->assertSame( 5, Validation::fileMeta( ['taken' => 5], true )->taken );
+            $this->assertMetaError( 'Invalid focal point', fn() => Validation::fileMeta( ['focus' => 'left'] ) );
+            $this->assertSame( ['taken'], array_keys( \Aimeos\Cms\JsonSchema::file() ) );
+        }
+        finally
+        {
+            unset( \Aimeos\Cms\Hooks::get()->themes['photos'] );
+            unlink( $dir . '/schema.json' );
+            rmdir( $dir );
+        }
+    }
+
+
+    public function testFileMetaStoredByCode()
+    {
+        $data = ['name' => 'a', 'mime' => 'image/png', 'path' => 'https://example.com/a.png', 'previews' => [], 'editor' => 'test'];
+        $meta = ['photos::gps' => ['lat' => 1.5, 'lng' => 2], 'photos::taken' => 5];
+
+        // values of the file itself are known if it has no version
+        $file = File::forceCreate( $data + ['meta' => $meta] );
+        $saved = FileResource::save( $file->id, ['name' => 'b', 'meta' => $meta], $this->user );
+        $this->assertEquals( (object) ['lat' => 1.5, 'lng' => 2], $saved->latest?->data->meta->{'photos::gps'} );
+
+        // nested values of versions
+        $file = File::forceCreate( $data );
+        $version = $file->versions()->forceCreate( ['data' => $data + ['meta' => $meta], 'editor' => 'test'] );
+        $file->forceFill( ['latest_id' => $version->id] )->save();
+        $saved = FileResource::save( $file->id, ['name' => 'b', 'meta' => $meta], $this->user );
+        $this->assertSame( 'b', $saved->latest?->data->name );
+
+        $changed = ['photos::gps' => ['lat' => 1.5, 'lng' => 3]] + $meta;
+        $this->assertMetaError( 'Unknown file meta data "photos::gps"', fn() => FileResource::save( $file->id, ['meta' => $changed], $this->user ) );
+    }
+
+
+    public function testFileMetaRemovedExtension()
+    {
+        $id = null;
+        $meta = ['focus' => [30, 60], 'photos::taken' => 1784019600];
+
+        $this->fileSchema( ['taken' => ['type' => 'number']], function() use ( &$id, $meta ) {
+            $file = FileResource::add( UploadedFile::fake()->image( 'taken.jpg' ), ['meta' => $meta], $this->user );
+            $id = $file->id;
+
+            $this->assertSame( 1784019600, $file->latest?->data->meta->{'photos::taken'} );
+
+            foreach( [
+                fn( $input ) => FileResource::add( UploadedFile::fake()->image( 'a.jpg' ), $input, $this->user ),
+                fn( $input ) => FileResource::save( $id, $input, $this->user ),
+                fn( $input ) => FileResource::bulk( [$id], $input, $this->user ),
+                fn( $input ) => FileResource::saveMany( [$id => $input], $this->user ),
+            ] as $fn ) {
+                $this->assertMetaError( 'Unknown file meta data "photos::other"', fn() => $fn( ['meta' => ['photos::other' => 1]] ) );
+                $this->assertMetaError( 'Invalid value of setting "photos::taken"', fn() => $fn( ['meta' => ['photos::taken' => 'now']] ) );
+            }
+        } );
+
+        // stored values of removed extensions are kept and don't block publishing and saving
+        FileResource::publish( $id, $this->user );
+        $this->assertSame( 1784019600, File::findOrFail( $id )->meta->{'photos::taken'} );
+
+        $saved = FileResource::save( $id, ['name' => 'renamed'], $this->user );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
+
+        $saved = FileResource::save( $id, ['meta' => ['focus' => [10, 20]] + $meta], $this->user );
+        $this->assertSame( [10, 20], $saved->latest?->data->meta->focus );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
+
+        $this->assertMetaError( 'Unknown file meta data "photos::taken"', fn() => FileResource::save( $id, ['meta' => ['photos::taken' => 1]], $this->user ) );
+
+        // the values are removed if they aren't sent any more
+        $saved = FileResource::save( $id, ['meta' => ['focus' => [10, 20]]], $this->user );
+        $this->assertObjectNotHasProperty( 'photos::taken', $saved->latest?->data->meta );
+        FileResource::publish( $id, $this->user );
+        $this->assertObjectNotHasProperty( 'photos::taken', File::findOrFail( $id )->meta );
+
+        // restoring an old version
+        $saved = FileResource::save( $id, ['meta' => $meta], $this->user );
+        $this->assertSame( 1784019600, $saved->latest?->data->meta->{'photos::taken'} );
+    }
+
+
+    public function testFileMetaTightenedLimit()
+    {
+        $id = null;
+        $meta = ['photos::camera' => 'Canon EOS 5D'];
+
+        $this->fileSchema( ['camera' => ['type' => 'string']], function() use ( &$id, $meta ) {
+            $id = FileResource::add( UploadedFile::fake()->image( 'camera.jpg' ), ['meta' => $meta], $this->user )->id;
+        } );
+
+        $this->fileSchema( ['camera' => ['type' => 'string', 'max' => 5]], function() use ( $id, $meta ) {
+            FileResource::saveMany( [$id => ['name' => 'renamed', 'meta' => $meta]], $this->user );
+            FileResource::publish( $id, $this->user );
+
+            $this->assertSame( 'renamed', File::findOrFail( $id )->name );
+            $this->assertSame( 'Canon EOS 5D', File::findOrFail( $id )->meta->{'photos::camera'} );
+            $this->assertMetaError( 'Invalid value of setting "photos::camera"', fn() => FileResource::save( $id, ['meta' => ['photos::camera' => 'Canon EOS 6D']], $this->user ) );
+        } );
+    }
+
+
+    public function testFileMetaMerged()
+    {
+        $this->fileSchema( ['note' => ['type' => 'plaintext', 'max' => 20]], function() {
+            $file = FileResource::add( UploadedFile::fake()->image( 'note.jpg' ), ['meta' => ['photos::note' => "aaaa\nbbbb\ncccc"]], $this->user );
+            $latestId = $file->latest_id;
+
+            FileResource::save( $file->id, ['meta' => ['photos::note' => "aaaa1234\nbbbb\ncccc"]], $this->user, $latestId );
+            $saved = FileResource::save( $file->id, ['meta' => ['photos::note' => "aaaa\nbbbb\ncccc1234"]], $this->user, $latestId );
+
+            // both texts are valid but the merged one exceeds the limit
+            $this->assertStringContainsString( 'cccc1234', $saved->latest?->data->meta->{'photos::note'} );
+        } );
+    }
+
+
+    public function testAddFileLongSourceUrl()
+    {
+        // the source URL in the input isn't the stored path, so the error is the one of the download
+        $url = 'https://host.invalid/a.jpg?signature=' . str_repeat( 'a', 400 );
+
+        try {
+            FileResource::add( $url, ['path' => $url], $this->user, 'private' );
+            $this->fail( 'No exception' );
+        } catch( \Aimeos\Cms\Exceptions\InvalidInputException $e ) {
+            $this->assertStringNotContainsString( 'expected up to 255 characters', $e->getMessage() );
+        }
+    }
+
+
+    /**
+     * Asserts that the callback fails with the message for the file meta data.
+     */
+    protected function assertMetaError( string $message, \Closure $fn ) : void
+    {
+        try {
+            $fn();
+        } catch( \Aimeos\Cms\Exceptions\InvalidInputException $e ) {
+            $this->assertStringStartsWith( $message, $e->getMessage() );
+            return;
+        }
+
+        $this->fail( 'No exception: ' . $message );
+    }
+
+
+    /**
+     * Runs the callback while the "photos" extension registers the file meta data.
+     *
+     * @param array<string, array<string, mixed>> $fields
+     */
+    protected function fileSchema( array $fields, \Closure $fn ) : void
+    {
+        \Aimeos\Cms\Schema::source( fn() => ['photos' => ['file' => $fields]] );
+
+        try {
+            $fn();
+        } finally {
+            \Aimeos\Cms\Schema::source( null );
+        }
     }
 
 

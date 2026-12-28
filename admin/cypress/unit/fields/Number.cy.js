@@ -86,4 +86,27 @@ describe('Number', () => {
     cy.mount(Number, { props: { config: { required: true }, modelValue: 5 } })
     cy.get('.v-field__clearable').should('not.exist')
   })
+
+  it('reports invalid values without changing them if strict', () => {
+    const cases = [
+      [6400, { max: 3200 }, true],
+      [-1, { min: 0 }, true],
+      [7, { min: 0, step: 5 }, true],
+      [5, { min: 1, step: 5 }, true],
+      [1.5, {}, true],
+      [6, { min: 1, step: 5 }, false],
+      [3.3, { min: 0.5, max: 5, step: 0.1 }, false],
+      [48.137154, { min: -90, max: 90, step: 0.000001 }, false]
+    ]
+
+    cases.forEach(([modelValue, config, error]) => {
+      const onUpdate = cy.spy()
+
+      cy.mount(Number, { props: { modelValue, config: { ...config, strict: true }, 'onUpdate:modelValue': onUpdate } })
+      cy.get('.v-input--error').should(error ? 'exist' : 'not.exist')
+      cy.get('input').focus().should('have.value', String(modelValue)).blur().then(() => {
+        onUpdate.args.forEach(([value]) => expect(value).to.equal(modelValue))
+      })
+    })
+  })
 })

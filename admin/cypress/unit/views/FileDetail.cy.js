@@ -916,4 +916,17 @@ describe('FileDetail', () => {
       })
     })
   })
+
+  it('passes the file data as context to the AI text generation', () => {
+    mountDetail({}, { description: { en: 'A lake' }, meta: { 'photos::camera': 'Canon' } }).then(() => {
+      const context = Cypress.vueWrapper.findComponent(FileDetail).vm.writeContext()
+
+      expect(JSON.parse(context.replace('file data as JSON: ', ''))).to.deep.equal({
+        name: 'photo.jpg',
+        mime: 'image/jpeg',
+        description: { en: 'A lake' },
+        meta: { 'photos::camera': 'Canon' }
+      })
+    })
+  })
 })

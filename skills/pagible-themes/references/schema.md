@@ -15,7 +15,8 @@ A `schema.json` describes the element types an application or theme adds. The bu
     },
     "content": { "promo": { ... } },
     "meta": { ... },
-    "config": { "theme": { ... }, "restaurant": { ... } }
+    "config": { "theme": { ... }, "restaurant": { ... } },
+    "file": { "taken": { "type": "number", "step": 1, "label": "Taken" } }
 }
 ```
 
@@ -26,6 +27,7 @@ A `schema.json` describes the element types an application or theme adds. The bu
 | `content` | Content elements editors add to page sections |
 | `meta` | Elements in the page's Meta tab (SEO, social media, robots) |
 | `config` | Elements in the page's Config tab. They are inherited by subpages, so read them with `cmsconfig($page, '<type>.data.<field>')` |
+| `file` | Additional public meta data of files as field definitions without `fields` level, stored as `<name>::<key>` in the `meta` of the file. Supports `color`, `date`, `markdown`, `number`, `plaintext`, `select`, `string`, `switch`, `text` and `url`; `focus` and `size` are built in |
 
 Section names are rendered by the page type layout (`$content['main']`, `$content['footer']`). Adding a section requires a layout override that renders it, see [theme-package.md](theme-package.md#page-type-layouts).
 
