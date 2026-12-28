@@ -2373,6 +2373,9 @@ class ImportTest extends TestAbstract
             ['uid' => 13, 'source_path' => '/shared/', 'source_host' => 'example.com', 'target' => 'https://example.org/host'],
             ['uid' => 14, 'source_path' => '/current', 'target' => 't3://page?uid=current'],
             ['uid' => 15, 'source_path' => '/www-port', 'source_host' => 'WWW.Example.com:443', 'target' => 'https://example.org/www'],
+            ['uid' => 16, 'source_path' => '/foreign', 'target' => '//evil.example/a'],
+            ['uid' => 17, 'source_path' => '/backslash', 'target' => '/\\evil.example/a'],
+            ['uid' => 18, 'source_path' => '/local', 'target' => '/some/page?a=1#b'],
         ] as $row ) { DB::connection( 'typo3' )->table( 'sys_redirect' )->insert( $row ); }
 
         // the dry run lists the redirects without resolving their targets
@@ -2406,7 +2409,17 @@ class ImportTest extends TestAbstract
         $this->assertStringContainsString( "Skipped redirect [4]: example.net/other (host isn't imported)", $output );
         $this->assertStringContainsString( 'Skipped redirect: /contact (example.com, URL is used by another page)', $output );
         $this->assertStringContainsString( 'Skipped redirect [8]: /missing (target "t3://page?uid=999" can\'t be resolved)', $output );
-        $this->assertStringContainsString( 'Redirects: 6 imported', $output );
+        $this->assertStringContainsString( 'Redirects: 7 imported', $output );
+
+        // paths which browsers open as URLs of other hosts aren't imported
+        foreach( ['foreign', 'backslash'] as $path )
+        {
+            $this->assertStringContainsString( "/{$path} (target", $output );
+            $this->assertNull( PageView::where( 'path', $path )->first(), $path );
+        }
+
+        $this->assertSame( '/some/page?a=1#b', PageView::where( 'domain', 'example.com' )->where( 'path', 'local' )->firstOrFail()->to );
+
         // source hosts with "www." and port are the ones of the imported domain
         $this->assertSame( 'https://example.org/www', PageView::where( 'domain', 'example.com' )->where( 'path', 'www-port' )->firstOrFail()->to );
 
