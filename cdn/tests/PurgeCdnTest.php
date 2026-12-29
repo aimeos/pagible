@@ -12,7 +12,12 @@ use Aimeos\Cms\Events\Observed;
 use Aimeos\Cms\Jobs\PurgeCdn;
 use FOS\HttpCache\Exception\ExceptionCollection;
 use FOS\HttpCache\Exception\UnsupportedProxyOperationException;
+use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Promise\FulfilledPromise;
+use GuzzleHttp\Promise\Promise;
 use GuzzleHttp\Psr7\Response;
+use Http\Adapter\Guzzle7\Client;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -175,12 +180,12 @@ class PurgeCdnTest extends CdnTestCase
         config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'queries' => true]]] );
         $this->http( new Response( 200 ), new Response( 200 ) );
 
-        ( new PurgeCdn( 'varnish', ['https://example.com:443/über', 'https://example.com/my file', 'http://example.com:8080/%C3%A4'] ) )->handle();
+        ( new PurgeCdn( 'varnish', ['https://example.com:443/über', 'https://example.com/my file', 'https://example.com/a|b', 'http://example.com:8080/%C3%A4'] ) )->handle();
 
         // Same URLs and hosts like in the requests of the visitors
         $headers = array_map( fn( $entry ) => [$entry['request']->getHeaderLine( 'X-Host' ), $entry['request']->getHeaderLine( 'X-Url' )], $this->history );
         $this->assertSame( [
-            ['^(example\.com)$', '^(/%C3%BCber|/my%20file)(\?|$)'],
+            ['^(example\.com)$', '^(/%C3%BCber|/my%20file|/a(\||%7C)b)(\?|$)'],
             ['^(example\.com\:8080)$', '^(/%C3%A4)(\?|$)'],
         ], $headers );
     }
@@ -267,10 +272,81 @@ class PurgeCdnTest extends CdnTestCase
     public function testJobRefreshPurgeError() : void
     {
         config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]]] );
-        $this->http( new Response( 500 ) );
+        $this->http( new Response( 405 ), new Response( 200 ) );
 
-        $this->expectException( ExceptionCollection::class );
-        ( new PurgeCdn( 'varnish', ['https://example.com/a'] ) )->handle();
+        // Refreshing could return the outdated content from the cache
+        try {
+            ( new PurgeCdn( 'varnish', ['https://example.com/a'] ) )->handle();
+            $this->fail( 'Rejected purges must fail' );
+        } catch( ExceptionCollection ) {
+            $this->assertCount( 1, $this->history );
+        }
+    }
+
+
+    public function testJobRefreshNext() : void
+    {
+        config( ['queue.default' => 'database', 'cms.cdn.clients.varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]] );
+        Bus::fake();
+
+        $queued = [];
+        $this->app->instance( 'cms.cdn.http', new Client( new GuzzleClient( ['handler' => function( $request ) use ( &$queued ) {
+            $queued[$request->getMethod()] = Bus::dispatched( PurgeCdn::class )->count();
+            return new FulfilledPromise( new Response( 200 ) );
+        }] ) ) );
+
+        $job = ( new PurgeCdn( 'varnish', ['https://example.com/a'] ) )->withFakeQueueInteractions();
+        $job->next = [new PurgeCdn( 'cloudflare', ['https://example.com/a'] )];
+        $job->handle();
+
+        // Slow pages must not prevent purging the outer client
+        $this->assertSame( ['PURGE' => 0, 'GET' => 1], $queued );
+    }
+
+
+    public function testJobRefreshTime() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1', '10.0.0.2', '10.0.0.3'], 'refresh' => true]]] );
+
+        $count = 0;
+        $this->app->instance( 'cms.cdn.http', new Client( new GuzzleClient( ['handler' => function( $request ) use ( &$count ) {
+            if( $request->getMethod() === 'GET' && ++$count === Cdn::CHUNK_SMALL ) {
+                $this->travel( 30 )->seconds();
+            }
+
+            return new FulfilledPromise( new Response( 200 ) );
+        }] ) ) );
+
+        ( new PurgeCdn( 'varnish', array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL ) ) ) )->handle();
+
+        // The remaining batches would exceed the time limit of the worker
+        $this->assertSame( Cdn::CHUNK_SMALL, $count );
+    }
+
+
+    public function testJobRefreshServers() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1', '10.0.0.2', '10.0.0.3'], 'refresh' => true]]] );
+
+        $open = $max = $count = 0;
+        $this->app->instance( 'cms.cdn.http', new Client( new GuzzleClient( ['handler' => function( $request ) use ( &$count, &$max, &$open ) {
+            if( $request->getMethod() === 'GET' ) {
+                $count++;
+                $max = max( $max, ++$open );
+            }
+
+            $promise = new Promise( function() use ( &$promise, &$open, $request ) {
+                $open -= $request->getMethod() === 'GET' ? 1 : 0;
+                $promise->resolve( new Response( 200 ) );
+            } );
+
+            return $promise;
+        }] ) ) );
+
+        ( new PurgeCdn( 'varnish', array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL ) ) ) )->handle();
+
+        // All servers fetch all pages, but not at the same time
+        $this->assertSame( [Cdn::CHUNK_SMALL * 3, Cdn::CHUNK_SMALL], [$count, $max] );
     }
 
 
@@ -328,5 +404,24 @@ class PurgeCdnTest extends CdnTestCase
         ( new PurgeCdn( 'cloudflare', ['https://example.com/a'] ) )->handle();
 
         $this->assertSame( [10, 60, 300, 900], ( new PurgeCdn( 'cloudflare', [] ) )->backoff() );
+    }
+
+
+    public function testNginxPurgeLocation() : void
+    {
+        $config = ['driver' => 'nginx', 'servers' => ['10.0.0.1'], 'options' => ['purge_location' => '/purge']];
+        $paths = ['', '?page=2', '/', '/e', '/exam', '/about', '/blog/a?page=2'];
+        $this->http( ...array_map( fn() => new Response( 200 ), $paths ) );
+
+        foreach( $paths as $path ) {
+            Cdn::invalidator( $config )->invalidatePath( 'https://example.com' . $path )->flush();
+        }
+
+        foreach( $paths as $idx => $path )
+        {
+            $request = $this->history[$idx]['request'];
+            $this->assertSame( 'http://10.0.0.1/purge/' . ltrim( $path, '/' ), (string) $request->getUri() );
+            $this->assertSame( 'example.com', $request->getHeaderLine( 'Host' ) );
+        }
     }
 }

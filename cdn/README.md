@@ -65,7 +65,10 @@ Adding `'refresh' => true` to a client fetches the URLs again after purging them
 doesn't wait for the page to be rendered. This requires a driver supporting refreshes (Fastly, Nginx,
 Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs are banned and refreshed. Each queue worker requests up to 30
 pages in parallel, so your server must be able to handle that many requests. The URLs are
-purged first, so deleted or protected pages are removed even if they can't be fetched again.
+purged first, so deleted or protected pages are removed even if they can't be fetched again. Therefore,
+the servers must also accept `PURGE` requests, for Nginx this requires a module like `ngx_cache_purge`.
+After 30 seconds, the remaining pages are rendered by their next visitors instead. If your pages are slow, the
+time limit of the queue workers (60 seconds by default) must be higher than these 30 seconds plus `CMS_CDN_TIMEOUT`.
 
 Run `php artisan cms:cdn:check` after deploying to check the configuration of all clients without
 sending requests. With `--send`, it also purges the test URL `/cms-cdn-check` of each client, which
@@ -253,6 +256,10 @@ public files to `hosts`. Configure the CDN to ignore query strings for pages or 
 for Varnish. Otherwise, remove the copies after protecting pages, e.g. with `cms:cdn:purge prefix:/members`
 (Cloudflare and Varnish only) or `cms:cdn:purge --all`. Don't add a slash at the end, otherwise the copies of
 `/members` itself remain. This also purges pages like `/members-area`.
+
+Fastly only marks purged content as outdated by default and can still serve it while your server fails or during
+the `stale` seconds. Use `CMS_CDN_FASTLY_SOFT=false` to remove it at once. Nginx must support `PURGE` requests to
+remove protected pages, refreshing them isn't enough.
 
 ## Failures
 
