@@ -180,7 +180,7 @@ class PurgeCdnTest extends CdnTestCase
     public function testNginxPurgeLocation() : void
     {
         $config = ['driver' => 'nginx', 'servers' => ['10.0.0.1'], 'options' => ['purge_location' => '/purge']];
-        $paths = ['/', '/e', '/exam', '/about', '/blog/a?page=2'];
+        $paths = ['', '?page=2', '/', '/e', '/exam', '/about', '/blog/a?page=2'];
         $this->http( ...array_map( fn() => new Response( 200 ), $paths ) );
 
         foreach( $paths as $path ) {
@@ -190,7 +190,7 @@ class PurgeCdnTest extends CdnTestCase
         foreach( $paths as $idx => $path )
         {
             $request = $this->history[$idx]['request'];
-            $this->assertSame( 'http://10.0.0.1/purge' . $path, (string) $request->getUri() );
+            $this->assertSame( 'http://10.0.0.1/purge/' . ltrim( $path, '/' ), (string) $request->getUri() );
             $this->assertSame( 'example.com', $request->getHeaderLine( 'Host' ) );
         }
     }
