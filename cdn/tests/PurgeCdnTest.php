@@ -175,4 +175,23 @@ class PurgeCdnTest extends CdnTestCase
 
         $this->assertSame( [10, 60, 300, 900], ( new PurgeCdn( 'cloudflare', [] ) )->backoff() );
     }
+
+
+    public function testNginxPurgeLocation() : void
+    {
+        $config = ['driver' => 'nginx', 'servers' => ['10.0.0.1'], 'options' => ['purge_location' => '/purge']];
+        $paths = ['/', '/e', '/exam', '/about', '/blog/a?page=2'];
+        $this->http( ...array_map( fn() => new Response( 200 ), $paths ) );
+
+        foreach( $paths as $path ) {
+            Cdn::invalidator( $config )->invalidatePath( 'https://example.com' . $path )->flush();
+        }
+
+        foreach( $paths as $idx => $path )
+        {
+            $request = $this->history[$idx]['request'];
+            $this->assertSame( 'http://10.0.0.1/purge' . $path, (string) $request->getUri() );
+            $this->assertSame( 'example.com', $request->getHeaderLine( 'Host' ) );
+        }
+    }
 }

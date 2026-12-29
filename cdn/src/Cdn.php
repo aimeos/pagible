@@ -14,6 +14,7 @@ use FOS\HttpCache\ProxyClient\HttpDispatcher;
 use FOS\HttpCache\ProxyClient\HttpProxyClient;
 use FOS\HttpCache\ProxyClient\Invalidation\ClearCapable;
 use FOS\HttpCache\ProxyClient\Invalidation\PurgeCapable;
+use FOS\HttpCache\ProxyClient\Nginx as ProxyNginx;
 use Http\Adapter\Guzzle7\Client;
 use Http\Client\Common\Plugin\ErrorPlugin;
 use Http\Client\Common\PluginClient;
@@ -84,7 +85,7 @@ class Cdn
             throw new \InvalidArgumentException( sprintf( 'Unknown CDN driver "%s"', $driver ) );
         }
 
-        return $class;
+        return $class === ProxyNginx::class ? Nginx::class : $class;
     }
 
 
