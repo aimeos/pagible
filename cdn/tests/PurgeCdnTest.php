@@ -11,11 +11,13 @@ use Aimeos\Cms\Cdn;
 use Aimeos\Cms\Events\Observed;
 use Aimeos\Cms\Jobs\PurgeCdn;
 use FOS\HttpCache\Exception\ExceptionCollection;
+use FOS\HttpCache\Exception\UnsupportedProxyOperationException;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 
 
 class PurgeCdnTest extends CdnTestCase
@@ -53,20 +55,164 @@ class PurgeCdnTest extends CdnTestCase
     }
 
 
+    public function testJobPrefixesUnsupported() : void
+    {
+        config( ['cms.cdn.clients' => ['nginx' => ['driver' => 'nginx', 'servers' => ['10.0.0.1']]]] );
+
+        $queued = \Mockery::mock( \Illuminate\Contracts\Queue\Job::class );
+        $queued->shouldReceive( 'fail' )->once()->with( \Mockery::type( UnsupportedProxyOperationException::class ) );
+
+        // Retrying doesn't help, so the job fails at once
+        $job = new PurgeCdn( 'nginx', [Cdn::PREFIX . 'https://example.com/a/'] );
+        $job->setJob( $queued );
+        $job->handle();
+    }
+
+
+    public function testJobPrefixesVarnish() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1']]]] );
+        $this->http( new Response( 200 ), new Response( 200 ) );
+
+        ( new PurgeCdn( 'varnish', [
+            Cdn::PREFIX . 'https://example.com/a.b/', Cdn::PREFIX . 'https://other.com', Cdn::PREFIX . 'https://example.com/c/'
+        ] ) )->handle();
+
+        // One request per host
+        $this->assertCount( 2, $this->history );
+        $ban = $this->history[0]['request'];
+        $this->assertSame( 'BAN', $ban->getMethod() );
+        $this->assertSame( '^(/a\.b/|/c/)', $ban->getHeaderLine( 'X-Url' ) );
+        $this->assertSame( '^(example\.com)$', $ban->getHeaderLine( 'X-Host' ) );
+        $this->assertSame( '^(/)', $this->history[1]['request']->getHeaderLine( 'X-Url' ) );
+        $this->assertSame( '^(other\.com)$', $this->history[1]['request']->getHeaderLine( 'X-Host' ) );
+    }
+
+
+    public function testJobPrefixesEncoding() : void
+    {
+        $this->http( new Response( 200 ) );
+
+        ( new PurgeCdn( 'cloudflare', [Cdn::PREFIX . 'https://example.com:443/über/'] ) )->handle();
+
+        $this->assertSame( ['prefixes' => ['example.com/%C3%BCber/']], json_decode( (string) $this->history[0]['request']->getBody(), true ) );
+    }
+
+
+    public function testJobNext() : void
+    {
+        Queue::fake();
+        $this->http( new Response( 200 ), new Response( 500 ) );
+
+        $job = new PurgeCdn( 'cloudflare', ['https://example.com/a'] );
+        $job->next = [new PurgeCdn( 'outer', ['https://example.com/a'] )];
+        $job->setJob( \Mockery::mock( \Illuminate\Contracts\Queue\Job::class ) );
+        $job->handle();
+
+        Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) => $job->client === 'outer' );
+
+        try {
+            $job->handle();
+        } catch( ExceptionCollection ) {
+        }
+
+        // Outer clients would fetch the outdated content again if purging failed
+        Queue::assertPushed( PurgeCdn::class, 1 );
+    }
+
+
+    public function testJobRequestError() : void
+    {
+        $this->http( new Response( 500 ) );
+
+        $queued = \Mockery::mock( \Illuminate\Contracts\Queue\Job::class );
+        $queued->shouldNotReceive( 'fail' );
+
+        $job = new PurgeCdn( 'cloudflare', ['https://example.com/a'] );
+        $job->setJob( $queued );
+
+        // Thrown errors are retried by the queue
+        $this->expectException( ExceptionCollection::class );
+        $job->handle();
+    }
+
+
+    public function testJobWildcards() : void
+    {
+        $this->http( new Response( 200 ) );
+
+        Route::get( '{path?}', fn() => '' )->where( 'path', '.*' )->name( 'cms.page' );
+
+        // Editors can use wildcards in page paths, which must not remove the content below
+        ( new PurgeCdn( 'cloudflare', [Cdn::page( 'blog/*' )] ) )->handle();
+
+        $this->assertCount( 1, $this->history );
+        $this->assertSame( ['files' => ['https://example.com/blog/*']], json_decode( (string) $this->history[0]['request']->getBody(), true ) );
+    }
+
+
     public function testJobQueries() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'queries' => true]]] );
+        $this->http( new Response( 200 ) );
+
+        ( new PurgeCdn( 'varnish', ['https://example.com/a.b', 'https://example.com/c?page=2'] ) )->handle();
+
+        $this->assertCount( 1, $this->history );
+        $ban = $this->history[0]['request'];
+        $this->assertSame( 'BAN', $ban->getMethod() );
+        $this->assertSame( '^(/a\.b|/c\?page\=2)(\?|$)', $ban->getHeaderLine( 'X-Url' ) );
+        $this->assertSame( '^(example\.com)$', $ban->getHeaderLine( 'X-Host' ) );
+
+        // URLs with query strings are only banned themselves
+        $matches = preg_grep( '#' . $ban->getHeaderLine( 'X-Url' ) . '#', ['/a.b', '/a.b?x=1', '/a.b/c', '/c', '/c?page=2', '/c?page=20'] );
+        $this->assertSame( ['/a.b', '/a.b?x=1', '/c?page=2'], array_values( $matches ) );
+    }
+
+
+    public function testJobQueriesEncoding() : void
     {
         config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'queries' => true]]] );
         $this->http( new Response( 200 ), new Response( 200 ) );
 
-        ( new PurgeCdn( 'varnish', ['https://example.com/a.b', 'https://example.com/c?page=2'] ) )->handle();
+        ( new PurgeCdn( 'varnish', ['https://example.com:443/über', 'https://example.com/my file', 'http://example.com:8080/%C3%A4'] ) )->handle();
 
-        $this->assertCount( 2, $this->history );
-        $ban = $this->history[0]['request'];
-        $this->assertSame( 'BAN', $ban->getMethod() );
-        $this->assertSame( '^/a\.b(\?|$)', $ban->getHeaderLine( 'X-Url' ) );
-        $this->assertSame( '^(example\.com)$', $ban->getHeaderLine( 'X-Host' ) );
-        $this->assertSame( 'PURGE', $this->history[1]['request']->getMethod() );
-        $this->assertSame( 'http://10.0.0.1/c?page=2', (string) $this->history[1]['request']->getUri() );
+        // Same URLs and hosts like in the requests of the visitors
+        $headers = array_map( fn( $entry ) => [$entry['request']->getHeaderLine( 'X-Host' ), $entry['request']->getHeaderLine( 'X-Url' )], $this->history );
+        $this->assertSame( [
+            ['^(example\.com)$', '^(/%C3%BCber|/my%20file)(\?|$)'],
+            ['^(example\.com\:8080)$', '^(/%C3%A4)(\?|$)'],
+        ], $headers );
+    }
+
+
+    public function testJobQueriesBaseUri() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'base_uri' => 'https://example.com', 'queries' => true]]] );
+        $this->http( new Response( 200 ), new Response( 200 ) );
+
+        ( new PurgeCdn( 'varnish', ['/a', 'https://example.com/b'] ) )->handle();
+
+        $this->assertSame( ['PURGE', 'BAN'], array_map( fn( $entry ) => $entry['request']->getMethod(), $this->history ) );
+        $this->assertSame( 'example.com', $this->history[0]['request']->getHeaderLine( 'Host' ) );
+    }
+
+
+    public function testJobQueriesLength() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'queries' => true]]] );
+        $this->http( ...array_fill( 0, 10, new Response( 200 ) ) );
+
+        $paths = array_map( fn( $num ) => '/' . str_repeat( 'a', 1000 ) . $num, range( 1, 10 ) );
+        ( new PurgeCdn( 'varnish', array_map( fn( $path ) => 'https://example.com' . $path, $paths ) ) )->handle();
+
+        $bans = array_map( fn( $entry ) => $entry['request']->getHeaderLine( 'X-Url' ), $this->history );
+        $this->assertCount( 4, $bans );
+        $this->assertLessThan( 8000, max( array_map( strlen( ... ), $bans ) ) );
+
+        foreach( $paths as $path ) {
+            $this->assertCount( 1, array_filter( $bans, fn( $ban ) => preg_match( '#' . $ban . '#', $path . '?page=2' ) ) );
+        }
     }
 
 
@@ -97,13 +243,34 @@ class PurgeCdnTest extends CdnTestCase
     public function testJobRefresh() : void
     {
         config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]]] );
-        $this->http( new Response( 200 ) );
+        $this->http( new Response( 200 ), new Response( 200 ) );
 
         ( new PurgeCdn( 'varnish', ['https://example.com/a'] ) )->handle();
 
-        $this->assertCount( 1, $this->history );
-        $this->assertSame( 'GET', $this->history[0]['request']->getMethod() );
-        $this->assertSame( 'no-cache', $this->history[0]['request']->getHeaderLine( 'Cache-Control' ) );
+        $this->assertSame( ['PURGE', 'GET'], array_map( fn( $entry ) => $entry['request']->getMethod(), $this->history ) );
+        $this->assertSame( 'no-cache', $this->history[1]['request']->getHeaderLine( 'Cache-Control' ) );
+    }
+
+
+    public function testJobRefreshError() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]]] );
+        $this->http( new Response( 200 ), new Response( 200 ), new Response( 404 ), new Response( 302 ) );
+
+        // Deleted or protected pages can't be refreshed, so all are purged before
+        ( new PurgeCdn( 'varnish', ['https://example.com/deleted', 'https://example.com/protected'] ) )->handle();
+
+        $this->assertSame( ['PURGE', 'PURGE', 'GET', 'GET'], array_map( fn( $entry ) => $entry['request']->getMethod(), $this->history ) );
+    }
+
+
+    public function testJobRefreshPurgeError() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]]] );
+        $this->http( new Response( 500 ) );
+
+        $this->expectException( ExceptionCollection::class );
+        ( new PurgeCdn( 'varnish', ['https://example.com/a'] ) )->handle();
     }
 
 

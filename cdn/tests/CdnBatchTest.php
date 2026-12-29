@@ -74,7 +74,7 @@ class CdnBatchTest extends CdnTestCase
 
         // Too many URLs are purged at once including the collected ones instead of keeping them in the cache
         Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) => $job->delay === 10 && $job->urls[0] === 'https://example.com/a' );
-        Queue::assertPushed( PurgeCdn::class, (int) ceil( ( CdnBatch::MAX + 1 ) / Cdn::CHUNK ) );
+        Queue::assertPushed( PurgeCdn::class, (int) ceil( ( CdnBatch::MAX + 1 ) / Cdn::CHUNK_SMALL ) );
         $this->assertNull( Cache::get( CdnBatch::KEY ) );
     }
 
@@ -97,7 +97,7 @@ class CdnBatchTest extends CdnTestCase
 
     public function testFlushRetry() : void
     {
-        config( ['cms.cdn.delay' => 10, 'cms.cdn.limit' => 1, 'cms.cdn.clients.cloudflare.driver' => 'unknown'] );
+        config( ['cms.cdn.delay' => 10, 'cms.cdn.clients.cloudflare.servers' => [new \stdClass]] );
         Queue::fake();
 
         Cdn::purge( ['https://example.com/a', 'https://example.com/b'] );
@@ -105,12 +105,12 @@ class CdnBatchTest extends CdnTestCase
         try {
             ( new FlushCdn() )->handle();
             $this->fail( 'Queueing the purges must fail' );
-        } catch( \InvalidArgumentException ) {
+        } catch( \Error ) {
         }
 
         // URLs collected meanwhile are kept separately and the moved URLs are queued again by the retry
         Cdn::purge( ['https://example.com/c'] );
-        config( ['cms.cdn.clients.cloudflare.driver' => 'cloudflare', 'cms.cdn.limit' => 0] );
+        config( ['cms.cdn.clients.cloudflare.servers' => ['https://api.cloudflare.com']] );
         ( new FlushCdn() )->handle();
 
         Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) =>

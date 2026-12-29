@@ -33,6 +33,7 @@ class CheckCdn extends Command
         }
 
         $failed = false;
+        $stacks = Cdn::stacks( $clients );
 
         foreach( $clients as $name => $config )
         {
@@ -50,6 +51,10 @@ class CheckCdn extends Command
 
                 if( is_string( $after = $config['after'] ?? null ) && Cdn::inner( $config, $clients ) === null ) {
                     $warnings[] = sprintf( '"after" uses the unknown client "%s", it is purged independently', $after );
+                }
+
+                if( Cdn::inner( $config, $clients ) !== null && $stacks[$name] === $name ) {
+                    $warnings[] = '"after" leads back to the client itself, it is purged independently';
                 }
 
                 // Only the purge requests show if the credentials and servers work

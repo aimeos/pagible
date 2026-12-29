@@ -75,11 +75,47 @@ class CdnTest extends CdnTestCase
     }
 
 
-    public function testPurgeChain() : void
+    public function testPurgeChunks() : void
     {
-        config( ['cms.cdn.clients' => [
-            'cloudflare' => ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1'], 'after' => 'varnish'],
-            'varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1']],
+        Queue::fake();
+
+        $urls = array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL + 1 ) );
+        Cdn::purge( ['prefix:https://example.com/a/', ...$urls] );
+
+        // URLs and prefixes need different requests, so they are never mixed
+        $this->assertSame(
+            [array_slice( $urls, 0, Cdn::CHUNK_SMALL ), array_slice( $urls, Cdn::CHUNK_SMALL ), ['prefix:https://example.com/a/']],
+            Queue::pushed( PurgeCdn::class )->map( fn( PurgeCdn $job ) => $job->urls )->all()
+        );
+    }
+
+
+    public function testPurgeChunksOthers() : void
+    {
+        config( ['cms.cdn.limit' => 0, 'cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1']]]] );
+        Queue::fake();
+
+        Cdn::purge( array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK + 1 ) ) );
+
+        Queue::assertPushed( PurgeCdn::class, 2 );
+    }
+
+
+    public function testPurgeChunksRefresh() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1'], 'refresh' => true]]] );
+        Queue::fake();
+
+        Cdn::purge( array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL + 1 ) ) );
+
+        // The pages are rendered again, so only a few are requested in parallel
+        Queue::assertPushed( PurgeCdn::class, 2 );
+    }
+
+
+    public function testPurgeStack() : void
+    {
+        config( ['cms.cdn.clients' => $this->stack( ['delay' => 10], ['delay' => 30] ) + [
             'fastly' => ['driver' => 'fastly', 'servers' => ['https://api.fastly.com'], 'options' => ['authentication_token' => 'a', 'service_identifier' => 's']],
         ]] );
         Queue::fake();
@@ -87,11 +123,128 @@ class CdnTest extends CdnTestCase
         Cdn::purge( ['https://example.com/a'] );
 
         // The outer cache is purged after the inner cache it fetches the content from, independent clients at once
-        Queue::assertPushed( PurgeCdn::class, 2 );
-        Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) => $job->client === 'varnish'
-            && count( $job->chained ) === 1 && unserialize( $job->chained[0] )->client === 'cloudflare'
+        [$varnish, $fastly] = Queue::pushed( PurgeCdn::class )->sortByDesc( 'client' )->values()->all();
+        $this->assertSame( ['varnish', 'fastly'], [$varnish->client, $fastly->client] );
+        $this->assertSame( ['cloudflare'], array_column( $varnish->next, 'client' ) );
+        $this->assertSame( [], $fastly->next );
+
+        // The outer client only waits for the rest of its delay
+        $this->assertSame( [10, 20], [$varnish->delay, $varnish->next[0]->delay] );
+    }
+
+
+    public function testPurgeStackBatches() : void
+    {
+        config( ['cms.cdn.clients' => $this->stack()] );
+        Queue::fake();
+
+        $urls = array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL + 1 ) );
+        Cdn::purge( ['prefix:https://example.com/a/', ...$urls] );
+
+        // Batches and prefixes don't depend on each other
+        $jobs = Queue::pushed( PurgeCdn::class );
+        $this->assertSame( [Cdn::CHUNK_SMALL, 1, 1], $jobs->map( fn( $job ) => count( $job->urls ) )->all() );
+        $jobs->each( fn( $job ) => $this->assertSame( [$job->urls], array_column( $job->next, 'urls' ) ) );
+    }
+
+
+    public function testPurgeStackCycle() : void
+    {
+        $url = ['https://example.com/a'];
+        $clients = ['a' => ['after' => 'b'], 'b' => ['after' => 'a'], 'behind' => ['after' => 'a'], 'other' => []];
+
+        // Independent of the number of clients
+        foreach( [$clients, $clients + ['another' => []]] as $list )
+        {
+            $jobs = Cdn::jobs( $list, $url );
+            $this->assertSame( array_values( array_diff( array_keys( $list ), ['behind'] ) ), array_column( $jobs, 'client' ) );
+            $this->assertSame( ['behind'], array_column( array_column( $jobs, 'next', 'client' )['a'], 'client' ) );
+        }
+    }
+
+
+    public function testPurgeStackUnique() : void
+    {
+        $clients = $this->stack( ['hosts' => ['one.test']] );
+
+        $first = Cdn::jobs( $clients, ['https://one.test/a', 'https://two.test/b'] )[0];
+        $second = Cdn::jobs( $clients, ['https://one.test/a', 'https://two.test/c'] )[0];
+        $equal = Cdn::jobs( $clients, ['https://one.test/a', 'https://two.test/c'] )[0];
+
+        // Skipping the second one would drop the purge of the outer client
+        $this->assertSame( $first->urls, $second->urls );
+        $this->assertNotSame( $first->uniqueId(), $second->uniqueId() );
+        $this->assertSame( $second->uniqueId(), $equal->uniqueId() );
+    }
+
+
+    public function testPurgeLimitDriver() : void
+    {
+        config( ['cms.cdn.limit' => 1, 'cms.cdn.clients.proxy' => ['driver' => 'varnsh', 'servers' => ['10.0.0.1']]] );
+        Queue::fake();
+
+        Cdn::purge( ['https://example.com/a', 'https://example.com/b'] );
+
+        // Only the jobs of the client with the unknown driver fail
+        $this->assertSame( ['cloudflare' => [Cdn::ALL], 'proxy' => ['https://example.com/a', 'https://example.com/b']],
+            Queue::pushed( PurgeCdn::class )->pluck( 'urls', 'client' )->all()
         );
-        Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) => $job->client === 'fastly' && $job->chained === [] );
+    }
+
+
+    public function testPurgeStackHosts() : void
+    {
+        $clients = $this->stack( [], ['hosts' => ['one.test']] );
+        $clients['two'] = ['hosts' => ['two.test']] + $clients['cloudflare'];
+
+        $jobs = Cdn::jobs( $clients, ['https://one.test/a', 'https://two.test/b'] );
+
+        // Clients using the same inner cache don't depend on each other
+        $this->assertCount( 1, $jobs );
+        $this->assertSame( ['https://one.test/a', 'https://two.test/b'], $jobs[0]->urls );
+        $this->assertSame( ['cloudflare' => ['https://one.test/a'], 'two' => ['https://two.test/b']], array_column( $jobs[0]->next, 'urls', 'client' ) );
+    }
+
+
+    public function testPurgeStackLimit() : void
+    {
+        config( ['cms.cdn.limit' => 1] );
+        $urls = ['https://example.com/a', 'https://example.com/b'];
+        Queue::fake();
+
+        // Varnish can't remove all content and the outer client would fetch the outdated content again
+        config( ['cms.cdn.clients' => $this->stack()] );
+        Cdn::purge( $urls );
+
+        config( ['cms.cdn.clients' => $this->stack( ['driver' => 'symfony'] )] );
+        Cdn::purge( $urls );
+
+        $this->assertSame( [$urls, [Cdn::ALL]], Queue::pushed( PurgeCdn::class )->pluck( 'urls' )->all() );
+        $this->assertSame( [$urls, [Cdn::ALL]], Queue::pushed( PurgeCdn::class )->map( fn( $job ) => $job->next[0]->urls )->all() );
+    }
+
+
+    public function testPurgeStackNames() : void
+    {
+        $clients = ['varnish' => ['driver' => 'varnish'], 'fastly' => ['driver' => 'fastly', 'after' => 'varnish'], 'cloudflare' => ['driver' => 'cloudflare', 'after' => 'fastly']];
+
+        $jobs = Cdn::jobs( $clients, ['https://example.com/a'], ['varnish', 'cloudflare'] );
+
+        // The order is kept if a client between is left out
+        $this->assertSame( ['varnish'], array_column( $jobs, 'client' ) );
+        $this->assertSame( ['cloudflare'], array_column( $jobs[0]->next, 'client' ) );
+        $this->assertSame( ['cloudflare'], array_column( Cdn::jobs( $clients, ['https://example.com/a'], ['cloudflare'] ), 'client' ) );
+    }
+
+
+    public function testPurgeStackServers() : void
+    {
+        $clients = $this->stack( ['servers' => ['10.0.0.1', '10.0.0.2']] );
+
+        // The outer client must wait for all servers
+        $jobs = Cdn::jobs( $clients, ['https://example.com/a'] );
+        $this->assertCount( 1, $jobs );
+        $this->assertNull( $jobs[0]->server );
     }
 
 
@@ -127,7 +280,8 @@ class CdnTest extends CdnTestCase
 
         $stacks = Cdn::stacks( $clients );
 
-        $this->assertSame( ['varnish', 'other', 'proxy', 'cdn'], array_slice( array_keys( $stacks ), 0, 4 ) );
+        // Inner clients are first
+        $this->assertSame( ['varnish', 'other', 'loop1', 'loop2', 'proxy', 'cdn'], array_keys( $stacks ) );
         $this->assertSame( ['varnish', 'varnish', 'varnish', 'other'], [$stacks['cdn'], $stacks['proxy'], $stacks['varnish'], $stacks['other']] );
         $this->assertNotSame( $stacks['loop1'], $stacks['loop2'] );
     }
@@ -252,5 +406,19 @@ class CdnTest extends CdnTestCase
         $this->expectException( UnsupportedProxyOperationException::class );
         $this->http();
         Cdn::invalidator( $config )->clearCache();
+    }
+
+
+    /**
+     * @param array<string, mixed> $inner Additional settings of the inner client
+     * @param array<string, mixed> $outer Additional settings of the outer client
+     * @return array<string, array<string, mixed>> Client configurations
+     */
+    private function stack( array $inner = [], array $outer = [] ) : array
+    {
+        return [
+            'varnish' => $inner + ['driver' => 'varnish', 'servers' => ['10.0.0.1']],
+            'cloudflare' => ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1'], 'after' => 'varnish'] + $outer,
+        ];
     }
 }

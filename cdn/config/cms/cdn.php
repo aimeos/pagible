@@ -84,7 +84,7 @@ return [
     | strings instead of purging them, which requires a driver supporting
     | bans like "varnish" and ban support in its configuration.
     |
-    | The optional "refresh" setting fetches the URLs again instead of only
+    | The optional "refresh" setting fetches the URLs again after
     | removing them, which requires a driver supporting refreshes like
     | "fastly", "nginx", "symfony" or "varnish".
     |

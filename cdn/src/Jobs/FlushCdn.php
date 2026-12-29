@@ -56,10 +56,8 @@ class FlushCdn implements ShouldQueue
      */
     public function handle() : void
     {
-        if( $batch = CdnBatch::take( $this->tenant ) )
-        {
-            Cdn::queue( $batch['urls'], max( 0, now()->getTimestamp() - $batch['since'] ), $this->tenant );
-            CdnBatch::done( $this->tenant );
-        }
+        CdnBatch::flush( $this->tenant, fn( array $urls, int $since ) =>
+            Cdn::queue( $urls, max( 0, now()->getTimestamp() - $since ), $this->tenant )
+        );
     }
 }

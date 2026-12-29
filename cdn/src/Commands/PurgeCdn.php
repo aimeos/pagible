@@ -33,32 +33,57 @@ class PurgeCdn extends Command
             return self::FAILURE;
         }
 
-        $failed = false;
+        $errors = [];
         $clients = Cdn::clients();
+        $urls = $all ? [Cdn::ALL] : $urls;
 
-        // Inner caches are purged before the clients configured to be purged "after" them
+        foreach( Cdn::jobs( $clients, $urls, $names ) as $job ) {
+            $this->purge( $job, $errors );
+        }
+
         foreach( array_keys( Cdn::stacks( $clients ) ) as $name )
         {
-            if( $names && !in_array( $name, $names, true ) ) {
+            if( $names && !in_array( $name, $names, true ) || !$list = Cdn::urls( $clients[$name], $urls ) ) {
                 continue;
             }
 
-            if( !$list = $all ? [Cdn::ALL] : Cdn::urls( $clients[$name], $urls ) ) {
-                continue;
+            foreach( array_keys( $errors[$name] ?? [] ) as $message ) {
+                $this->error( sprintf( '%s: %s', $name, $message ) );
             }
 
-            try
-            {
-                ( new PurgeJob( $name, $list ) )->handle();
+            if( empty( $errors[$name] ) ) {
                 $this->info( $all ? sprintf( '%s: purged all content', $name ) : sprintf( '%s: purged %d URL(s)', $name, count( $list ) ) );
-            }
-            catch( \Throwable $e )
-            {
-                $this->error( sprintf( '%s: %s', $name, $e->getMessage() ) );
-                $failed = true;
             }
         }
 
-        return $failed ? self::FAILURE : self::SUCCESS;
+        return $errors ? self::FAILURE : self::SUCCESS;
+    }
+
+
+    /**
+     * Runs the job and the ones of the outer clients afterwards.
+     *
+     * @param array<string, array<string, bool>> $errors Client name => error messages as keys
+     * @param string|null $failed Name of the inner client whose purge failed, NULL if it succeeded
+     */
+    private function purge( PurgeJob $job, array &$errors, ?string $failed = null ) : void
+    {
+        if( $failed !== null ) {
+            $errors[$job->client][sprintf( 'skipped because purging "%s" failed', $failed )] = true;
+        }
+        else
+        {
+            try {
+                $job->handle();
+            } catch( \Throwable $e ) {
+                $errors[$job->client][$e->getMessage()] = true;
+                // Not all clients can remove all content, e.g. Varnish, which must not prevent it for the others
+                $failed = $job->urls === [Cdn::ALL] ? null : $job->client;
+            }
+        }
+
+        foreach( $job->next as $next ) {
+            $this->purge( $next, $errors, $failed );
+        }
     }
 }
