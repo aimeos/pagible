@@ -13,7 +13,6 @@ use Aimeos\Cms\Cdn;
 use Aimeos\Cms\CdnBatch;
 use Aimeos\Cms\Jobs\FlushCdn;
 use Aimeos\Cms\Jobs\PurgeCdn;
-use Aimeos\Cms\Listeners\CdnListener;
 use FOS\HttpCache\Exception\ExceptionCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Exceptions;
@@ -64,17 +63,6 @@ class CdnListenerTest extends CdnTestCase
 
         Queue::assertPushed( PurgeCdn::class, 1 );
         Queue::assertPushed( PurgeCdn::class, fn( PurgeCdn $job ) => $job->client === 'one' );
-    }
-
-
-    public function testPagesChunks() : void
-    {
-        $this->route();
-        Queue::fake();
-
-        PageInvalidated::dispatch( '', array_map( fn( $i ) => 'page-' . $i, range( 1, 300 ) ) );
-
-        Queue::assertPushed( PurgeCdn::class, 2 );
     }
 
 
@@ -217,6 +205,40 @@ class CdnListenerTest extends CdnTestCase
         }
 
         Exceptions::assertReported( ExceptionCollection::class );
+    }
+
+
+    public function testPagesSyncStack() : void
+    {
+        config( ['queue.default' => 'sync', 'cms.cdn.clients' => [
+            'varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1']],
+            'cloudflare' => ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1'], 'after' => 'varnish'],
+        ]] );
+        $this->http( new \GuzzleHttp\Psr7\Response( 200 ), new \GuzzleHttp\Psr7\Response( 200 ) );
+        $this->route();
+
+        PageInvalidated::dispatch( '', ['a'] );
+        $this->assertCount( 0, $this->history );
+
+        $this->app->terminate();
+        $this->assertSame( ['10.0.0.1', 'api.cloudflare.com'], array_map( fn( $entry ) => $entry['request']->getUri()->getHost(), $this->history ) );
+    }
+
+
+    public function testPagesSyncStackError() : void
+    {
+        $cloudflare = ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1'], 'after' => 'varnish'];
+        config( ['queue.default' => 'sync', 'cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1']], 'shop' => $cloudflare, 'blog' => $cloudflare]] );
+        $this->http( new \GuzzleHttp\Psr7\Response( 200 ), new \GuzzleHttp\Psr7\Response( 403 ), new \GuzzleHttp\Psr7\Response( 200 ) );
+        $this->route();
+        Exceptions::fake();
+
+        PageInvalidated::dispatch( '', ['a'] );
+        $this->app->terminate();
+
+        // The failed outer client doesn't prevent purging the other one
+        $this->assertCount( 3, $this->history );
+        Exceptions::assertReportedCount( 1 );
     }
 
 

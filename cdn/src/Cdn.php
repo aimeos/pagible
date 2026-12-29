@@ -18,10 +18,8 @@ use Http\Adapter\Guzzle7\Client;
 use Http\Client\Common\Plugin\ErrorPlugin;
 use Http\Client\Common\PluginClient;
 use Http\Client\HttpAsyncClient;
-use Illuminate\Cache\NullStore;
-use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 
 /**
@@ -35,14 +33,24 @@ class Cdn
     /** URLs per queued job */
     public const CHUNK = 250;
 
+    /** URLs per queued job for Cloudflare and clients refreshing the URLs */
+    public const CHUNK_SMALL = 30;
+
+    /** Marks URLs whose content below is removed too, page URLs can't start with it but may contain wildcards */
+    public const PREFIX = 'prefix:';
+
 
     /**
      * Returns the absolute URL, URLs without a scheme are relative to the CDN or application URL.
      *
-     * @param string $url Absolute URL or path
+     * @param string $url Absolute URL or path, may start with Cdn::PREFIX
      */
     public static function absolute( string $url ) : string
     {
+        if( str_starts_with( $url, self::PREFIX ) ) {
+            return self::PREFIX . self::absolute( Str::chopStart( $url, self::PREFIX ) );
+        }
+
         return preg_match( '#^[a-z][a-z0-9+.-]*://#i', $url ) ? $url : self::base() . '/' . ltrim( $url, '/' );
     }
 
@@ -64,6 +72,18 @@ class Cdn
     public static function clients() : array
     {
         return array_filter( (array) config( 'cms.cdn.clients', [] ), is_array( ... ) );
+    }
+
+
+    /**
+     * Queues the purge job.
+     *
+     * The sync queue can't delay jobs, so the URLs are purged after the response is sent instead. Each job is run on its
+     * own, so a failed one doesn't prevent the others.
+     */
+    public static function dispatch( PurgeCdn $job ) : void
+    {
+        self::sync() ? dispatch( $job )->afterResponse() : dispatch( $job );
     }
 
 
@@ -133,6 +153,46 @@ class Cdn
 
 
     /**
+     * Returns the jobs purging the URLs from the innermost clients.
+     *
+     * The jobs for the outer caches configured with "after" are attached to the ones of the inner caches they fetch the
+     * content from. They purge the same URLs after the inner job succeeded, so they can't fetch outdated content again.
+     *
+     * @param array<string, array<string, mixed>> $clients Client name => client configuration
+     * @param list<string> $urls Absolute URLs or only Cdn::ALL to remove all content
+     * @param array<string> $names Names of the clients to purge, empty for all
+     * @param int $limit Number of URLs above which all content is removed, 0 to always purge the URLs
+     * @param int $elapsed Seconds the URLs already waited, which are subtracted from the delays of the clients
+     * @param string|null $tenant ID of the tenant the URLs belong to, NULL for the current tenant
+     * @return list<PurgeCdn> Purge jobs
+     */
+    public static function jobs( array $clients, array $urls, array $names = [], int $limit = 0, int $elapsed = 0, ?string $tenant = null ) : array
+    {
+        $jobs = $outer = $stacks = [];
+
+        foreach( self::stacks( $clients ) as $name => $root )
+        {
+            if( $name !== $root && ( $inner = self::inner( $clients[$name], $clients ) ) !== null ) {
+                $outer[$inner][] = $name;
+            }
+
+            $stacks[$root][$name] = !$names || in_array( $name, $names, true ) ? self::urls( $clients[$name], $urls ) : [];
+        }
+
+        foreach( $stacks as $root => $lists )
+        {
+            $lists = array_filter( $lists );
+
+            foreach( self::chunks( array_intersect_key( $clients, $lists ), $lists, $limit ) as $chunk ) {
+                array_push( $jobs, ...self::tree( $root, array_intersect_key( $clients, $lists ), $outer, $chunk, $elapsed, $tenant ) );
+            }
+        }
+
+        return $jobs;
+    }
+
+
+    /**
      * Returns the absolute URL of a page served by the CDN.
      *
      * @param string $path Page path
@@ -158,6 +218,8 @@ class Cdn
     /**
      * Purges the URLs from all clients.
      *
+     * URLs starting with Cdn::PREFIX remove all content below, which only Cloudflare and Varnish support.
+     *
      * With a global delay, the URLs changed during the delay are collected and purged together, which saves API
      * requests if editors publish several changes in a row. Using the sync queue, the URLs are purged after the
      * response is sent and aren't retried.
@@ -174,8 +236,7 @@ class Cdn
         $tenant = Tenancy::value();
         $batch = null;
 
-        // The null cache store can't keep the URLs, so they are purged on their own
-        if( $delay > 0 && !self::sync() && !Cache::getStore() instanceof NullStore )
+        if( $delay > 0 && !self::sync() )
         {
             try {
                 $batch = CdnBatch::add( $tenant, $urls, $delay );
@@ -202,10 +263,7 @@ class Cdn
 
 
     /**
-     * Queues one purge job per client, server and chunk of URLs.
-     *
-     * Outer caches configured with "after" are purged in a chain after the inner caches they fetch the content from
-     * succeeded, so they can't fetch outdated content again.
+     * Queues the purge jobs of the innermost clients, which queue the ones of the outer clients afterwards.
      *
      * @param list<string> $urls Absolute URLs
      * @param int $elapsed Seconds the URLs already waited, which are subtracted from the delays of the clients
@@ -213,43 +271,8 @@ class Cdn
      */
     public static function queue( array $urls, int $elapsed = 0, ?string $tenant = null ) : void
     {
-        $tenant ??= Tenancy::value();
-        $limit = max( 0, (int) config( 'cms.cdn.limit', 0 ) );
-        $sync = self::sync();
-        $clients = self::clients();
-        $stacks = self::stacks( $clients );
-        $sizes = array_count_values( $stacks );
-        $chains = [];
-
-        foreach( $stacks as $name => $root )
-        {
-            if( !$list = self::list( $config = $clients[$name], $urls, $limit ) ) {
-                continue;
-            }
-
-            $delay = max( 0, (int) ( $config['delay'] ?? config( 'cms.cdn.delay', 0 ) ) - $elapsed );
-            $servers = self::servers( $config );
-
-            foreach( array_chunk( $list, self::CHUNK ) as $chunk )
-            {
-                foreach( count( $servers ) > 1 ? $servers : [null] as $server )
-                {
-                    $job = new PurgeCdn( $name, $chunk, $server, $tenant );
-
-                    if( $sync ) {
-                        // The sync queue can't delay jobs, so the URLs are purged after the response is sent instead
-                        dispatch( $job )->afterResponse();
-                    } elseif( $sizes[$root] > 1 ) {
-                        $chains[$root][] = $job->delay( $delay ?: null );
-                    } else {
-                        dispatch( $job->delay( $delay ?: null ) );
-                    }
-                }
-            }
-        }
-
-        foreach( $chains as $jobs ) {
-            Bus::chain( $jobs )->dispatch();
+        foreach( self::jobs( self::clients(), $urls, [], max( 0, (int) config( 'cms.cdn.limit', 0 ) ), $elapsed, $tenant ) as $job ) {
+            self::dispatch( $job );
         }
     }
 
@@ -281,17 +304,22 @@ class Cdn
         foreach( $clients as $name => $config )
         {
             $root = $name;
-            $depth = 0;
+            $seen = [$name => true];
 
-            // Unknown or unconfigured inner clients are skipped and cycles end after visiting each client once
-            while( ( $inner = self::inner( $clients[$root], $clients ) ) !== null && $depth < count( $clients ) )
+            while( ( $inner = self::inner( $clients[$root], $clients ) ) !== null )
             {
                 $root = $inner;
-                $depth++;
+
+                // Clients naming each other are independent and the ones outside of the cycle belong to the first one
+                if( isset( $seen[$inner] ) ) {
+                    break;
+                }
+
+                $seen[$inner] = true;
             }
 
             $result[$name] = $root;
-            $depths[$name] = $depth;
+            $depths[$name] = $root === $name ? 0 : count( $seen );
         }
 
         uksort( $result, fn( $a, $b ) => $depths[$a] <=> $depths[$b] );
@@ -335,8 +363,70 @@ class Cdn
         }
 
         return array_values( array_filter( $urls, fn( string $url ) =>
-            $url === self::ALL || in_array( parse_url( $url, PHP_URL_HOST ), $hosts, true )
+            $url === self::ALL || in_array( parse_url( Str::chopStart( $url, self::PREFIX ), PHP_URL_HOST ), $hosts, true )
         ) );
+    }
+
+
+    /**
+     * Splits the URLs into the lists purged by one job per client.
+     *
+     * All content is only removed if each client of the stack can do that, otherwise outer clients could fetch outdated
+     * content again. URLs starting with Cdn::PREFIX need other requests and fail for some clients, so they aren't mixed
+     * with the others.
+     *
+     * @param array<string, array<string, mixed>> $clients Client name => client configuration of the stack
+     * @param array<string, list<string>> $lists Client name => absolute URLs
+     * @param int $limit Number of URLs above which all content is removed, 0 to always purge the URLs
+     * @return list<list<string>> Lists of URLs
+     */
+    private static function chunks( array $clients, array $lists, int $limit ) : array
+    {
+        $clear = $limit > 0 && $clients !== [];
+        $size = self::CHUNK;
+
+        foreach( $clients as $name => $config )
+        {
+            $clear = $clear && self::clears( $config, count( $lists[$name] ), $limit );
+
+            // Cloudflare needs one request per 30 URLs, so only the failed ones are retried. Refreshed URLs are requested
+            // in parallel, so too many of them would overload the application servers
+            if( !empty( $config['refresh'] ) || strtolower( (string) ( $config['driver'] ?? '' ) ) === 'cloudflare' ) {
+                $size = self::CHUNK_SMALL;
+            }
+        }
+
+        if( $clear ) {
+            return [[self::ALL]];
+        }
+
+        $urls = array_values( array_unique( array_merge( ...array_values( $lists ) ) ) );
+        $prefixes = array_filter( $urls, fn( string $url ) => str_starts_with( $url, self::PREFIX ) );
+
+        return [...array_chunk( array_diff_key( $urls, $prefixes ), $size ), ...array_chunk( $prefixes, $size )];
+    }
+
+
+    /**
+     * Returns whether removing all content from the client is allowed and faster than purging the URLs.
+     *
+     * @param array<string, mixed> $config Client configuration
+     * @param int $count Number of URLs
+     * @param int $limit Number of URLs above which all content is removed
+     */
+    private static function clears( array $config, int $count, int $limit ) : bool
+    {
+        // Only some clients like Cloudflare and Fastly can remove all content with one request. In multi-tenant
+        // setups, this would remove the content of all tenants sharing the zone or service too
+        if( $count <= $limit || !( $config['clear'] ?? !Tenancy::configured() ) ) {
+            return false;
+        }
+
+        try {
+            return is_subclass_of( self::driver( $config ), ClearCapable::class );
+        } catch( \InvalidArgumentException ) {
+            return false; // only the jobs of the client with the unknown driver should fail
+        }
     }
 
 
@@ -357,34 +447,50 @@ class Cdn
 
 
     /**
-     * Returns the URLs purged by the client or only Cdn::ALL if removing all content is allowed and faster.
-     *
-     * @param array<string, mixed> $config Client configuration
-     * @param list<string> $urls Absolute URLs
-     * @param int $limit Number of URLs above which all content is removed, 0 to always purge the URLs
-     * @return list<string> URLs purged by the client
-     */
-    private static function list( array $config, array $urls, int $limit ) : array
-    {
-        $list = self::urls( $config, $urls );
-
-        // Only some clients like Cloudflare and Fastly can remove all content with one request. In multi-tenant
-        // setups, this would remove the content of all tenants sharing the zone or service too
-        if( $limit > 0 && count( $list ) > $limit && (bool) ( $config['clear'] ?? !Tenancy::configured() )
-            && is_subclass_of( self::driver( $config ), ClearCapable::class )
-        ) {
-            return [self::ALL];
-        }
-
-        return $list;
-    }
-
-
-    /**
      * Returns whether the CMS jobs use the sync queue, which can't delay jobs.
      */
     private static function sync() : bool
     {
         return config( 'queue.connections.' . Utils::queue() . '.driver' ) === 'sync';
+    }
+
+
+    /**
+     * Returns the jobs of the client with the ones of its outer clients attached.
+     *
+     * @param string $name Client name
+     * @param array<string, array<string, mixed>> $clients Client name => configuration of the clients to purge
+     * @param array<string, list<string>> $outer Client name => names of the clients fetching their content from it
+     * @param list<string> $urls Absolute URLs
+     * @param int $waited Seconds the URLs already waited when the jobs are queued
+     * @param string|null $tenant ID of the tenant the URLs belong to, NULL for the current tenant
+     * @return list<PurgeCdn> Purge jobs, the ones of the outer clients if the client itself has nothing to purge
+     */
+    private static function tree( string $name, array $clients, array $outer, array $urls, int $waited, ?string $tenant ) : array
+    {
+        $config = $clients[$name] ?? [];
+        $list = isset( $clients[$name] ) ? self::urls( $config, $urls ) : [];
+        $delay = $list ? max( $waited, (int) ( $config['delay'] ?? config( 'cms.cdn.delay', 0 ) ) ) : $waited;
+        $jobs = $next = [];
+
+        foreach( $outer[$name] ?? [] as $key ) {
+            array_push( $next, ...self::tree( $key, $clients, $outer, $urls, $delay, $tenant ) );
+        }
+
+        if( !$list ) {
+            return $next;
+        }
+
+        // Only failed servers are retried, but outer clients must wait for all of them
+        $servers = self::servers( $config );
+
+        foreach( !$next && count( $servers ) > 1 ? $servers : [null] as $server )
+        {
+            $job = new PurgeCdn( $name, $list, $server, $tenant );
+            $job->next = $next;
+            $jobs[] = $job->delay( $delay - $waited ?: null );
+        }
+
+        return $jobs;
     }
 }

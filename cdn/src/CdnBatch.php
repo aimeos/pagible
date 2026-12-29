@@ -60,7 +60,8 @@ class CdnBatch
 
             $urls = array_values( array_unique( [...$list, ...$urls] ) );
 
-            // Cache stores reject too large entries, e.g. Memcached above 1MB, so large batches are purged at once
+            // Cache stores reject too large entries, e.g. Memcached above 1MB, and the null store rejects all of them,
+            // so these batches are purged at once
             if( count( $urls ) <= self::MAX && Cache::put( $key, ['since' => $since, 'urls' => $urls], $delay + self::GRACE + self::TTL ) )
             {
                 return ['new' => $new, 'overflow' => []];
@@ -73,13 +74,34 @@ class CdnBatch
 
 
     /**
-     * Removes the processing entry after its URLs have been queued.
+     * Passes the collected URLs to the callback and removes them afterwards.
      *
-     * @param string $tenant ID of the tenant whose URLs have been queued
+     * If the callback fails, the URLs are kept and passed again by the next call.
+     *
+     * @param string $tenant ID of the tenant whose URLs are purged
+     * @param \Closure(list<string>, int): void $fcn Callback receiving the URLs and the timestamp of the first change
      */
-    public static function done( string $tenant ) : void
+    public static function flush( string $tenant, \Closure $fcn ) : void
     {
-        Cache::forget( self::KEY . $tenant . ':flush' );
+        if( $batch = self::take( $tenant ) )
+        {
+            // Queueing many jobs can take longer than the lock lasts, so it's not held here
+            $fcn( $batch['urls'], $batch['since'] );
+            Cache::forget( self::KEY . $tenant . ':flush' );
+        }
+    }
+
+
+    /**
+     * Runs the callback while holding the lock of the batch.
+     *
+     * @template T
+     * @param \Closure(): T $fcn Callback changing the batch
+     * @return T Result of the callback
+     */
+    private static function lock( string $key, \Closure $fcn ) : mixed
+    {
+        return Cache::lock( $key . ':lock', self::LOCK )->block( self::WAIT, $fcn );
     }
 
 
@@ -89,7 +111,7 @@ class CdnBatch
      * @param string $tenant ID of the tenant whose URLs are purged
      * @return array{since: int, urls: list<string>}|null Timestamp of the first change and the URLs, NULL if none
      */
-    public static function take( string $tenant ) : ?array
+    private static function take( string $tenant ) : ?array
     {
         $key = self::KEY . $tenant;
 
@@ -116,18 +138,5 @@ class CdnBatch
 
             return $batch;
         } );
-    }
-
-
-    /**
-     * Runs the callback while holding the lock of the batch.
-     *
-     * @template T
-     * @param \Closure(): T $fcn Callback changing the batch
-     * @return T Result of the callback
-     */
-    private static function lock( string $key, \Closure $fcn ) : mixed
-    {
-        return Cache::lock( $key . ':lock', self::LOCK )->block( self::WAIT, $fcn );
     }
 }

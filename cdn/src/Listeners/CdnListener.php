@@ -20,32 +20,32 @@ class CdnListener
 {
     public function files( FilesRemoved $event ) : void
     {
-        try
-        {
-            // Without clients, building the URLs of the removed files is unnecessary work
-            if( Cdn::clients() ) {
-                Cdn::purge( array_map( fn( string $path ) => Cdn::file( $path ), $event->paths ) );
-            }
-        }
-        catch( \Throwable $e )
-        {
-            report( $e );
-        }
+        $this->purge( $event->paths, fn( string $path ) => Cdn::file( $path ) );
     }
 
 
     public function pages( PageInvalidated $event ) : void
     {
         // Headless setups without the theme package have no page routes to purge
-        if( !Route::has( 'cms.page' ) ) {
-            return;
+        if( Route::has( 'cms.page' ) ) {
+            $this->purge( $event->paths, fn( string $path ) => Cdn::page( $path, $event->domain ) );
         }
+    }
 
+
+    /**
+     * Purges the URLs of the paths, errors must not affect the changes of the editors.
+     *
+     * @param array<string> $paths Page or file paths
+     * @param \Closure(string): string $url Returns the absolute URL of a path
+     */
+    private function purge( array $paths, \Closure $url ) : void
+    {
         try
         {
-            // Without clients, building the URLs of the changed pages is unnecessary work
+            // Without clients, building the URLs is unnecessary work
             if( Cdn::clients() ) {
-                Cdn::purge( array_map( fn( string $path ) => Cdn::page( $path, $event->domain ), $event->paths ) );
+                Cdn::purge( array_values( array_map( $url, $paths ) ) );
             }
         }
         catch( \Throwable $e )

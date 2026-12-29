@@ -61,9 +61,11 @@ FOSHttpCache. Clients for Nginx and Symfony HttpCache are added to the `clients`
 Varnish, Nginx and Symfony HttpCache must be configured to accept `PURGE` requests from the application servers, see the
 [FOSHttpCache proxy configuration](https://foshttpcache.readthedocs.io/en/latest/proxy-configuration.html).
 
-Adding `'refresh' => true` to a client fetches the purged URLs again instead of only removing them, so the next visitor
+Adding `'refresh' => true` to a client fetches the URLs again after purging them, so the next visitor
 doesn't wait for the page to be rendered. This requires a driver supporting refreshes (Fastly, Nginx,
-Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs are banned and refreshed.
+Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs are banned and refreshed. Each queue worker requests up to 30
+pages in parallel, so your server must be able to handle that many requests. The URLs are
+purged first, so deleted or protected pages are removed even if they can't be fetched again.
 
 Run `php artisan cms:cdn:check` after deploying to check the configuration of all clients without
 sending requests. With `--send`, it also purges the test URL `/cms-cdn-check` of each client, which
@@ -94,8 +96,24 @@ the CDN can't use the shorter lifetime of the page instead.
 If a CDN caches the responses of Varnish, the inner cache must be purged first, otherwise
 the CDN fetches the outdated page from the inner cache again. Add `'after' => 'varnish'` to the CDN
 client, so it's purged after the purge of Varnish succeeded, also by `cms:cdn:purge`. Several clients
-can be stacked this way. If the purge of the inner cache fails after all retries, the outer clients
-aren't purged at all, because they would fetch the outdated page again anyway.
+can be stacked this way. The URLs are purged in batches which don't depend on each other. If the purge
+of a batch from the inner cache fails after all retries, its URLs aren't purged from the outer clients,
+because they would fetch the outdated pages again anyway.
+
+The `limit` is only used if all clients of the stack can remove all content. With Varnish or Nginx as inner
+cache, the changed URLs are always purged from the outer clients, which needs more requests for large changes.
+
+`cms:cdn:purge --all` is an exception: Varnish and Nginx can't remove all content at once, so the command
+reports an error for them and clears the outer clients nevertheless. If your Varnish supports bans, clear
+it first so the CDN can't fetch outdated pages from it again:
+
+```bash
+php artisan cms:cdn:purge prefix:/ --client=varnish
+php artisan cms:cdn:purge --all --client=cloudflare
+```
+
+`prefix:/` only covers the host of `CMS_CDN_URL` or `APP_URL`. Add one URL per host for other domains, e.g.
+`prefix:https://shop.example.com/`.
 
 ### Batched purges
 
@@ -191,6 +209,7 @@ the root page, this purges the whole site and large sites remove all content at 
 
 ```bash
 php artisan cms:cdn:purge https://example.com/a /b # purge URLs, paths are relative to CMS_CDN_URL or APP_URL
+php artisan cms:cdn:purge prefix:/blog/            # purge all content below the path (Cloudflare and Varnish only)
 php artisan cms:cdn:purge --all                    # remove all content, e.g. after theme changes
 php artisan cms:cdn:purge --all --client=fastly    # limit to one or more clients
 php artisan cms:cdn:check                          # check the client configuration without sending requests
@@ -216,7 +235,7 @@ Event::listen( function( FilesRemoved $event ) {
 } );
 ```
 
-Queue a job in the listeners, so slow CDN APIs don't delay the editors. To purge URLs of your own routes from the configured clients, e.g. product pages showing CMS content, pass the absolute URLs to `Aimeos\Cms\Cdn::purge()`, which queues the same jobs as the CMS. To send the purge requests through your own HTTP client, e.g. a proxy or a mock in tests, bind an `Http\Client\HttpAsyncClient` as `cms.cdn.http`.
+Queue a job in the listeners, so slow CDN APIs don't delay the editors. To purge URLs of your own routes from the configured clients, e.g. product pages showing CMS content, pass the absolute URLs to `Aimeos\Cms\Cdn::purge()`, which queues the same jobs as the CMS. URLs starting with `prefix:` (`Cdn::PREFIX`) remove all content below with one request, e.g. `prefix:https://example.com/products/`. This requires Cloudflare or Varnish with [ban support](https://foshttpcache.readthedocs.io/en/latest/varnish-configuration.html), the jobs of other clients fail for these URLs at once without retries. To send the purge requests through your own HTTP client, e.g. a proxy or a mock in tests, bind an `Http\Client\HttpAsyncClient` as `cms.cdn.http`.
 
 ## Protected content
 
@@ -227,9 +246,13 @@ their purge. Until it succeeds, the CDN still serves the public copy:
 * until the cache lifetime (`maxage`) expires if the purge fails after all retries or with the `sync`
   queue, and during `stale` seconds while your server fails
 * if the `hosts` of the client don't contain the host of the file URLs, e.g. `cdn.example.com`
+* for URLs with query strings the CDN cached separately, e.g. `/page?x=1`, until their cache lifetime expires
 
 For sites with protected content, use a real queue, keep `maxage` moderate and add the host of the
-public files to `hosts`.
+public files to `hosts`. Configure the CDN to ignore query strings for pages or use `'queries' => true`
+for Varnish. Otherwise, remove the copies after protecting pages, e.g. with `cms:cdn:purge prefix:/members`
+(Cloudflare and Varnish only) or `cms:cdn:purge --all`. Don't add a slash at the end, otherwise the copies of
+`/members` itself remain. This also purges pages like `/members-area`.
 
 ## Failures
 
@@ -239,6 +262,11 @@ Purges of clients with invalid configurations, e.g. missing options, fail at onc
 Each client uses its own jobs, so a failing CDN doesn't delay the others, and clients with several
 `servers` use one job per server, so only the failed servers are retried. Changed credentials apply to
 queued purges too.
+
+If a server is unreachable, each job waits up to 5 seconds for the connection, so large changes can keep a
+queue worker busy for several minutes and delay other CMS jobs. Run several queue workers and lower
+`CMS_CDN_TIMEOUT` for caching proxies in your own network, e.g. to `2`. With `refresh`, the pages must be
+rendered within this time too, so use a higher value for slow pages.
 
 Purges which failed after the last retry also log a `cms.cdn.purge_failed` warning with the client,
 server and exception class to the `cms.watch.channel` log channel or the default one, at most once
