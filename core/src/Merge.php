@@ -68,7 +68,7 @@ class Merge
             }
             elseif( $c !== null )
             {
-                $merged = self::try( $b ?? [], $c, $i );
+                $merged = self::try( $b ?? [], $c, $i ) ?? self::fields( $b, $c, $i );
                 $diff[$key] = ['previous' => $b, 'current' => $i, 'overwritten' => $c, 'merged' => $merged];
                 $result[] = $merged ?? $i;
             }
@@ -219,7 +219,7 @@ class Merge
             else
             {
                 // Both changed differently from base — last-write-wins (incoming)
-                $merged = self::value( $b, $c, $i );
+                $merged = self::value( $b, $c, $i ) ?? self::fields( $b, $c, $i );
                 $diff[$k] = ['previous' => $b, 'current' => $i, 'overwritten' => $c, 'merged' => $merged];
                 $result[$k] = $merged ?? $i;
             }
@@ -582,6 +582,40 @@ class Merge
 
 
     /**
+     * Merges content, meta and config entries if both sides changed the same fields.
+     *
+     * Fields which can't be merged get the value sent by this editor, the changes of the other fields are kept.
+     *
+     * @param mixed $base Entry both sides started from
+     * @param mixed $current Entry saved by the other editor
+     * @param mixed $incoming Entry sent by this editor
+     * @return array<string, mixed>|null Merged entry or NULL if nothing of the other editor can be kept
+     */
+    private static function fields( mixed $base, mixed $current, mixed $incoming ) : ?array
+    {
+        foreach( [$incoming, $current, $base] as $entry )
+        {
+            // the fields of entries with different types don't belong together
+            if( !is_array( $entry ) || !isset( $entry['type'] ) || !is_array( $entry['data'] ?? null ) || $entry['type'] !== $incoming['type'] ) {
+                return null;
+            }
+        }
+
+        [$data] = self::structured( $base['data'], $current['data'], $incoming['data'] );
+
+        // files of replaced values must not stay in the lists, the ones of the merged data are added again
+        $prepare = fn( array $entry ) => [
+            'data' => $data,
+            'files' => array_diff( (array) ( $entry['files'] ?? [] ), Validation::files( $entry['data'] ) )
+        ] + $entry;
+
+        $merged = self::try( $base, $prepare( $current ), $prepare( $incoming ) );
+
+        return self::eq( $merged, $incoming ) ? null : $merged;
+    }
+
+
+    /**
      * Indexes the entries of a list by their ID or by their content if they have none.
      *
      * @param array<int, mixed> $list List entries
@@ -775,8 +809,9 @@ class Merge
             return self::entries( ...$lists );
         }
 
-        if( is_array( $base ) && is_array( $current ) && is_array( $incoming ) ) {
-            return self::try( $base, $current, $incoming );
+        // objects added by both sides are merged like changed ones
+        if( is_array( $base ?? [] ) && is_array( $current ) && is_array( $incoming ) ) {
+            return self::try( $base ?? [], $current, $incoming );
         }
 
         if( is_string( $base ) && is_string( $current ) && is_string( $incoming ) ) {
