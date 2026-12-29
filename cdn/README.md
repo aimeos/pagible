@@ -67,6 +67,8 @@ Symfony HttpCache and Varnish), for Varnish together with `queries`, the URLs ar
 pages in parallel, so your server must be able to handle that many requests. The URLs are
 purged first, so deleted or protected pages are removed even if they can't be fetched again. Therefore,
 the servers must also accept `PURGE` requests, for Nginx this requires a module like `ngx_cache_purge`.
+After 30 seconds, the remaining pages are rendered by their next visitors instead. If your pages are slow, the
+time limit of the queue workers (60 seconds by default) must be higher than these 30 seconds plus `CMS_CDN_TIMEOUT`.
 
 Run `php artisan cms:cdn:check` after deploying to check the configuration of all clients without
 sending requests. With `--send`, it also purges the test URL `/cms-cdn-check` of each client, which

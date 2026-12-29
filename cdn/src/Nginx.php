@@ -29,7 +29,14 @@ class Nginx extends ProxyClient
         $location = (string) $this->options['purge_location'];
         $length = preg_match( '#^[a-z]+://[^/?]+#i', $url, $match ) ? strlen( $match[0] ) : 0;
 
-        $this->queueRequest( self::HTTP_METHOD_PURGE, substr_replace( $url, $location, $length, 0 ), $headers );
+        $path = substr( $url, $length );
+
+        // URLs of the homepage may have no path
+        if( !str_starts_with( $path, '/' ) ) {
+            $path = '/' . $path;
+        }
+
+        $this->queueRequest( self::HTTP_METHOD_PURGE, substr( $url, 0, $length ) . $location . $path, $headers );
 
         return $this;
     }

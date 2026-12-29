@@ -39,6 +39,9 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
     /** Bytes of the paths banned by one request, Varnish rejects header lines above 8KB by default */
     private const BAN_LENGTH = 4000;
 
+    /** Seconds after which no more URLs are refreshed, so workers don't stop the job and purge the URLs again */
+    private const REFRESH_TIME = 30;
+
     /** ID of the tenant the URLs belong to for the metrics */
     public string $tenant;
 
@@ -271,8 +274,14 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
         // All servers request the URLs in parallel, so too many would overload the application servers
         $size = max( 1, intdiv( Cdn::CHUNK_SMALL, max( 1, count( Cdn::servers( $config ) ) ) ) );
 
+        $end = now()->addSeconds( self::REFRESH_TIME );
+
         foreach( array_chunk( $urls, $size ) as $chunk )
         {
+            if( now()->gte( $end ) ) {
+                return;
+            }
+
             try {
                 array_map( fn( $url ) => $invalidator->refreshPath( $url ), $chunk );
                 $invalidator->flush();

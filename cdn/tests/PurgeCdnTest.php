@@ -304,6 +304,26 @@ class PurgeCdnTest extends CdnTestCase
     }
 
 
+    public function testJobRefreshTime() : void
+    {
+        config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1', '10.0.0.2', '10.0.0.3'], 'refresh' => true]]] );
+
+        $count = 0;
+        $this->app->instance( 'cms.cdn.http', new Client( new GuzzleClient( ['handler' => function( $request ) use ( &$count ) {
+            if( $request->getMethod() === 'GET' && ++$count === Cdn::CHUNK_SMALL ) {
+                $this->travel( 30 )->seconds();
+            }
+
+            return new FulfilledPromise( new Response( 200 ) );
+        }] ) ) );
+
+        ( new PurgeCdn( 'varnish', array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL ) ) ) )->handle();
+
+        // The remaining batches would exceed the time limit of the worker
+        $this->assertSame( Cdn::CHUNK_SMALL, $count );
+    }
+
+
     public function testJobRefreshServers() : void
     {
         config( ['cms.cdn.clients' => ['varnish' => ['driver' => 'varnish', 'servers' => ['10.0.0.1', '10.0.0.2', '10.0.0.3'], 'refresh' => true]]] );
@@ -390,7 +410,7 @@ class PurgeCdnTest extends CdnTestCase
     public function testNginxPurgeLocation() : void
     {
         $config = ['driver' => 'nginx', 'servers' => ['10.0.0.1'], 'options' => ['purge_location' => '/purge']];
-        $paths = ['/', '/e', '/exam', '/about', '/blog/a?page=2'];
+        $paths = ['', '?page=2', '/', '/e', '/exam', '/about', '/blog/a?page=2'];
         $this->http( ...array_map( fn() => new Response( 200 ), $paths ) );
 
         foreach( $paths as $path ) {
@@ -400,7 +420,7 @@ class PurgeCdnTest extends CdnTestCase
         foreach( $paths as $idx => $path )
         {
             $request = $this->history[$idx]['request'];
-            $this->assertSame( 'http://10.0.0.1/purge' . $path, (string) $request->getUri() );
+            $this->assertSame( 'http://10.0.0.1/purge/' . ltrim( $path, '/' ), (string) $request->getUri() );
             $this->assertSame( 'example.com', $request->getHeaderLine( 'Host' ) );
         }
     }
