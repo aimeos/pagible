@@ -83,7 +83,14 @@ class Cdn
      */
     public static function dispatch( PurgeCdn $job ) : void
     {
-        self::sync() ? dispatch( $job )->afterResponse() : dispatch( $job );
+        if( !self::sync() )
+        {
+            dispatch( $job );
+            return;
+        }
+
+        // Only newer Laravel versions catch the errors of jobs dispatched after the response
+        app()->terminating( fn() => rescue( fn() => dispatch_sync( $job ) ) );
     }
 
 
