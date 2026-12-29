@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Commands;
 
 use Aimeos\Cms\Cdn;
 use Aimeos\Cms\Jobs\PurgeCdn as PurgeJob;
+use FOS\HttpCache\Exception\UnsupportedProxyOperationException;
 use Illuminate\Console\Command;
 
 
@@ -78,7 +79,7 @@ class PurgeCdn extends Command
             } catch( \Throwable $e ) {
                 $errors[$job->client][$e->getMessage()] = true;
                 // Not all clients can remove all content, e.g. Varnish, which must not prevent it for the others
-                $failed = $job->urls === [Cdn::ALL] ? null : $job->client;
+                $failed = $job->urls === [Cdn::ALL] && $e instanceof UnsupportedProxyOperationException ? null : $job->client;
             }
         }
 

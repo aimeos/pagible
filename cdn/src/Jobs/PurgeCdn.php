@@ -74,7 +74,7 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
 
     /**
-     * Purges the URLs from the client and queues the jobs of the outer clients afterwards.
+     * Purges the URLs from the client, queues the jobs of the outer clients afterwards and refreshes the URLs.
      *
      * @throws ExceptionCollection If purging failed
      * @throws UnsupportedProxyOperationException If the client can't remove all content or the content below URLs
@@ -91,6 +91,11 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
             foreach( $this->next as $job ) {
                 Cdn::dispatch( $job );
             }
+        }
+
+        // Slow pages must not prevent purging the outer clients
+        if( $config ) {
+            $this->refresh( $config );
         }
     }
 
@@ -139,6 +144,7 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
             $host = $uri->getHost() . ( $uri->getPort() ? ':' . $uri->getPort() : '' );
             $path = preg_quote( ( $uri->getPath() ?: '/' ) . ( $uri->getQuery() !== '' ? '?' . $uri->getQuery() : '' ) );
+            $path = str_replace( '%7C', '(\\||%7C)', $path ); // browsers don't encode it
             $last = array_key_last( $bans[$host] ?? [] );
 
             // The paths of a host are banned by as few requests as possible
@@ -227,9 +233,7 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
             return;
         }
 
-        $supports = Cdn::supports( $config, $invalidator );
-        $queries = $supports['queries'] ?? false;
-        $refresh = $supports['refresh'] ?? false;
+        $queries = Cdn::supports( $config, $invalidator )['queries'] ?? false;
 
         // FOSHttpCache drops all Cloudflare requests except the first one if they are sent together because they only
         // differ in their content
@@ -246,29 +250,35 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
             }
 
             $invalidator->flush();
-
-            if( $refresh && !str_starts_with( $urls[0], Cdn::PREFIX ) ) {
-                $this->refresh( $invalidator, $urls );
-            }
         }
     }
 
 
     /**
-     * Fetches the new content of the purged URLs at once, so the next visitors don't all miss the cache.
+     * Fetches the new content of the URLs at once, so the next visitors don't all miss the cache.
      *
-     * @param list<string> $urls Absolute URLs
+     * @param array<string, mixed> $config Client configuration
      */
-    private function refresh( CacheInvalidator $invalidator, array $urls ) : void
+    private function refresh( array $config ) : void
     {
-        try
-        {
-            array_map( fn( $url ) => $invalidator->refreshPath( $url ), $urls );
-            $invalidator->flush();
+        $invalidator = Cdn::invalidator( $config );
+        $urls = array_filter( $this->urls, fn( $url ) => $url !== Cdn::ALL && !str_starts_with( $url, Cdn::PREFIX ) );
+
+        if( !( Cdn::supports( $config, $invalidator )['refresh'] ?? false ) ) {
+            return;
         }
-        catch( ExceptionCollection )
+
+        // All servers request the URLs in parallel, so too many would overload the application servers
+        $size = max( 1, intdiv( Cdn::CHUNK_SMALL, max( 1, count( Cdn::servers( $config ) ) ) ) );
+
+        foreach( array_chunk( $urls, $size ) as $chunk )
         {
-            // The outdated content is already removed, e.g. deleted pages can't be fetched again
+            try {
+                array_map( fn( $url ) => $invalidator->refreshPath( $url ), $chunk );
+                $invalidator->flush();
+            } catch( ExceptionCollection ) {
+                // The outdated content is already removed, e.g. deleted pages can't be fetched again
+            }
         }
     }
 

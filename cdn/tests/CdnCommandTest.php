@@ -171,6 +171,23 @@ class CdnCommandTest extends CdnTestCase
     }
 
 
+    public function testPurgeAllInnerFailed() : void
+    {
+        config( ['cms.cdn.clients' => [
+            'cloudflare' => ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1'], 'after' => 'symfony'],
+            'symfony' => ['driver' => 'symfony', 'servers' => ['10.0.0.1']],
+        ]] );
+        $this->http( new Response( 500 ), new Response( 200 ) );
+
+        // The outer cache would fetch the outdated content again
+        $this->artisan( 'cms:cdn:purge', ['--all' => true] )
+            ->expectsOutput( 'cloudflare: skipped because purging "symfony" failed' )
+            ->assertFailed();
+
+        $this->assertCount( 1, $this->history );
+    }
+
+
     public function testPurgeInnerFailed() : void
     {
         $cloudflare = ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com'], 'options' => ['authentication_token' => 'secret', 'zone_identifier' => 'zone1']];

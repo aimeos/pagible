@@ -245,6 +245,11 @@ class CdnTest extends CdnTestCase
         $jobs = Cdn::jobs( $clients, ['https://example.com/a'] );
         $this->assertCount( 1, $jobs );
         $this->assertNull( $jobs[0]->server );
+
+        // The number of servers doesn't change the batches of the outer client
+        $clients['varnish']['refresh'] = true;
+        $urls = array_map( fn( $num ) => "https://example.com/{$num}", range( 1, Cdn::CHUNK_SMALL ) );
+        $this->assertCount( 1, Cdn::jobs( $clients, $urls ) );
     }
 
 
