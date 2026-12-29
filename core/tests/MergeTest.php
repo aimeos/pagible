@@ -1011,6 +1011,88 @@ class MergeTest extends CoreTestAbstract
 
 
     /**
+     * @param array<string, mixed> $base
+     * @param array<string, mixed> $current
+     * @param array<string, mixed> $incoming
+     * @param array<string, mixed> $expected
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('conflictingFields')]
+    public function testFieldsChangedByBothKeepOthers( array $base, array $current, array $incoming, array $expected )
+    {
+        $entry = fn( array $data ) => ['id' => 'a', 'type' => 'text', 'data' => $data];
+
+        [$result, $diff] = Merge::content( [$entry( $base )], [$entry( $current )], [$entry( $incoming )] );
+
+        $this->assertEquals( [$entry( $expected )], $result );
+        $this->assertEquals( $result[0], $diff['a']['merged'] );
+        $this->assertEquals( $entry( $current ), $diff['a']['overwritten'] );
+
+        // the same for the entries of meta and config
+        [$result] = Merge::structured( ['x' => $entry( $base )], ['x' => $entry( $current )], ['x' => $entry( $incoming )] );
+
+        $this->assertEquals( ['x' => $entry( $expected )], $result );
+    }
+
+
+    /**
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    public static function conflictingFields() : array
+    {
+        return [
+            'scalar' => [['n' => 1, 't' => 'a'], ['n' => 2, 't' => 'b'], ['n' => 3, 't' => 'a'], ['n' => 3, 't' => 'b']],
+            'scalar added by both' => [['t' => 'a'], ['n' => 2, 't' => 'b'], ['n' => 3, 't' => 'a'], ['n' => 3, 't' => 'b']],
+            'object added by both' => [['t' => 'a'], ['o' => ['x' => 1]], ['t' => 'a', 'o' => ['y' => 2]], ['o' => ['x' => 1, 'y' => 2]]],
+            'object with other field' => [
+                ['n' => 1, 'o' => []], ['n' => 2, 'o' => ['x' => 1]], ['n' => 3, 'o' => ['y' => 2]], ['n' => 3, 'o' => ['x' => 1, 'y' => 2]]
+            ],
+            // values of the same object belong together, e.g. the image and the position of a map
+            'conflict in object' => [
+                ['m' => ['i' => 'a', 'z' => 1]], ['m' => ['i' => 'b', 'z' => 2], 't' => 'b'], ['m' => ['i' => 'c', 'z' => 1]],
+                ['m' => ['i' => 'c', 'z' => 1], 't' => 'b']
+            ],
+        ];
+    }
+
+
+    public function testFieldsChangedByBothFiles()
+    {
+        $entry = fn( string $file, array $files, array $data = [] ) => [
+            'id' => 'a', 'type' => 'image', 'data' => ['file' => ['id' => $file, 'type' => 'file']] + $data, 'files' => $files
+        ];
+
+        // files of replaced values don't stay in the list
+        [$result] = Merge::content( [$entry( '1', ['1'] )], [$entry( '2', ['2'], ['t' => 'b'] )], [$entry( '3', ['3'] )] );
+        $this->assertEquals( [$entry( '3', ['3'], ['t' => 'b'] )], $result );
+
+        // files which are only part of the list are kept unless one side removed them
+        [$result] = Merge::content( [$entry( '1', ['1', '9'] )], [$entry( '2', ['2', '9'], ['t' => 'b'] )], [$entry( '3', ['3', '9'] )] );
+        $this->assertEquals( [$entry( '3', ['3', '9'], ['t' => 'b'] )], $result );
+
+        [$result] = Merge::content( [$entry( '1', ['1', '9'] )], [$entry( '2', ['2'], ['t' => 'b'] )], [$entry( '3', ['3', '9'] )] );
+        $this->assertEquals( [$entry( '3', ['3'], ['t' => 'b'] )], $result );
+    }
+
+
+    public function testFieldsChangedByBothOtherType()
+    {
+        $entry = fn( string $type, array $data ) => ['id' => 'a', 'type' => $type, 'data' => $data];
+        $current = $entry( 'html', ['n' => 2, 't' => 'b'] );
+        $incoming = $entry( 'text', ['n' => 3] );
+
+        [$result, $diff] = Merge::content( [$entry( 'text', ['n' => 1] )], [$current], [$incoming] );
+
+        $this->assertEquals( [$incoming], $result );
+        $this->assertNull( $diff['a']['merged'] );
+
+        // also if it's no entry any more
+        [$result] = Merge::structured( ['x' => $entry( 'text', ['n' => 1] )], ['x' => $current], ['x' => 'text'] );
+
+        $this->assertEquals( ['x' => 'text'], $result );
+    }
+
+
+    /**
      * Returns the merged value of a field changed by both sides or NULL on conflict.
      */
     private function merged( array $base, array $current, array $incoming ) : ?array
