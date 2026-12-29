@@ -312,11 +312,13 @@ class PageVariant extends Model
             $total += $count;
 
             // other variants are listed for the languages of the pruned variants afterwards
-            foreach( $models->groupBy( 'tenant_id' ) as $tenant => $list ) {
-                Tenancy::run( (string) $tenant, function() use ( $list ) {
+            foreach( $models->groupBy( 'tenant_id' ) as $tenant => $list )
+            {
+                // tenants which can't be initialized, e.g. deleted ones, must not stop pruning the others
+                rescue( fn() => Tenancy::run( (string) $tenant, function() use ( $list ) {
                     Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
                     Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
-                } );
+                } ) );
             }
 
             event( new ModelsPruned( static::class, $count ) );

@@ -15,6 +15,7 @@ use Aimeos\Cms\Models\PageVariant;
 use Aimeos\Cms\Models\PageView;
 use Aimeos\Cms\Utils;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 
 
 class PageLangsTest extends CoreTestAbstract
@@ -168,6 +169,35 @@ class PageLangsTest extends CoreTestAbstract
 
         $this->assertEquals( ['en'], array_keys( $this->langs( $page->id ) ) );
         $this->assertEquals( 'en', PageView::fallback( 'de', true )->findOrFail( $page->id )->lang );
+    }
+
+
+    public function testPruneFailedTenant()
+    {
+        config( ['cms.prune' => 30] );
+        Exceptions::fake();
+
+        $pages = [$this->page(), $this->page()];
+
+        foreach( $pages as $page ) {
+            Variants::add( $page->id, 'de', $this->user );
+            Variants::drop( $page->id, 'de', $this->user );
+        }
+
+        PageVariant::onlyTrashed()->update( ['deleted_at' => now()->subDays( 31 )] );
+        // sorted by ID, so the variant of the tenant which can't be initialized is the first one
+        DB::connection()->table( 'cms_page_variants' )->where( 'page_id', $pages[0]->id )->update( ['tenant_id' => 'other'] );
+
+        $this->manageTenancy();
+
+        try {
+            $this->assertEquals( 2, ( new PageVariant() )->pruneAll() );
+        } finally {
+            $this->manageTenancy( false );
+        }
+
+        Exceptions::assertReportedCount( 1 );
+        $this->assertEquals( ['en'], array_keys( $this->langs( $pages[1]->id ) ) );
     }
 
 
