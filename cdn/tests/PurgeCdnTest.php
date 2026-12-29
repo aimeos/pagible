@@ -31,6 +31,19 @@ class PurgeCdnTest extends CdnTestCase
     }
 
 
+    public function testJobCloudflareBatches() : void
+    {
+        $this->http( new Response( 200 ), new Response( 200 ), new Response( 200 ) );
+
+        $urls = array_map( fn( $num ) => "https://example.com/{$num}", range( 1, 61 ) );
+        ( new PurgeCdn( 'cloudflare', $urls ) )->handle();
+
+        $bodies = array_map( fn( $entry ) => json_decode( (string) $entry['request']->getBody(), true ), $this->history );
+        $this->assertSame( [30, 30, 1], array_map( fn( $body ) => count( $body['files'] ), $bodies ) );
+        $this->assertSame( $urls, array_merge( ...array_column( $bodies, 'files' ) ) );
+    }
+
+
     public function testJobConfigError() : void
     {
         config( ['cms.cdn.clients' => ['cloudflare' => ['driver' => 'cloudflare', 'servers' => ['https://api.cloudflare.com']]]] );

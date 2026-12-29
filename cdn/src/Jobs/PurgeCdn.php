@@ -32,6 +32,9 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
     use Queueable;
     use RoutesQueue;
 
+    /** URLs per Cloudflare request */
+    private const CLOUDFLARE = 30;
+
     /** ID of the tenant the URLs belong to for the metrics */
     public string $tenant;
 
@@ -176,16 +179,23 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
      */
     private function purge( CacheInvalidator $invalidator, array $config ) : void
     {
-        if( in_array( Cdn::ALL, $this->urls, true ) ) {
-            $invalidator->clearCache();
-        }
-        else
+        if( in_array( Cdn::ALL, $this->urls, true ) )
         {
-            $supports = Cdn::supports( $config, $invalidator );
-            $queries = $supports['queries'] ?? false;
-            $refresh = $supports['refresh'] ?? false;
+            $invalidator->clearCache()->flush();
+            return;
+        }
 
-            foreach( $this->urls as $url )
+        $supports = Cdn::supports( $config, $invalidator );
+        $queries = $supports['queries'] ?? false;
+        $refresh = $supports['refresh'] ?? false;
+
+        // FOSHttpCache drops all Cloudflare requests except the first one if they are sent together because they only
+        // differ in their content
+        $cloudflare = strtolower( (string) ( $config['driver'] ?? '' ) ) === 'cloudflare';
+
+        foreach( array_chunk( $this->urls, $cloudflare ? self::CLOUDFLARE : Cdn::CHUNK ) as $urls )
+        {
+            foreach( $urls as $url )
             {
                 if( $queries ) {
                     $this->ban( $invalidator, $url );
@@ -198,8 +208,8 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
                     $invalidator->invalidatePath( $url );
                 }
             }
-        }
 
-        $invalidator->flush();
+            $invalidator->flush();
+        }
     }
 }
