@@ -25,6 +25,7 @@ use Aimeos\Cms\Events\FilesRemoved;
 use Aimeos\Cms\Events\Dropping;
 use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Events\Pending;
+use Aimeos\Cms\Events\Published;
 use Aimeos\Cms\Events\Publishing;
 use Aimeos\Cms\Events\Purged;
 use Aimeos\Cms\Events\Purging;
@@ -3080,6 +3081,25 @@ class ResourceTest extends CoreTestAbstract
         Pages::drop( $page->id, $this->user );
         $this->assertEquals( [[$page->id]], $events );
         $this->assertNull( PageView::find( $sub->id ) );
+    }
+
+
+    public function testPublishedItemsOfAllTypesAnnouncedIfListenerFails()
+    {
+        [$page, $file] = $this->draft();
+        $ids = [];
+
+        Event::listen( Published::class, function( Published $event ) use ( &$ids ) {
+            $ids[] = $event->id;
+
+            if( count( $ids ) === 1 ) {
+                throw new \RuntimeException( 'Listener failed' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Pages::publish( $page->id, $this->user ), \RuntimeException::class, 'Listener failed' );
+        $this->assertEqualsCanonicalizing( [(string) $page->id, (string) $file->id], $ids );
+        $this->assertTrue( (bool) PageView::findOrFail( $page->id )->latest?->published );
     }
 
 

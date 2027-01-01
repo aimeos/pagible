@@ -116,22 +116,42 @@ final class Publication
         $pages = array_diff_key( $this->models[PageView::class] ?? [], array_filter( $this->unreferenced[PageView::class] ?? [] ) );
         Sync::markStale( PageRows::views( $pages ) );
 
+        $steps = [];
+
+        // only the published variants of pages change
+        foreach( $this->models as $model => $items ) {
+            $steps[] = fn() => Scout::index( $model, array_map( fn( Base $item ) => (string) $item->getScoutKey(), array_values( $items ) ), keys: true );
+        }
+
         foreach( $this->models as $model => $items )
         {
-            $list = array_values( $items );
-
-            // only the published variants of pages change
-            Scout::index( $model, array_map( fn( Base $item ) => (string) $item->getScoutKey(), $list ), keys: true );
-            Base::announceMany( collect( $list ), Action::Published, $editor ?? '', [
+            $projected = $this->projected[$model] ?? [];
+            $steps[] = fn() => Base::announceMany( collect( array_values( $items ) ), Action::Published, $editor ?? '', [
                 'published' => true,
                 'publish_at' => null,
-            ], projected: $this->projected[$model] ?? [] );
+            ], projected: $projected );
         }
 
         $this->elements = [];
         $this->models = [];
         $this->projected = [];
         $this->unreferenced = [];
+
+        $error = null;
+
+        // the items are live already, so an error, e.g. of a listener, must not skip the other types
+        foreach( $steps as $step )
+        {
+            try {
+                $step();
+            } catch( \Throwable $e ) {
+                $error ? report( $e ) : $error = $e;
+            }
+        }
+
+        if( $error ) {
+            throw $error;
+        }
     }
 
 
