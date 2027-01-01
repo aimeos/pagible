@@ -242,6 +242,38 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testPruneAnnouncesItemsIfSearchFails()
+    {
+        $page = Pages::add( ['lang' => 'en', 'name' => 'Page', 'title' => 'Page', 'path' => 'prune-search'], $this->user );
+        $other = Pages::add( ['lang' => 'en', 'name' => 'Other', 'title' => 'Other', 'path' => 'prune-search-other'], $this->user );
+        $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Prune', 'data' => ['text' => 'Prune']], $this->user );
+        Variants::add( $other->id, 'de', $this->user );
+
+        Pages::drop( $page->id, $this->user );
+        Variants::drop( $other->id, 'de', $this->user );
+        Elements::drop( $element->id, $this->user );
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+
+        $events = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$events ) {
+            $events[] = [$event->contentType, $event->ids];
+        } );
+
+        // the items are deleted before the search index is updated
+        config( ['scout.driver' => 'unavailable'] );
+        Exceptions::fake();
+
+        ( new Page() )->pruneAll();
+        ( new PageVariant() )->pruneAll();
+        ( new Element() )->pruneAll();
+
+        Exceptions::assertReported( \InvalidArgumentException::class );
+        $this->assertNull( Page::withTrashed()->find( $page->id ) );
+        $this->assertNull( Element::withTrashed()->find( $element->id ) );
+        $this->assertEquals( [['page', [$page->id]], ['page', [$other->id]], ['element', [$element->id]]], $events );
+    }
+
+
     public function testPruneDisabled(): void
     {
         $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Keep', 'data' => ['text' => 'Keep']], $this->user );
@@ -2998,6 +3030,29 @@ class ResourceTest extends CoreTestAbstract
         $events = [];
         Pages::publish( $page->id, $this->user );
         $this->assertEquals( [], $events );
+    }
+
+
+    public function testDroppingEventForRestoredSubpages()
+    {
+        $page = Pages::add( ['lang' => 'en', 'name' => 'Page', 'title' => 'Page', 'path' => 'dropping-page'], $this->user );
+        $sub = Pages::add( ['lang' => 'en', 'name' => 'Sub', 'title' => 'Sub', 'path' => 'dropping-sub'], $this->user, parent: $page->id );
+        $events = [];
+
+        Pages::drop( $page->id, $this->user );
+        Event::listen( Dropping::class, function( Dropping $event ) use ( &$events ) {
+            $events[] = $event->ids;
+        } );
+
+        // nothing is changed
+        Pages::drop( $page->id, $this->user );
+        $this->assertEquals( [], $events );
+
+        // the subpage is trashed again
+        Pages::restore( $sub->id, $this->user );
+        Pages::drop( $page->id, $this->user );
+        $this->assertEquals( [[$page->id]], $events );
+        $this->assertNull( PageView::find( $sub->id ) );
     }
 
 

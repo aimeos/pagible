@@ -318,8 +318,11 @@ class PageVariant extends Model
             {
                 // tenants which can't be initialized, e.g. deleted ones, must not stop pruning the others
                 rescue( fn() => Tenancy::run( (string) $tenant, function() use ( $list ) {
-                    Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
-                    Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
+                    // the variants are deleted already, so they are announced even if the search engine isn't available
+                    rescue( function() use ( $list ) {
+                        Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
+                        Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
+                    } );
 
                     // page variants share the page ID, so each event contains the variants of one language only
                     foreach( $list->groupBy( 'lang' ) as $lang => $variants ) {

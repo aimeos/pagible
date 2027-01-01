@@ -46,8 +46,11 @@ trait PrunesTrashed
 
         $this->prunable()->withoutGlobalScope( SoftDeletingScope::class )->chunkById( $chunkSize, function( Collection $items ) use ( &$total ) {
 
-            // items which can't be pruned must not stop pruning the others
-            $pruned = $items->filter( fn( $item ) => rescue( fn() => $item->prune(), false ) );
+            // items which can't be pruned must not stop pruning the others, errors after deleting them don't matter,
+            // e.g. if the search engine isn't available
+            $pruned = $items->filter( fn( $item ) => rescue( fn() => $item->prune(),
+                fn() => !static::withoutGlobalScopes()->whereKey( $item->getKey() )->exists()
+            ) );
             $total += $pruned->count();
 
             static::announcePruned( $pruned );

@@ -126,11 +126,13 @@ trait Broadcasts
 
         $editor = is_string( $editor ) ? $editor : Utils::editor( $editor );
 
+        $events = [];
+
         foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
         {
             $keys = array_flip( $chunk );
 
-            static::send( new Bulk(
+            $events[] = new Bulk(
                 contentType: $type->value,
                 ids: $chunk,
                 latest: array_intersect_key( $latest, $keys ),
@@ -141,8 +143,10 @@ trait Broadcasts
                 action: $action->value,
                 projected: array_intersect_key( $projected, $keys ),
                 langs: array_intersect_key( $langs, $keys ),
-            ) );
+            );
         }
+
+        static::send( ...$events );
     }
 
 
@@ -212,29 +216,42 @@ trait Broadcasts
 
 
     /**
-     * Dispatches the event after the current transaction commits (immediately when there is none),
+     * Dispatches the events after the current transaction commits (immediately when there is none),
      * so a rolled-back change is never broadcast or logged.
      *
      * When broadcasting, broadcast() routes through the event dispatcher (so in-process listeners
-     * run too) and toOthers() excludes the originating browser tab; otherwise the event is only
-     * dispatched to in-process listeners, with broadcastWhen() false so it is never broadcast.
+     * run too) and toOthers() excludes the originating browser tab; otherwise the events are only
+     * dispatched to in-process listeners, with broadcastWhen() false so they are never broadcast.
+     * All events are dispatched even if a listener fails, the first exception is thrown afterwards.
      *
-     * @param Event|Bulk $event Event to dispatch, already built by the caller
+     * @param Event|Bulk ...$events Events to dispatch, already built by the caller
      */
-    protected static function send( Event|Bulk $event ) : void
+    protected static function send( Event|Bulk ...$events ) : void
     {
-        if( !config( 'cms.broadcast' ) ) {
-            DB::connection()->afterCommit( fn() => event( $event ) );
-            return;
-        }
+        $broadcast = (bool) config( 'cms.broadcast' );
 
-        $event->broadcasting = true;
+        DB::connection()->afterCommit( function() use ( $broadcast, $events ) {
+            $error = null;
 
-        DB::connection()->afterCommit( function() use ( $event ) {
-            try {
-                broadcast( $event )->toOthers();
-            } catch( \Exception $e ) {
-                report( $e );
+            foreach( $events as $event )
+            {
+                try
+                {
+                    if( $event->broadcasting = $broadcast ) {
+                        broadcast( $event )->toOthers();
+                    } else {
+                        event( $event );
+                    }
+                }
+                catch( \Exception $e )
+                {
+                    // errors while broadcasting are only reported
+                    $broadcast || $error ? report( $e ) : $error = $e;
+                }
+            }
+
+            if( $error ) {
+                throw $error;
             }
         } );
     }

@@ -231,6 +231,26 @@ class Page extends Model
 
 
     /**
+     * Returns the trashed pages which have descendants that aren't trashed.
+     *
+     * @param array<string> $ids IDs of trashed pages
+     * @return array<string> IDs of the pages with live descendants
+     */
+    public static function partlyTrashed( array $ids ) : array
+    {
+        $table = ( new self() )->getTable();
+
+        return static::onlyTrashed()->whereIn( 'id', $ids )
+            ->whereExists( fn( $query ) => $query->from( $table . ' as sub' )
+                ->whereColumn( 'sub.tenant_id', $table . '.tenant_id' )
+                ->whereColumn( 'sub.' . NestedSet::LFT, '>', $table . '.' . NestedSet::LFT )
+                ->whereColumn( 'sub.' . NestedSet::LFT, '<', $table . '.' . NestedSet::RGT )
+                ->whereNull( 'sub.deleted_at' ) )
+            ->pluck( 'id' )->map( strval( ... ) )->all();
+    }
+
+
+    /**
      * Moves the passed pages and their descendants into the trash.
      *
      * Doesn't fire model events because the caller updates the search index. Descendants which are

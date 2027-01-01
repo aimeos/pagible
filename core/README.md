@@ -647,18 +647,25 @@ use Aimeos\Cms\Models\File;
 use Illuminate\Support\Facades\Event;
 
 Event::listen( Restoring::class, function( Restoring $event ) {
-    if( $event->type() === ContentType::File && File::onlyTrashed()->whereIn( 'id', $event->ids )->sum( 'kbytes' ) > $remaining ) {
-        throw new ConflictException( 'Storage full' );
+    if( $event->type() === ContentType::File )
+    {
+        // files restored by the former steps are included
+        $used = File::query()->sum( 'kbytes' );
+        $size = File::onlyTrashed()->whereIn( 'id', $event->ids )->sum( 'kbytes' );
+
+        if( $used + $size > $quota ) {
+            throw new ConflictException( 'Storage full' );
+        }
     }
 } );
 ```
 
-They contain the `contentType`, the `ids` of the items, the `editor`, the `tenant` and the `lang` if only the page variants in that language are changed, otherwise `null`. `Publishing` also contains the IDs of the published `versions` by item ID and, if they are only scheduled, the date in `at`. Pages are always published per language. `Dropping` leaves out items which are trashed already and `Restoring` the ones which aren't trashed. Listeners must not be queued and shouldn't have side effects because the transaction can be rolled back or repeated.
+They contain the `contentType`, the `ids` of the items, the `editor`, the `tenant` and the `lang` if only the page variants in that language are changed, otherwise `null`. `Publishing` also contains the IDs of the published `versions` by item ID and, if they are only scheduled, the date in `at`. Pages are always published per language. `Dropping` leaves out items which are trashed already, except pages with subpages which aren't, and `Restoring` the ones which aren't trashed. Listeners must not be queued and shouldn't have side effects because the transaction can be rolled back or repeated.
 
 - **Subpages** change together with their pages but aren't included in `ids`, so listeners protecting a page must also check if one of its ancestors is in `ids`.
 - **Publishing** a page or element also publishes the elements and files it uses, which are announced by their own events. If one of them is rejected, nothing is published. If the page or element is only scheduled, they are announced when it goes live.
 - **Scheduled versions** are announced when they are scheduled and again when they go live. If they are rejected then, `cms:publish` reports the error and tries it again in the next run, while the other versions are published.
-- **Several items**: Large numbers of items are changed in steps with one event each. If a later step is rejected, the former ones are undone.
+- **Several items**: Large numbers of items are changed in steps with one event each. If a later step is rejected, the former ones are undone. Limits must be checked against the current state in each step.
 
 The events aren't dispatched for trashed items pruned by the scheduler or if the methods of the models are called directly. To reject new, saved or moved items, use the `creating`, `updating` and `saving` events of the Laravel models instead.
 

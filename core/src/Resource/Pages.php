@@ -326,8 +326,10 @@ class Pages
                 return [$items, [], [], []];
             }
 
-            // listeners can reject trashing the pages
-            Dropping::announce( $items->whereNull( 'deleted_at' ), $editor );
+            // listeners can reject trashing the pages, subpages restored since their page was trashed are trashed again
+            $trashed = $items->whereNotNull( 'deleted_at' )->modelKeys();
+            $partly = $trashed ? Page::partlyTrashed( $trashed ) : [];
+            Dropping::announce( $items->filter( fn( PageView $item ) => !$item->deleted_at || in_array( (string) $item->id, $partly, true ) ), $editor );
 
             [$pages, $variants, $routes] = $this->subtreeVariants( $items );
             $at = ( new Page() )->freshTimestamp();

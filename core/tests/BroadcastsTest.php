@@ -586,6 +586,22 @@ class BroadcastsTest extends CoreTestAbstract
     }
 
 
+    public function testBulkEventsAreSentIfListenerFails()
+    {
+        $ids = array_map( fn() => (string) Str::uuid7(), range( 1, 2 * Base::CHUNK + 1 ) );
+        $num = 0;
+
+        Event::listen( Bulk::class, function() use ( &$num ) {
+            if( ++$num === 1 ) {
+                throw new \RuntimeException( 'Listener failed' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Base::announceBulk( ContentType::Page, $ids, [] ), \RuntimeException::class, 'Listener failed' );
+        $this->assertEquals( 3, $num );
+    }
+
+
     public function testBulkEventsAreSplit()
     {
         $ids = $latest = $langs = [];
