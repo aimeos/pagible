@@ -64,6 +64,9 @@ final class Publication
     /** @var array<class-string<Base>, array<string, bool>> Whether the models were new and unused by published content */
     private array $unreferenced = [];
 
+    /** @var array<string, string> IDs of the version owners whose latest version is published, by version ID */
+    private array $owners = [];
+
     /** @var array<string, Version> */
     private array $versions = [];
 
@@ -336,6 +339,10 @@ final class Publication
 
             $version->published = true;
             $this->versions[(string) $version->id] = $version;
+
+            if( (string) $model->latest_id === (string) $version->id ) {
+                $this->owners[(string) $version->id] = (string) $version->versionable_id;
+            }
 
             $this->track( $model, $version );
 
@@ -688,14 +695,25 @@ final class Publication
 
     /**
      * Marks all versions prepared in the current root chunk as published.
+     *
+     * Older versions which are due but couldn't be published, e.g. because a listener rejected them, are marked too.
+     * Otherwise, the next run of the scheduler would replace the newer content by them.
      */
     private function publishVersions() : void
     {
         // versions inserted as published are already stored that way
         $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) );
 
-        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            Version::whereIn( 'id', $chunk )->update( ['published' => true] );
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk )
+        {
+            $items = array_map( fn( string $id ) => (string) $this->versions[$id]->versionable_id, $chunk );
+            $owners = array_values( array_intersect_key( $this->owners, array_flip( $chunk ) ) );
+
+            // limited to the versions of the items because databases can't use the index for alternatives only
+            Version::whereIn( 'versionable_id', $items )
+                ->where( fn( $query ) => $query->whereIn( 'id', $chunk )
+                    ->orWhere( fn( $query ) => $query->due( now() )->whereIn( 'versionable_id', $owners ) ) )
+                ->update( ['published' => true] );
         }
 
         foreach( $this->versions as $version )
@@ -704,6 +722,7 @@ final class Publication
             $version->syncChanges()->syncOriginal();
         }
 
+        $this->owners = [];
         $this->versions = [];
     }
 

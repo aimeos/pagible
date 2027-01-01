@@ -3097,6 +3097,41 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testPublishingReplacesRejectedScheduledVersion()
+    {
+        $add = fn( string $name ) => (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => $name]], $this->user )->id;
+        [$id, $other, $later] = [$add( 'Old' ), $add( 'Other' ), $add( 'Later' )];
+
+        Elements::publishMany( [$id, $other], $this->user, now()->addMinute()->format( 'Y-m-d H:i:s' ) );
+        Elements::publish( $later, $this->user, now()->addDay()->format( 'Y-m-d H:i:s' ) );
+        $this->travel( 2 )->minutes();
+
+        $reject = true;
+        Event::listen( Publishing::class, function( Publishing $event ) use ( &$reject, $id, $other ) {
+            if( $reject && array_intersect( $event->ids, [$id, $other] ) ) {
+                throw new ConflictException( 'Rejected' );
+            }
+        } );
+
+        $this->artisan( 'cms:publish' )->assertExitCode( 1 );
+        $reject = false;
+
+        foreach( [$id => 'New', $later => 'Newer'] as $key => $name ) {
+            Elements::save( $key, ['name' => $name], $this->user );
+            Elements::publish( $key, $this->user );
+        }
+
+        // the rejected version doesn't replace the newer one, those of other items are published
+        $this->artisan( 'cms:publish' )->assertExitCode( 0 );
+        $this->assertEquals( 'New', Element::findOrFail( $id )->name );
+        $this->assertEquals( 'Other', Element::findOrFail( $other )->name );
+
+        // versions which aren't due yet stay scheduled
+        $this->assertEquals( 'Newer', Element::findOrFail( $later )->name );
+        $this->assertEquals( 1, Version::where( 'versionable_id', $later )->where( 'published', false )->whereNotNull( 'publish_at' )->count() );
+    }
+
+
     public function testPublishingRejectedForScheduledVersion()
     {
         [$page] = $this->draft();
