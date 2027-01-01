@@ -73,7 +73,8 @@ class WebhookPayload
 
         $refs = array_map( fn( Change $change ) => array_filter( [
             'id' => $change->id,
-            'version_id' => $change->versionId,
+            // the versions of items removed from the trash by the scheduler don't exist any more
+            'version_id' => $change->versionId !== '' ? $change->versionId : null,
             'path' => $change->path,
             'domain' => $change->domain,
             'lang' => $change->lang,

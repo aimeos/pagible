@@ -594,6 +594,23 @@ class WebhookListenerTest extends WebhookTestAbstract
     }
 
 
+    public function testPrunedItemsHaveNoVersion() : void
+    {
+        $this->webhook( ['events' => ['element.purged']] );
+        $element = \Aimeos\Cms\Models\Element::forceCreate( ['type' => 'text', 'name' => 'Prune', 'lang' => 'en', 'data' => ['text' => 'Prune'], 'editor' => 'test'] );
+        $element->delete();
+
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+        Queue::fake();
+        ( new \Aimeos\Cms\Models\Element() )->pruneAll();
+
+        Queue::assertPushed( DeliverWebhook::class, function( DeliverWebhook $job ) use ( $element ) {
+            $payload = json_decode( $job->body, true, flags: JSON_THROW_ON_ERROR );
+            return $payload['event'] === 'element.purged' && $payload['data'] === [['id' => $element->id]];
+        } );
+    }
+
+
     public function testLanguageOnlyForVariantLifecycleEvents() : void
     {
         $this->webhook( ['events' => ['page.purged']] );

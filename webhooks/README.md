@@ -274,7 +274,7 @@ the content and version IDs. Page events also contain the route if available:
 }
 ```
 
-The optional `extra` object contains the [fields added by the application](#adding-payload-fields). Bulk events contain an ordered array of `{id, version_id}` references in `data`, page references also
+The optional `extra` object contains the [fields added by the application](#adding-payload-fields). Bulk events contain an ordered array of `{id, version_id}` references in `data` (without `version_id` for items removed from the trash by the scheduler because their versions don't exist any more), page references also
 contain the `lang` of the page variant. Fetch the details through the CMS API if needed.
 
 The `page.deleted`, `page.restored` and `page.purged` events tell by `lang` what has been affected: If
