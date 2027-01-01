@@ -209,6 +209,39 @@ class ComponentsTest extends CoreTestAbstract
     }
 
 
+    public function testCspScripts()
+    {
+        config( ['app.debug' => false] );
+        $this->app->usePublicPath( $dir = sys_get_temp_dir() . '/cms-csp-' . uniqid() );
+
+        try
+        {
+            foreach( ['theme/cms.js', 'theme/cms.css', 'bold/bold.js', 'other/other.js', '../../storage/file.js'] as $file ) {
+                \Illuminate\Support\Facades\File::ensureDirectoryExists( dirname( $dir . '/vendor/cms/' . $file ) );
+                touch( $dir . '/vendor/cms/' . $file );
+            }
+
+            $csp = function( string $theme ) {
+                $page = $this->page()->forceFill( ['theme' => $theme] )->setRelation( 'ancestors', collect() );
+                preg_match( '/script-src ([^;]*);/', Blade::render( '<x-cms::head :page="$page" />', ['page' => $page] ), $match );
+                return preg_split( '/\s+/', trim( $match[1] ?? '' ) );
+            };
+
+            $base = 'http://localhost/vendor/cms/theme/cms.js';
+            $hosts = ['https://hcaptcha.com', 'https://*.hcaptcha.com'];
+
+            // uploaded files must not be executed, so neither the own origin nor directories are allowed
+            $this->assertSame( [$base, ...$hosts], $csp( '' ) );
+            $this->assertSame( [$base, 'http://localhost/vendor/cms/bold/bold.js', ...$hosts], $csp( 'bold' ) );
+            $this->assertSame( [$base, ...$hosts], $csp( '../../storage' ) );
+        }
+        finally
+        {
+            \Illuminate\Support\Facades\File::deleteDirectory( $dir );
+        }
+    }
+
+
     public function testCspDebug()
     {
         config( ['app.debug' => true] );
