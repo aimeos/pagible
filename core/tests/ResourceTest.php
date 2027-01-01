@@ -302,6 +302,30 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testDropManyKeepsTimeOfTrashedItems()
+    {
+        $add = fn( string $name ) => (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => $name]], $this->user )->id;
+        [$old, $new] = [$add( 'Old' ), $add( 'New' )];
+
+        $this->travelTo( now()->startOfSecond() );
+        $first = now();
+        Elements::drop( $old, $this->user );
+        $this->travel( 20 )->days();
+
+        // returned but not changed
+        $items = Elements::dropMany( [$old, $new], $this->user )->keyBy( 'id' );
+
+        $this->assertEquals( [$first, now()], [$items[$old]->deleted_at, $items[$new]->deleted_at] );
+        $this->assertEquals( $first, Element::withTrashed()->findOrFail( $old )->deleted_at );
+        $this->assertEquals( now(), Element::withTrashed()->findOrFail( $new )->deleted_at );
+
+        // both are pruned after their own time
+        $this->travel( 11 )->days();
+        $this->assertEquals( 1, ( new Element() )->pruneAll() );
+        $this->assertNull( Element::withTrashed()->find( $old ) );
+    }
+
+
     public function testPruneDisabled(): void
     {
         $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Keep', 'data' => ['text' => 'Keep']], $this->user );
