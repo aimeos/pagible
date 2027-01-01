@@ -126,6 +126,23 @@ class PurgeCdnTest extends CdnTestCase
     }
 
 
+    public function testJobNextFastly() : void
+    {
+        config( ['cms.cdn.clients.fastly' => ['driver' => 'fastly', 'servers' => ['https://api.fastly.com'],
+            'options' => ['authentication_token' => 'a', 'service_identifier' => 's', 'soft_purge' => true]]] );
+        $this->http( new Response( 200 ), new Response( 200 ) );
+
+        $job = new PurgeCdn( 'fastly', ['https://example.com/a'] );
+        $job->handle();
+
+        // Outer clients would fetch the outdated content again
+        $job->next = [new PurgeCdn( 'cloudflare', ['https://example.com/a'] )];
+        $job->handle();
+
+        $this->assertSame( ['1', ''], array_map( fn( $item ) => $item['request']->getHeaderLine( 'Fastly-Soft-Purge' ), $this->history ) );
+    }
+
+
     public function testJobRequestError() : void
     {
         $this->http( new Response( 500 ) );

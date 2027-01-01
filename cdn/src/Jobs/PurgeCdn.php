@@ -303,6 +303,11 @@ class PurgeCdn implements ShouldBeUniqueUntilProcessing, ShouldQueue
         $start = hrtime( true );
         $success = false;
 
+        // Outer clients would fetch and store content again which is only marked as outdated
+        if( $this->next && strtolower( (string) ( $config['driver'] ?? '' ) ) === 'fastly' ) {
+            $config['options'] = ['soft_purge' => false] + (array) ( $config['options'] ?? [] );
+        }
+
         try
         {
             $this->purge( Cdn::invalidator( $config ), $config );

@@ -68,7 +68,8 @@ pages in parallel, so your server must be able to handle that many requests. The
 purged first, so deleted or protected pages are removed even if they can't be fetched again. Therefore,
 the servers must also accept `PURGE` requests, for Nginx this requires a module like `ngx_cache_purge`.
 After 30 seconds, the remaining pages are rendered by their next visitors instead. If your pages are slow, the
-time limit of the queue workers (60 seconds by default) must be higher than these 30 seconds plus `CMS_CDN_TIMEOUT`.
+time limit of the queue workers (60 seconds by default) must be higher than these 30 seconds plus twice `CMS_CDN_TIMEOUT`,
+once for purging and once for the last refreshed pages.
 
 Run `php artisan cms:cdn:check` after deploying to check the configuration of all clients without
 sending requests. With `--send`, it also purges the test URL `/cms-cdn-check` of each client, which
@@ -101,7 +102,8 @@ the CDN fetches the outdated page from the inner cache again. Add `'after' => 'v
 client, so it's purged after the purge of Varnish succeeded, also by `cms:cdn:purge`. Several clients
 can be stacked this way. The URLs are purged in batches which don't depend on each other. If the purge
 of a batch from the inner cache fails after all retries, its URLs aren't purged from the outer clients,
-because they would fetch the outdated pages again anyway.
+because they would fetch the outdated pages again anyway. Fastly always removes purged pages at once if
+another CDN is purged after it, even if `CMS_CDN_FASTLY_SOFT` is `true`.
 
 The `limit` is only used if all clients of the stack can remove all content. With Varnish or Nginx as inner
 cache, the changed URLs are always purged from the outer clients, which needs more requests for large changes.
@@ -250,6 +252,8 @@ their purge. Until it succeeds, the CDN still serves the public copy:
   queue, and during `stale` seconds while your server fails
 * if the `hosts` of the client don't contain the host of the file URLs, e.g. `cdn.example.com`
 * for URLs with query strings the CDN cached separately, e.g. `/page?x=1`, until their cache lifetime expires
+* for pages with `|` in their path if the proxy handles `|` and `%7C` as different URLs, avoid that character or use
+  `'queries' => true` for Varnish
 
 For sites with protected content, use a real queue, keep `maxage` moderate and add the host of the
 public files to `hosts`. Configure the CDN to ignore query strings for pages or use `'queries' => true`
