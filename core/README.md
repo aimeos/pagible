@@ -116,6 +116,8 @@ The core package schedules `cms:publish` every 30 minutes and `model:prune` dail
 * * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
 ```
 
+Items removed from the trash by the scheduler are always announced by a `Bulk` event with the action `purged`, without editor and version IDs (see [Events](#events)).
+
 ### Search index
 
 The search index is updated after pages, elements and files have been changed. In production, set `SCOUT_QUEUE=true` so indexing runs in queued jobs instead of during the request, and run a queue worker (see [Queue and scheduler](#queue-and-scheduler)).

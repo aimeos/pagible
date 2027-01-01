@@ -14,11 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Aimeos\Cms\Events\Bulk;
+use Aimeos\Cms\Events\Change;
 use Aimeos\Cms\Events\FilesRemoved;
 use Aimeos\Cms\Events\PageInvalidated;
 use Aimeos\Cms\Events\Saved;
@@ -132,6 +134,105 @@ class ResourceTest extends CoreTestAbstract
 
         $this->assertFalse( Element::withTrashed()->whereKey( $element->id )->exists() );
         $this->assertEquals( 0, Version::withoutTenancy()->where( 'versionable_id', $element->id )->count() );
+    }
+
+
+    public function testPruneAnnouncesPurgedItems()
+    {
+        $page = Pages::add( ['lang' => 'en', 'name' => 'Page', 'title' => 'Page', 'path' => 'prune-page'], $this->user );
+        $file = new File();
+        $file->forceFill( ['name' => 'prune.jpg', 'mime' => 'image/jpeg', 'path' => 'https://example.com/prune.jpg', 'lang' => 'en'] );
+        $file->setUniqueIds();
+        $file->add( 'test' );
+        $sub = Pages::add( ['lang' => 'en', 'name' => 'Sub', 'title' => 'Sub', 'path' => 'prune-sub'], $this->user, parent: $page->id );
+        $other = Pages::add( ['lang' => 'en', 'name' => 'Other', 'title' => 'Other', 'path' => 'prune-other'], $this->user );
+        Variants::add( $other->id, 'de', $this->user );
+        $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Prune', 'data' => ['text' => 'Prune']], $this->user );
+
+        Pages::drop( $page->id, $this->user );
+        Variants::drop( $other->id, 'de', $this->user );
+        Elements::drop( $element->id, $this->user );
+        FileResource::drop( $file->id, $this->user );
+
+        $events = [];
+        $tenant = Tenancy::value();
+        $stop = Change::listen( 'purged', function( Change $change ) use ( &$events ) {
+            $events[] = [$change->contentType, $change->id, $change->lang, $change->tenant];
+        } );
+
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+
+        // the scheduler runs without tenant
+        Tenancy::run( '', fn() => $this->artisan( 'model:prune', ['--model' => [Page::class, PageVariant::class, Element::class, File::class]] )->assertSuccessful() );
+        $stop();
+
+        // subpages aren't announced like when purging pages
+        $this->assertNull( PageView::withTrashed()->find( $sub->id ) );
+        $this->assertEquals( [
+            ['page', $page->id, null, $tenant],
+            ['page', $other->id, 'de', $tenant],
+            ['element', $element->id, null, $tenant],
+            ['file', $file->id, null, $tenant],
+        ], $events );
+    }
+
+
+    public function testPruneAnnouncesItemsTogether()
+    {
+        $ids = [];
+
+        foreach( ['A', 'B', 'C'] as $name ) {
+            $ids[] = (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => $name]], $this->user )->id;
+        }
+
+        Elements::dropMany( $ids, $this->user );
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+        $failed = $ids[1];
+
+        // items which can't be deleted are neither announced nor stop pruning the others
+        Element::deleting( function( Element $element ) use ( &$failed ) {
+            if( (string) $element->id === $failed ) {
+                throw new \RuntimeException( 'Delete failed' );
+            }
+        } );
+
+        $events = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$events ) {
+            $events[] = [$event->contentType, collect( $event->ids )->sort()->values()->all(), $event->action, $event->tenant];
+        } );
+
+        Exceptions::fake();
+        $this->assertEquals( 2, ( new Element() )->pruneAll() );
+        Exceptions::assertReportedCount( 1 );
+        $this->assertEquals( [['element', [$ids[0], $ids[2]], 'purged', Tenancy::value()]], $events );
+
+        // the failed one is pruned by the next run
+        $failed = null;
+        $this->assertEquals( 1, ( new Element() )->pruneAll() );
+        $this->assertEquals( ['element', [$ids[1]], 'purged', Tenancy::value()], $events[1] );
+    }
+
+
+    public function testPruneAnnouncesItemsInChunks()
+    {
+        $ids = [];
+
+        for( $num = 0; $num <= Base::CHUNK; $num++ ) {
+            $ids[] = (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Element ' . $num, 'data' => ['text' => 'Text']], $this->user )->id;
+        }
+
+        Elements::dropMany( $ids, $this->user );
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+
+        $events = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$events ) {
+            $events[] = $event->ids;
+        } );
+
+        // the size of broadcast messages is limited
+        $this->assertEquals( Base::CHUNK + 1, ( new Element() )->pruneAll() );
+        $this->assertEquals( [Base::CHUNK, 1], array_map( count( ... ), $events ) );
+        $this->assertEqualsCanonicalizing( $ids, array_merge( ...$events ) );
     }
 
 
