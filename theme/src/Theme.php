@@ -201,6 +201,25 @@ class Theme
 
 
     /**
+     * Returns the URLs of the script files of the page theme and the base theme for the CSP.
+     *
+     * Only the exact URLs are allowed instead of the own origin or the theme directories because uploaded
+     * files would be executed as scripts otherwise, e.g. by "/vendor/cms/..%2f..%2fstorage/file.js".
+     *
+     * @param \Aimeos\Cms\Models\PageView $page The CMS page
+     * @return string Space separated URLs
+     */
+    public static function scripts( \Aimeos\Cms\Models\PageView $page ) : string
+    {
+        $themes = array_unique( ['theme', basename( (string) cms( $page, 'theme' ) ) ?: 'theme'] );
+
+        return collect( $themes )->map( fn( $name ) => 'vendor/cms/' . $name . '/' )
+            ->flatMap( fn( $dir ) => array_map( fn( $file ) => url( asset( $dir . basename( $file ) ) ), glob( public_path( $dir . '*.js' ) ) ?: [] ) )
+            ->implode( ' ' );
+    }
+
+
+    /**
      * Returns the CSS rules of the theme variables configured for the page and its ancestors.
      *
      * Variables also defined by the "theme-dark" config of the page theme are applied

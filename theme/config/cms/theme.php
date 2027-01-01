@@ -42,7 +42,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Define additional Content Security Policy (CSP) directives.
-    | The default settings already allow loading from the same origin.
+    | The default settings already allow loading from the same origin, except
+    | for scripts: only the files of the theme are allowed, so uploaded files
+    | can't be executed. Add the URLs of your own scripts to "script-src".
     |
     | "media-src" also feeds "img-src" and defaults to the external hosts used
     | by the demo content (Unsplash images and W3C video) and the Iconify icon
