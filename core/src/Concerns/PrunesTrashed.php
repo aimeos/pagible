@@ -82,18 +82,15 @@ trait PrunesTrashed
 
 
     /**
-     * Announces the pruned items of the current tenant in chunks, because the size of broadcast messages is limited.
+     * Announces the pruned items of the current tenant.
      *
      * @param array<string> $ids Item IDs, for page variants the page IDs
      * @param string|null $lang Language of the page variants
      */
     protected static function announceIds( array $ids, ?string $lang = null ) : void
     {
-        foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
-        {
-            Base::announceBulk( ContentType::from( static::PERM ), $chunk, [], editor: '', action: Action::Purged,
-                langs: $lang !== null ? array_fill_keys( $chunk, $lang ) : [] );
-        }
+        Base::announceBulk( ContentType::from( static::PERM ), array_values( $ids ), [], editor: '', action: Action::Purged,
+            langs: $lang !== null ? array_fill_keys( $ids, $lang ) : [] );
     }
 
 

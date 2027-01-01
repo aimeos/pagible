@@ -102,8 +102,9 @@ trait Broadcasts
 
 
     /**
-     * Broadcasts a single bulk-edit event for several updated items of one type.
+     * Broadcasts bulk events for several changed items of one type.
      *
+     * The items are split into several events because the size of broadcast messages is limited.
      * A no-op when broadcasting is disabled or nothing was saved.
      *
      * @param ContentType $type Type of the saved items
@@ -123,18 +124,25 @@ trait Broadcasts
             return;
         }
 
-        static::send( new Bulk(
-            contentType: $type->value,
-            ids: $ids,
-            latest: $latest,
-            data: $data,
-            editor: is_string( $editor ) ? $editor : Utils::editor( $editor ),
-            tenant: Tenancy::value(),
-            source: Watch::source(),
-            action: $action->value,
-            projected: $projected,
-            langs: $langs,
-        ) );
+        $editor = is_string( $editor ) ? $editor : Utils::editor( $editor );
+
+        foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
+        {
+            $keys = array_flip( $chunk );
+
+            static::send( new Bulk(
+                contentType: $type->value,
+                ids: $chunk,
+                latest: array_intersect_key( $latest, $keys ),
+                data: $data,
+                editor: $editor,
+                tenant: Tenancy::value(),
+                source: Watch::source(),
+                action: $action->value,
+                projected: array_intersect_key( $projected, $keys ),
+                langs: array_intersect_key( $langs, $keys ),
+            ) );
+        }
     }
 
 
@@ -168,28 +176,25 @@ trait Broadcasts
 
         foreach( $groups as $group )
         {
-            foreach( $group->chunk( Base::CHUNK ) as $chunk )
+            $ids = $latest = $versions = $langs = [];
+
+            foreach( $group as $item )
             {
-                $ids = $latest = $versions = $langs = [];
+                $id = (string) $item->id;
+                $ids[] = $id;
+                $latest[$id] = (string) $item->latest_id;
 
-                foreach( $chunk as $item )
-                {
-                    $id = (string) $item->id;
-                    $ids[] = $id;
-                    $latest[$id] = (string) $item->latest_id;
-
-                    if( isset( $projected[$key = $item->getVersionKey() ?? $id] ) ) {
-                        $versions[$id] = $projected[$key]['version_id'];
-                    }
-
-                    // lifecycle events of whole pages have no language, only those of single page variants
-                    if( $action->content() && ( $lang = $item->eventLang() ) !== null ) {
-                        $langs[$id] = $lang;
-                    }
+                if( isset( $projected[$key = $item->getVersionKey() ?? $id] ) ) {
+                    $versions[$id] = $projected[$key]['version_id'];
                 }
 
-                static::announceBulk( ContentType::from( $first::PERM ), $ids, $latest, $data, $editor, $action, projected: $versions, langs: $langs );
+                // lifecycle events of whole pages have no language, only those of single page variants
+                if( $action->content() && ( $lang = $item->eventLang() ) !== null ) {
+                    $langs[$id] = $lang;
+                }
             }
+
+            static::announceBulk( ContentType::from( $first::PERM ), $ids, $latest, $data, $editor, $action, projected: $versions, langs: $langs );
         }
     }
 

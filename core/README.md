@@ -636,7 +636,7 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 
 #### Broadcasting
 
-If `cms.broadcast` is enabled, the single item and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`. `Bulk` payloads contain `ids` instead of `id`.
+If `cms.broadcast` is enabled, the single item and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`. `Bulk` payloads contain `ids` instead of `id`. More than 50 items are split into several `Bulk` events because the size of broadcast messages is limited.
 
 ### Reading content
 
