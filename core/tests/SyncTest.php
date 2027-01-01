@@ -529,6 +529,26 @@ class SyncTest extends CoreTestAbstract
     }
 
 
+    public function testTranslateMergesEditorDraftForType()
+    {
+        $content = fn( string $type, string $text ) => ['content' => [['id' => 'el1', 'type' => $type, 'group' => 'main', 'data' => ['text' => $text]]]];
+
+        // translated texts can be the same, e.g. for names
+        $page = $this->page( $content( 'text', 'A' )['content'] );
+        Variants::translate( $page->id, 'de', $this->user, fn( array $texts ) => $texts );
+        $this->savePage( $page->id, ['title' => 'Changed'] + $content( 'html', 'A' ) );
+
+        // the type is from the source and the text from the editor who saved during the translation
+        $de = Variants::translate( $page->id, 'de', $this->user, function( array $texts ) use ( $page, $content ) {
+            $this->savePage( $page->id, $content( 'text', '<p>A<unknown>B</unknown></p>' ), 'de' );
+            return $texts;
+        } );
+
+        $this->assertSame( 'html', $de->latest->aux->content[0]->type );
+        $this->assertSame( '<p>AB</p>', $de->latest->aux->content[0]->data->text );
+    }
+
+
     public function testTranslateErrors()
     {
         $page = $this->page();

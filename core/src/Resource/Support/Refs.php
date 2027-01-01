@@ -9,6 +9,7 @@ namespace Aimeos\Cms\Resource\Support;
 
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\ConflictException;
+use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
 use Aimeos\Cms\Models\PageView;
@@ -45,30 +46,20 @@ final class Refs
 
 
     /**
-     * Checks that the user may use the files added to an element version.
+     * Returns the available file IDs referenced by an element's field data if the user may use the added ones.
      *
      * @param array<string, mixed> $data Element version data (fields stored under "data")
      * @param Authenticatable|null $user Authenticated user accepting the references
      * @param array<string, mixed> $old Data of the latest version, its references don't need the permission again
+     * @return array<string> File IDs confirmed to exist
+     * @throws ConflictException If any referenced file is no longer available
+     * @throws PermissionException If the user isn't allowed to use added files
      */
-    public static function checkElement( array $data, ?Authenticatable $user, array $old = [] ) : void
+    public static function element( array $data, ?Authenticatable $user, array $old = [] ) : array
     {
         $files = Validation::files( $data['data'] ?? [] );
 
         Permission::check( 'file:view', $user, (bool) array_diff( $files, Validation::files( $old['data'] ?? [] ) ) );
-    }
-
-
-    /**
-     * Returns the available file IDs referenced by an element's field data.
-     *
-     * @param array<string, mixed> $data Element version data (fields stored under "data")
-     * @return array<string> File IDs confirmed to exist
-     * @throws ConflictException If any referenced file is no longer available
-     */
-    public static function element( array $data ) : array
-    {
-        $files = Validation::files( $data['data'] ?? [] );
         File::checkBulk( count( $files ) );
 
         return self::available( File::class, $files );
