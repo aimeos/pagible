@@ -274,6 +274,33 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testPruneAnnouncesAllLanguagesIfListenerFails()
+    {
+        $page = Pages::add( ['lang' => 'en', 'name' => 'Page', 'title' => 'Page', 'path' => 'prune-langs'], $this->user );
+
+        foreach( ['de', 'fr'] as $lang ) {
+            Variants::add( $page->id, $lang, $this->user );
+            Variants::drop( $page->id, $lang, $this->user );
+        }
+
+        $this->travel( config( 'cms.prune', 30 ) + 1 )->days();
+        $langs = [];
+
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$langs ) {
+            $langs[] = current( $event->langs );
+
+            if( count( $langs ) === 1 ) {
+                throw new \RuntimeException( 'Listener failed' );
+            }
+        } );
+
+        Exceptions::fake();
+        $this->assertEquals( 2, ( new PageVariant() )->pruneAll() );
+        Exceptions::assertReported( \RuntimeException::class );
+        $this->assertEqualsCanonicalizing( ['de', 'fr'], $langs );
+    }
+
+
     public function testPruneDisabled(): void
     {
         $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Keep', 'data' => ['text' => 'Keep']], $this->user );
@@ -3069,8 +3096,19 @@ class ResourceTest extends CoreTestAbstract
             $events[$event->lang] = $event->ids;
         } );
 
-        Pages::publishMany( array_values( $ids ), $this->user );
+        // the published pages are announced for all languages even if a listener fails
+        $langs = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$langs ) {
+            $langs[] = current( $event->langs );
+
+            if( count( $langs ) === 1 ) {
+                throw new \RuntimeException( 'Listener failed' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Pages::publishMany( array_values( $ids ), $this->user ), \RuntimeException::class, 'Listener failed' );
         $this->assertEquals( ['en' => [$ids['en']], 'de' => [$ids['de']]], $events );
+        $this->assertEqualsCanonicalizing( ['en', 'de'], $langs );
     }
 
 
@@ -3126,6 +3164,26 @@ class ResourceTest extends CoreTestAbstract
         $live = array_filter( $ids, fn( $id ) => (bool) Element::findOrFail( $id )->latest?->published );
         $this->assertEquals( ['A', 'C'], array_keys( $live ) );
         $this->assertEqualsCanonicalizing( [$ids['A'], $ids['C']], array_values( array_intersect( $announced, $ids ) ) );
+    }
+
+
+    public function testPublishingInsertedVersionReplacesRejectedScheduledVersion()
+    {
+        $id = (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Old', 'data' => ['text' => 'Old']], $this->user )->id;
+        Elements::publish( $id, $this->user, now()->addMinute()->format( 'Y-m-d H:i:s' ) );
+        $this->travel( 2 )->minutes();
+
+        // not published by the scheduler yet, versions of importers are inserted as published
+        DB::transaction( function() use ( $id ) {
+            $element = Element::findOrFail( $id );
+            $version = $element->newDraft( ['lang' => 'en', 'editor' => 'import', 'published' => true, 'data' => ['lang' => 'en', 'type' => 'text', 'name' => 'New'], 'aux' => ['data' => ['text' => 'New']]] );
+            $version->publishing = true;
+            $element->publish( $version );
+        } );
+
+        $this->assertEquals( 'New', Element::findOrFail( $id )->name );
+        $this->artisan( 'cms:publish' )->assertExitCode( 0 );
+        $this->assertEquals( 'New', Element::findOrFail( $id )->name );
     }
 
 

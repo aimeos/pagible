@@ -326,7 +326,8 @@ class PageVariant extends Model
 
                     // page variants share the page ID, so each event contains the variants of one language only
                     foreach( $list->groupBy( 'lang' ) as $lang => $variants ) {
-                        static::announceIds( $variants->pluck( 'page_id' )->map( strval( ... ) )->all(), (string) $lang );
+                        // a failing listener doesn't stop announcing the other languages
+                        rescue( fn() => static::announceIds( $variants->pluck( 'page_id' )->map( strval( ... ) )->all(), (string) $lang ) );
                     }
                 } ) );
             }

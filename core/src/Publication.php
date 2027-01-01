@@ -340,7 +340,8 @@ final class Publication
             $version->published = true;
             $this->versions[(string) $version->id] = $version;
 
-            if( (string) $model->latest_id === (string) $version->id ) {
+            // versions inserted as published for new items have no older ones
+            if( (string) $model->latest_id === (string) $version->id && !( $version->publishing && $version->unreferenced ) ) {
                 $this->owners[(string) $version->id] = (string) $version->versionable_id;
             }
 
@@ -701,8 +702,8 @@ final class Publication
      */
     private function publishVersions() : void
     {
-        // versions inserted as published are already stored that way
-        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) );
+        // versions inserted as published are already stored that way, only the older ones of their items must be marked
+        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) + $this->owners );
 
         foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk )
         {
