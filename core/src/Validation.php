@@ -631,24 +631,20 @@ class Validation
 
 
     /**
-     * Validates an element type and sanitizes the element data if passed
+     * Validates an element type and sanitizes the element data
      *
      * @param string $type Element type to validate
-     * @param object|array<string, mixed>|null $data Element data to sanitize
+     * @param object|array<string, mixed> $data Element data to sanitize
      * @param bool $strict TRUE to reject element types missing in the schemas
-     * @return array<string, mixed>|null Sanitized data with defaults or NULL if no data was passed
+     * @return array<string, mixed> Sanitized data with defaults
      * @throws Exception If element type is unknown
      */
-    public static function element( string $type, object|array|null $data = null, bool $strict = true ) : ?array
+    public static function element( string $type, object|array $data = [], bool $strict = true ) : array
     {
         $schemas = Schema::schemas( section: 'content' );
 
         if( $strict && !isset( $schemas[$type] ) ) {
             throw new InvalidInputException( __( 'Unknown element type ":type"', ['type' => $type] ) );
-        }
-
-        if( $data === null ) {
-            return null;
         }
 
         return (array) self::defaults( $type, $data, 'content', $schemas );

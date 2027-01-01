@@ -69,8 +69,7 @@ class Elements
 
         return DB::transaction( function() use ( $input, $editor, $user ) {
 
-            Refs::checkElement( $input, $user );
-            $fileIds = Refs::element( $input );
+            $fileIds = Refs::element( $input, $user );
 
             $element = new Element();
             $element->setUniqueIds();
@@ -115,12 +114,6 @@ class Elements
             // locked so concurrent saves merge with the latest version saved by the other one
             $element = Element::withTrashed()->with( 'latest' )->lockForUpdate()->findOrFail( $id );
             Langs::authorize( $element, $user, $input );
-
-            $type = $input['type'] ?? $element->type;
-
-            if( ( $data = Validation::element( $type, $input['data'] ?? null, isset( $input['type'] ) ) ) !== null ) {
-                $input['data'] = $data;
-            }
 
             $this->apply( $element, $input, $editor, $latestId, $user );
             $element->announce( Action::Saved, $editor );
@@ -191,7 +184,7 @@ class Elements
      * Shared by save() (single) and bulk() (bulk). Must run inside a transaction.
      *
      * @param Element $element Element model with the "latest" relation loaded
-     * @param array<string, mixed> $input Validated element input (merged with latest version)
+     * @param array<string, mixed> $input Element input, its type and data are validated before and after merging
      * @param string $editor Name of the editing user
      * @param string|null $latestId Version ID the editor was working on for conflict detection
      * @param Authenticatable|null $user Current user accepting new file references
@@ -201,18 +194,23 @@ class Elements
     protected function apply( Element $element, array $input, string $editor,
         ?string $latestId, ?Authenticatable $user, ?array $refs = null ) : Element
     {
+        // sanitized like the version the editor started from so removed markup isn't merged as a change
+        if( isset( $input['data'] ) ) {
+            $type = (string) ( $input['type'] ?? ( Merge::base( $element, $latestId ) ?? $element->latest )->data->type ?? $element->type );
+            $input['data'] = Validation::element( $type, $input['data'], isset( $input['type'] ) );
+        }
+
         [$data, , $diffs] = Merge::model( $element, $input, [], $latestId );
 
         // the data must fit the final type, which can be changed separately or by another editor
-        if( isset( $input['type'] ) || isset( $input['data'] ) ) {
-            $data['data'] = Validation::element( (string) ( $data['type'] ?? $element->type ), $data['data'] ?? [], false );
+        if( array_intersect_key( $input, ['type' => true, 'data' => true] ) ) {
+            $type = (string) ( $data['type'] ?? $element->type );
+            $data['data'] = Validation::element( $type, $data['data'] ?? [], isset( $input['type'] ) );
         }
 
         // without new data, the file references of the previous version are copied
-        if( array_key_exists( 'data', $input ) )
-        {
-            Refs::checkElement( $data, $user, (array) $element->latest?->data );
-            $refs = ['files' => Refs::element( $data )];
+        if( array_key_exists( 'data', $input ) ) {
+            $refs = ['files' => Refs::element( $data, $user, (array) $element->latest?->data )];
         }
 
         $element->draft( [

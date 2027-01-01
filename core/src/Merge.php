@@ -20,6 +20,23 @@ class Merge
 
 
     /**
+     * Returns the version the editor started from if it isn't the latest version any more.
+     *
+     * @param Base $model Model with its versions
+     * @param string|null $latestId Version ID the caller originally edited
+     * @return Version|null Base version for a three-way merge or NULL if not available
+     */
+    public static function base( Base $model, ?string $latestId ) : ?Version
+    {
+        if( !$latestId || !$model->latest_id || $latestId === $model->latest_id ) {
+            return null;
+        }
+
+        return $model->versions()->find( $latestId );
+    }
+
+
+    /**
      * Three-way merge + diff for content block arrays, matched by block `id` (or `refid` for references).
      *
      * Returns [$result, $diff] where $diff is a flat map keyed by block id/refid, or null if no differences.
@@ -226,23 +243,6 @@ class Merge
         }
 
         return [$result, $diff ?: null];
-    }
-
-
-    /**
-     * Returns the version the editor started from if it isn't the latest version any more.
-     *
-     * @param Base $model Model with its versions
-     * @param string|null $latestId Version ID the caller originally edited
-     * @return Version|null Base version for a three-way merge or NULL if not available
-     */
-    protected static function base( Base $model, ?string $latestId ) : ?Version
-    {
-        if( !$latestId || !$model->latest_id || $latestId === $model->latest_id ) {
-            return null;
-        }
-
-        return $model->versions()->find( $latestId );
     }
 
 

@@ -352,7 +352,7 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
-    public function testSaveElementNormalizesDataForType()
+    public function testSaveElementSanitizesDataForType()
     {
         $text = '<p>A<unknown>B</unknown></p>';
         $add = fn() => Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Type', 'data' => ['text' => $text]], $this->user );
@@ -369,6 +369,78 @@ class ResourceTest extends CoreTestAbstract
         $element = Elements::save( $element->id, ['type' => 'text', 'data' => ['text' => $text . '!']], $this->user, $base );
         $this->assertSame( 'html', $element->latest->data->type );
         $this->assertSame( '<p>AB</p>!', $element->latest->data->data->text );
+
+        // only the data is changed while the new type isn't published yet
+        $element = $add();
+        Elements::save( $element->id, ['type' => 'html'], $this->user );
+        $element = Elements::save( $element->id, ['data' => ['text' => $text]], $this->user );
+        $this->assertSame( 'html', $element->latest->data->type );
+        $this->assertSame( '<p>AB</p>', $element->latest->data->data->text );
+    }
+
+
+    public function testSaveElementKeepsDataStructure()
+    {
+        // no defaults of the published type are added
+        $element = Elements::add( ['lang' => 'en', 'type' => 'toc', 'name' => 'Type', 'data' => ['title' => 'A']], $this->user );
+        Elements::save( $element->id, ['type' => 'text', 'data' => ['text' => 'A']], $this->user );
+        $element = Elements::save( $element->id, ['data' => ['text' => 'B']], $this->user );
+        $this->assertSame( ['text' => 'B'], (array) $element->latest->data->data );
+
+        // missing data is stored as empty data
+        $element = Elements::save( $element->id, ['data' => null], $this->user );
+        $this->assertSame( [], (array) $element->latest->data->data );
+        $this->assertNotNull( $element->latest->data->data );
+    }
+
+
+    public function testSaveElementKeepsOtherChanges()
+    {
+        $text = '<p>A<unknown>B</unknown></p>';
+        $element = Elements::add( ['lang' => 'en', 'type' => 'html', 'name' => 'Old', 'data' => ['text' => $text]], $this->user );
+        $base = $element->latest_id;
+
+        // the unchanged text is sent again including the markup which has been removed
+        Elements::save( $element->id, ['data' => ['text' => '<p>Other</p>']], $this->user, $base );
+        $element = Elements::save( $element->id, ['name' => 'New', 'data' => ['text' => $text]], $this->user, $base );
+
+        $this->assertSame( 'New', $element->latest->data->name );
+        $this->assertSame( '<p>Other</p>', $element->latest->data->data->text );
+        $this->assertStringNotContainsString( '<unknown>', (string) json_encode( $element->changed ) );
+
+        // the other editor changed the type too
+        $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Old', 'data' => ['text' => $text]], $this->user );
+        $base = $element->latest_id;
+
+        Elements::save( $element->id, ['type' => 'html', 'data' => ['text' => '<p>Other</p>']], $this->user, $base );
+        $element = Elements::save( $element->id, ['name' => 'New', 'data' => ['text' => $text]], $this->user, $base );
+
+        $this->assertSame( 'New', $element->latest->data->name );
+        $this->assertSame( 'html', $element->latest->data->type );
+        $this->assertSame( '<p>Other</p>', $element->latest->data->data->text );
+    }
+
+
+    public function testSaveElementTypeWithTrashedFile()
+    {
+        $file = File::forceCreate( ['name' => 'a', 'mime' => 'image/jpeg', 'path' => 'cms/a.jpg', 'editor' => 'test'] );
+        $data = ['file' => ['id' => $file->id, 'type' => 'file']];
+        $element = Elements::add( ['lang' => 'en', 'type' => 'image', 'name' => 'Image', 'data' => $data], $this->user );
+        $file->delete();
+
+        $element = Elements::save( $element->id, ['type' => 'image-text'], $this->user );
+
+        $this->assertSame( 'image-text', $element->latest->data->type );
+        $this->assertSame( $file->id, $element->latest->data->data->file->id );
+    }
+
+
+    public function testSaveElementUnknownType()
+    {
+        $element = Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Type', 'data' => ['text' => 'A']], $this->user );
+
+        $this->expectException( InvalidInputException::class );
+        Elements::save( $element->id, ['type' => 'unknown'], $this->user );
     }
 
 
