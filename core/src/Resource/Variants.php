@@ -10,6 +10,9 @@ namespace Aimeos\Cms\Resource;
 use Aimeos\Cms\Action;
 use Aimeos\Cms\ContentType;
 use Aimeos\Cms\DB;
+use Aimeos\Cms\Events\Dropping;
+use Aimeos\Cms\Events\Purging;
+use Aimeos\Cms\Events\Restoring;
 use Aimeos\Cms\Exceptions\ConflictException;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Translation\Hashes;
@@ -541,6 +544,9 @@ class Variants
             $pages = $this->lockVariants( $ids, $lang, $user, trashed: false, strict: $strict );
             $time = ( new PageVariant() )->freshTimestamp();
 
+            // listeners can reject trashing the variants
+            Dropping::announce( $pages, $editor, $lang );
+
             foreach( $pages->pluck( 'variant_id' )->chunk( DB::IN_SIZE ) as $chunk ) {
                 PageVariant::whereKey( $chunk->all() )->update( ['deleted_at' => $time, 'editor' => $editor] );
             }
@@ -585,9 +591,12 @@ class Variants
         // the complete pages are required after the variants are deleted, but not locked
         $all = $this->variantPages( $ids, $lang, $fields, trashed: true )->keyBy( 'variant_id' );
 
-        $pages = DB::transaction( function() use ( $ids, $lang, $strict, $all, $fields, $user ) {
+        $pages = DB::transaction( function() use ( $ids, $lang, $editor, $strict, $all, $fields, $user ) {
 
             $pages = $this->lockVariants( $ids, $lang, $user, trashed: true, strict: $strict );
+
+            // listeners can reject deleting the variants
+            Purging::announce( $pages, $editor, $lang );
 
             // variants added after the pages were fetched need their domain and path for cache invalidation
             $missing = $pages->reject( fn( PageView $page ) => $all->has( $page->variant_id ) )->pluck( 'id' )->all();
@@ -641,6 +650,9 @@ class Variants
             if( $strict && $pages->isEmpty() ) {
                 throw ( new ModelNotFoundException() )->setModel( PageView::class, $ids );
             }
+
+            // listeners can reject restoring the variants
+            Restoring::announce( $pages, $editor, $lang );
 
             $variantIds = [];
 

@@ -11,6 +11,7 @@ use Aimeos\Cms\Database\PageLangs;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Events\Event;
+use Aimeos\Cms\Events\Publishing;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
@@ -70,8 +71,10 @@ final class Publication
 
     /**
      * Initializes the publication state.
+     *
+     * @param string|null $editor Name of the editor for scheduled versions and the Publishing events, NULL to dispatch none
      */
-    public function __construct()
+    public function __construct( private readonly ?string $editor = null )
     {
         $this->references = new PublishReferences();
     }
@@ -222,9 +225,9 @@ final class Publication
 
         $ids = $model::bulkIds( $ids );
         $editor = Utils::editor( $user );
-        $publication = new self();
+        $publication = new self( $editor );
 
-        $publish = fn() => DB::transaction( function() use ( $at, $editor, $ids, $lang, $model, $publication, $user ) {
+        $publish = fn() => DB::transaction( function() use ( $at, $ids, $lang, $model, $publication, $user ) {
             $items = $pending = collect();
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
@@ -234,7 +237,7 @@ final class Publication
                 // checked before publishing the chunk, publication is all or nothing
                 Langs::authorize( $loaded, $user );
 
-                $pending = $pending->concat( $publication->publishItems( $loaded, $user, $at, $editor ) );
+                $pending = $pending->concat( $publication->publishItems( $loaded, $user, $at ) );
                 $items = $items->concat( $loaded );
             }
 
@@ -258,6 +261,27 @@ final class Publication
 
 
     /**
+     * Dispatches the Publishing events for the versions which are about to be published or scheduled.
+     *
+     * @param array<int, array{Base, Version}> $items
+     * @param string|null $at Publication date or null to publish immediately
+     */
+    private function announce( array $items, ?string $at = null ) : void
+    {
+        if( $this->editor === null ) {
+            return;
+        }
+
+        // page variants share the page ID, so each event contains the variants of one language only
+        foreach( collect( $items )->groupBy( fn( array $item ) => (string) $item[0]->eventLang() ) as $lang => $group )
+        {
+            $versions = $group->mapWithKeys( fn( array $item ) => [(string) $item[0]->id => (string) $item[1]->id] )->all();
+            Publishing::announce( $group->map( fn( array $item ) => $item[0] ), $this->editor, (string) $lang ?: null, $versions, $at );
+        }
+    }
+
+
+    /**
      * Applies and persists a prepared model/version batch with set-based writes.
      *
      * @param array<int, array{Base, Version}> $items
@@ -269,6 +293,9 @@ final class Publication
         $paths = [];
         $sources = [];
         $synced = [];
+
+        // listeners can reject publishing the versions
+        $this->announce( $items );
 
         foreach( $items as [$model, $version] )
         {
@@ -624,10 +651,9 @@ final class Publication
      * @param Collection<int, Base> $items Items with the "latest" relation loaded
      * @param Authenticatable|null $user Authenticated user or NULL for system calls
      * @param string|null $at Date/time to publish at or NULL to publish immediately
-     * @param string $editor Name of the editing user
      * @return Collection<int, Base> Items whose latest versions were unpublished
      */
-    private function publishItems( Collection $items, ?Authenticatable $user, ?string $at, string $editor ) : Collection
+    private function publishItems( Collection $items, ?Authenticatable $user, ?string $at ) : Collection
     {
         $unpublished = $items->filter( fn( Base $item ) => $item->latest && !$item->latest->published )->values();
 
@@ -636,6 +662,9 @@ final class Publication
         }
 
         $versions = $unpublished->pluck( 'latest' );
+        $list = $unpublished->map( fn( Base $item ) => [
+            $item, $item->latest ?? throw new \LogicException( 'Unpublished model has no latest version.' )
+        ] )->all();
 
         if( $at )
         {
@@ -643,14 +672,14 @@ final class Publication
                 $this->authorize( $versions, $user );
             }
 
-            $this->schedule( $unpublished, $at, $editor );
+            // listeners can reject scheduling the versions
+            $this->announce( $list, $at );
+            $this->schedule( $unpublished, $at );
             return $unpublished;
         }
 
         $this->prepare( $versions, $user );
-        $this->applyAll( $unpublished->map( fn( Base $item ) => [
-            $item, $item->latest ?? throw new \LogicException( 'Unpublished model has no latest version.' )
-        ] )->all() );
+        $this->applyAll( $list );
         $this->publishVersions();
 
         return $unpublished;
@@ -684,7 +713,7 @@ final class Publication
      *
      * @param Collection<int, covariant Base> $items
      */
-    private function schedule( Collection $items, string $at, string $editor ) : void
+    private function schedule( Collection $items, string $at ) : void
     {
         $rows = [];
         $keys = [];
@@ -699,7 +728,7 @@ final class Publication
             $data->scheduled = 1;
             $version->data = $data;
             $version->publish_at = $at;
-            $version->editor = $editor;
+            $version->editor = (string) $this->editor;
 
             $attributes = $version->getAttributes();
             $rows[] = [

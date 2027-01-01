@@ -160,7 +160,7 @@ class Page extends Model
                 }
 
                 // the variants are removed by the foreign key when their pages are purged, the versions aren't
-                PageVariant::purgeVersions( $variantIds );
+                Version::purgeMany( PageVariant::class, $variantIds );
                 static::purge( [$page] );
 
                 return $variantIds;

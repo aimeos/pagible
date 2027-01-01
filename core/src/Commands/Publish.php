@@ -140,7 +140,7 @@ class Publish extends Command
             return null;
         }
 
-        $publication = new Publication();
+        $publication = new Publication( (string) $version->editor );
 
         try
         {

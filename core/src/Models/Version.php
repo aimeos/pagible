@@ -7,6 +7,7 @@
 
 namespace Aimeos\Cms\Models;
 
+use Aimeos\Cms\DB;
 use Aimeos\Cms\Concerns\Connection;
 use Aimeos\Cms\Concerns\HasUuids;
 use Aimeos\Cms\Concerns\MapsReferences;
@@ -339,6 +340,23 @@ class Version extends Model
 
         $versions->where( 'versionable_type', '!=', PageVariant::class )->load( 'versionable' );
         return $versions;
+    }
+
+
+    /**
+     * Permanently deletes all versions of the items.
+     *
+     * The versions are deleted without the global scopes, so the caller must pass
+     * only the IDs of the items it's allowed to delete.
+     *
+     * @param class-string<\Illuminate\Database\Eloquent\Model> $type Model class the versions belong to
+     * @param array<string> $ids IDs of the items, for pages of their variants
+     */
+    public static function purgeMany( string $type, array $ids ) : void
+    {
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
+            static::withoutGlobalScopes()->where( 'versionable_type', $type )->whereIn( 'versionable_id', $chunk )->toBase()->delete();
+        }
     }
 
 

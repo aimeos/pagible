@@ -62,6 +62,9 @@ class File extends Base
     public const PERM = ContentType::File->value;
     protected const PRUNE_SIZE = 100;
 
+    /** @var list<string> Columns required for removing the files from the storage */
+    public const PURGE_COLUMNS = ['path', 'previews'];
+
     /** @var list<string> Columns for eager-loading file relations */
     public const SELECT_COLUMNS = [
         'cms_files.id', 'cms_files.tenant_id', 'cms_files.latest_id', 'disk', 'name', 'tag', 'mime', 'path',
@@ -282,6 +285,8 @@ class File extends Base
     {
         /** @var array<string> $ids */
         $ids = $files->pluck( 'id' )->all();
+        // the versions mostly use the same paths as their files, so they are removed together
+        $paths = self::paths( $files );
 
         do
         {
@@ -294,12 +299,12 @@ class File extends Base
             if( !$versions->isEmpty() ) {
                 Version::withoutTenancy()->where( 'tenant_id', $tenant )
                     ->whereIn( 'id', $versions->modelKeys() )->delete();
-                self::deletePaths( self::paths( $versions->pluck( 'data' ) ), $tenant );
+                $paths = $paths->concat( self::paths( $versions->pluck( 'data' ) ) )->unique();
             }
         }
         while( $versions->count() === DB::IN_SIZE );
 
-        self::deletePaths( self::paths( $files ), $tenant );
+        self::deletePaths( $paths, $tenant );
     }
 
 

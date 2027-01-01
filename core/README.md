@@ -563,7 +563,7 @@ The classes in `Aimeos\Cms\Resource\Support` and methods marked `@internal` aren
 
 ### Events
 
-The resource methods dispatch the events from `Aimeos\Cms\Events` listed below after the database transaction is committed, so rolled back changes are never announced.
+The resource methods dispatch the events from `Aimeos\Cms\Events` listed below after the database transaction is committed, so rolled back changes are never announced. Only `Publishing`, `Dropping`, `Restoring` and `Purging` are dispatched before.
 
 Operations on one item dispatch the event of the action, e.g. `Published`, while operations on several items dispatch a single `Bulk` event instead. The page variant actions `translated`, `source` and `ignored` have no event of their own and always dispatch `Bulk`, also for a single page. To handle every changed item regardless of how it was changed, use `Change::listen()`, which calls the listener once per item for both kinds of events:
 
@@ -610,6 +610,7 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `Dropped` | An item was moved to the trash |
 | `Restored` | A trashed item was restored |
 | `Purged` | An item was permanently deleted |
+| `Publishing`, `Dropping`, `Restoring`, `Purging` | Items are about to be published, trashed, restored or permanently deleted, see [Rejecting actions](#rejecting-actions) |
 | `Bulk` | Several items were changed by one call (e.g. `bulk()` or `publishMany()`) instead of one event per item, or a page variant was translated, set as source or ignored |
 | `PageInvalidated` | Rendered pages must be removed from caches, e.g. after publishing, moving or trashing them |
 | `FilesRemoved` | Stored files aren't served from the public disk any more, e.g. to remove them from a CDN |
@@ -631,6 +632,33 @@ It accepts one or more action names (`added`, `saved`, `moved`, `published`, `dr
 | `source` | Interface which caused the change: `graphql`, `mcp` or `cli` |
 
 `Bulk` contains the `contentType` (`type()` returns the enum case), the changed `ids`, the new `latest` version IDs by item ID, the shared `data`, the `editor`, the `action` (`saved` for `bulk()` calls, otherwise `published`, `dropped`, `translated`, etc.) and the page variant languages by page ID in `langs`. `PageInvalidated` contains the `tenant`, `domain` and the URL `paths`, `FilesRemoved` contains the `tenant` and the storage `paths`, and `AccessChanged` contains the `tenant`, the IDs of the changed `pages`, the new `access` values (`null` for public pages, an empty list for all logged-in users) and the `editor`. Pages whose restrictions didn't change aren't included.
+
+#### Rejecting actions
+
+`Publishing`, `Dropping`, `Restoring` and `Purging` are dispatched within the database transaction before pages, elements or files are published, moved to the trash, restored or permanently deleted. If a listener throws an exception, none of the items of the call are changed, e.g. to enforce a storage quota:
+
+```php
+use Aimeos\Cms\ContentType;
+use Aimeos\Cms\Events\Restoring;
+use Aimeos\Cms\Exceptions\ConflictException;
+use Aimeos\Cms\Models\File;
+use Illuminate\Support\Facades\Event;
+
+Event::listen( Restoring::class, function( Restoring $event ) {
+    if( $event->type() === ContentType::File && File::onlyTrashed()->whereIn( 'id', $event->ids )->sum( 'kbytes' ) > $remaining ) {
+        throw new ConflictException( 'Storage full' );
+    }
+} );
+```
+
+They contain the `contentType`, the `ids` of the items, the `editor`, the `tenant` and the `lang` if only the page variants in that language are changed, otherwise `null`. `Publishing` also contains the IDs of the published `versions` by item ID and, if they are only scheduled, the date in `at`. Pages are always published per language. `Dropping` leaves out items which are trashed already and `Restoring` the ones which aren't trashed. Listeners must not be queued and shouldn't have side effects because the transaction can be rolled back or repeated.
+
+- **Subpages** change together with their pages but aren't included in `ids`, so listeners protecting a page must also check if one of its ancestors is in `ids`.
+- **Publishing** a page or element also publishes the elements and files it uses, which are announced by their own events. If one of them is rejected, nothing is published. If the page or element is only scheduled, they are announced when it goes live.
+- **Scheduled versions** are announced when they are scheduled and again when they go live. If they are rejected then, `cms:publish` reports the error and tries it again in the next run, while the other versions are published.
+- **Several items**: Large numbers of items are changed in steps with one event each. If a later step is rejected, the former ones are undone.
+
+The events aren't dispatched for trashed items pruned by the scheduler or if the methods of the models are called directly. To reject new, saved or moved items, use the `creating`, `updating` and `saving` events of the Laravel models instead.
 
 #### Broadcasting
 

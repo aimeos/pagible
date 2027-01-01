@@ -16,7 +16,6 @@ use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\FileStorage;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Jobs\PruneVersions;
-use Aimeos\Cms\Events\Purged;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Scout;
 use Aimeos\Cms\Merge;
@@ -333,72 +332,6 @@ class Files
         rescue( fn() => PruneVersions::dispatchChunked( File::class, $this->ids( $items ) ) );
         rescue( fn() => File::announceMany( $items, Action::Saved, $editor, ['published' => false, 'updated_at' => (string) now()] ) );
         rescue( fn() => Scout::index( File::class, $this->ids( $items ) ) );
-
-        return $items;
-    }
-
-
-    /**
-     * Permanently deletes files.
-     *
-     * @param array<string> $ids File IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, File> Deleted files
-     */
-    public function purgeMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'file:purge', $user );
-
-        $ids = File::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        // a single file is announced with its publication state, which is removed with its versions
-        $states = count( $ids ) === 1 && Base::announces( Purged::class );
-
-        $purge = fn( array $ids ) => $this->change( $ids, $user, function( $items ) use ( $states ) {
-            // the references are removed with the files, pages using trashed files were invalidated when they were trashed
-            $this->invalidate( $items->reject( fn( File $item ) => $item->trashed() ) );
-
-            if( $states ) {
-                $items->load( ['latest' => fn( $query ) => $query->select( 'id', 'published', 'publish_at', 'created_at' )] );
-            }
-
-            File::forceDeleteMany( $items );
-        }, $fields, ['path', 'previews'] );
-
-        [$items, $denied] = File::locked( function() use ( $purge, $ids ) {
-            try {
-                return [$purge( $ids ), null];
-            } catch( PermissionException $e ) {
-                throw $e;
-            } catch( \Exception $e ) {
-                // files whose storage can't be cleaned up must not prevent purging the others
-                $items = collect();
-                $denied = null;
-
-                foreach( $ids as $id ) {
-                    try {
-                        $items->push( ...$purge( [$id] ) );
-                    } catch( PermissionException $e ) {
-                        // thrown after the purged files are announced and unindexed
-                        $denied ??= $e;
-                    } catch( \Exception $e ) {
-                        report( $e );
-                    }
-                }
-
-                return [$items, $denied];
-            }
-        } );
-
-        // many files are announced as one bulk event because they may be purged in several transactions
-        File::announceMany( $items, Action::Purged, $editor, bulk: count( $ids ) !== 1 );
-        Scout::unindex( File::class, $this->ids( $items ) );
-
-        if( $denied ) {
-            throw $denied;
-        }
 
         return $items;
     }

@@ -9,6 +9,10 @@ namespace Aimeos\Cms\Concerns;
 
 use Aimeos\Cms\Action;
 use Aimeos\Cms\DB;
+use Aimeos\Cms\Events\Dropping;
+use Aimeos\Cms\Events\Purged;
+use Aimeos\Cms\Events\Purging;
+use Aimeos\Cms\Events\Restoring;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Permission;
 use Aimeos\Cms\Publication;
@@ -123,6 +127,8 @@ trait ManagesItems
         $editor = Utils::editor( $user );
 
         $items = $this->change( $ids, $user, function( $items ) use ( $editor, $model ) {
+            // listeners can reject trashing the items
+            Dropping::announce( $items->whereNull( 'deleted_at' ), $editor );
             // dispatched after commit
             $this->invalidate( $items );
             $model::trashMany( $items, $editor );
@@ -145,7 +151,38 @@ trait ManagesItems
      * @param array<string> $fields Requested response fields
      * @return Collection<int, T> Deleted items
      */
-    abstract public function purgeMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection;
+    public function purgeMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
+    {
+        $model = $this->model();
+
+        Permission::check( $model::PERM . ':purge', $user );
+
+        $ids = $model::bulkIds( $ids );
+        $editor = Utils::editor( $user );
+
+        // a single item is announced with its publication state, which is removed with its versions
+        $single = count( $ids ) === 1;
+        $states = $single && $model::announces( Purged::class );
+
+        $items = $this->change( $ids, $user, function( $items ) use ( $editor, $model, $states ) {
+            // listeners can reject deleting the items
+            Purging::announce( $items, $editor );
+            // the references are removed with the items, pages using trashed items were invalidated when they were trashed
+            $this->invalidate( $items->reject( fn( Base $item ) => $item->trashed() ) );
+
+            if( $states ) {
+                $items->load( ['latest' => fn( $query ) => $query->select( 'id', 'published', 'publish_at', 'created_at' )] );
+            }
+
+            $model::forceDeleteMany( $items );
+        }, $fields, $model::PURGE_COLUMNS );
+
+        // the publication state isn't loaded for several IDs even if only one item exists
+        $model::announceMany( $items, Action::Purged, $editor, bulk: !$single );
+        Scout::unindex( $model, $this->ids( $items ) );
+
+        return $items;
+    }
 
 
     /**
@@ -167,6 +204,8 @@ trait ManagesItems
 
         // all columns are required to update the search index
         $items = $this->change( $ids, $user, function( $items ) use ( $editor, $model ) {
+            // listeners can reject restoring the items
+            Restoring::announce( $items->whereNotNull( 'deleted_at' ), $editor );
             // dispatched after commit
             $this->invalidate( $items );
             $model::restoreMany( $items, $editor );

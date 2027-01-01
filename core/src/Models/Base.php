@@ -70,6 +70,9 @@ abstract class Base extends Model
     /** @var string Prefix of the permissions for the model, e.g. "page" for "page:publish" */
     public const PERM = '';
 
+    /** @var list<string> Columns required for permanently deleting the items */
+    public const PURGE_COLUMNS = [];
+
     /** @var int Number of stale versions removed at once */
     protected const PRUNE_SIZE = 500;
 

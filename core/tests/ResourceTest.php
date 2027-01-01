@@ -20,7 +20,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Aimeos\Cms\Events\Bulk;
 use Aimeos\Cms\Events\FilesRemoved;
+use Aimeos\Cms\Events\Dropping;
 use Aimeos\Cms\Events\PageInvalidated;
+use Aimeos\Cms\Events\Pending;
+use Aimeos\Cms\Events\Publishing;
+use Aimeos\Cms\Events\Purged;
+use Aimeos\Cms\Events\Purging;
+use Aimeos\Cms\Events\Restoring;
 use Aimeos\Cms\Events\Saved;
 use Aimeos\Cms\Jobs\IndexModels;
 use Aimeos\Cms\Jobs\InvalidatePages;
@@ -2754,13 +2760,290 @@ class ResourceTest extends CoreTestAbstract
             $this->assertCount( 2, $ids[$resource] );
         }
 
-        $this->expectsDatabaseQueryCount( 20 );
+        $this->expectsDatabaseQueryCount( 21 );
 
         foreach( $ids as $resource => $modelIds ) {
             $resource::dropMany( $modelIds, $this->user );
             $resource::restoreMany( $modelIds, $this->user );
             $resource::purgeMany( $modelIds, $this->user );
         }
+    }
+
+
+    public function testPendingEvents()
+    {
+        $events = [];
+
+        Event::listen( [Dropping::class, Restoring::class, Purging::class], function( Pending $event ) use ( &$events ) {
+            $model = ['page' => PageView::class, 'element' => Element::class, 'file' => File::class][$event->contentType];
+            // the items aren't changed yet
+            $trashed = $model::withTrashed()->findOrFail( $event->ids[0] )->deleted_at !== null;
+            $events[] = [$event::class, $trashed, $event->type()->value, $event->ids, $event->editor, $event->tenant];
+        } );
+
+        foreach( $this->pending() as $type => [$resource, , $id] )
+        {
+            $resource::dropMany( [$id], $this->user, ['id'] );
+            // trashed already
+            $resource::drop( $id, $this->user );
+            $resource::restoreMany( [$id], $this->user, ['id'] );
+            // not trashed any more
+            $resource::restore( $id, $this->user );
+            $resource::purgeMany( [$id], $this->user, ['id'] );
+
+            $rest = [$type, [$id], Utils::editor( $this->user ), Tenancy::value()];
+            $this->assertEquals( [[Dropping::class, false, ...$rest], [Restoring::class, true, ...$rest], [Purging::class, false, ...$rest]], $events );
+            $events = [];
+        }
+    }
+
+
+    public function testPendingEventsRejected()
+    {
+        $rejected = null;
+
+        Event::listen( [Dropping::class, Restoring::class, Purging::class], function( Pending $event ) use ( &$rejected ) {
+            if( $event::class === $rejected ) {
+                throw new ConflictException( 'Rejected' );
+            }
+        } );
+
+        foreach( $this->pending() as [$resource, $model, $id] )
+        {
+            $rejected = Dropping::class;
+            $this->assertThrows( fn() => $resource::drop( $id, $this->user ), ConflictException::class, 'Rejected' );
+            $this->assertNull( $model::findOrFail( $id )->deleted_at );
+
+            $rejected = Purging::class;
+            $this->assertThrows( fn() => $resource::purge( $id, $this->user ), ConflictException::class, 'Rejected' );
+            $this->assertNotNull( $model::findOrFail( $id )->latest );
+
+            $resource::drop( $id, $this->user );
+
+            $rejected = Restoring::class;
+            $this->assertThrows( fn() => $resource::restore( $id, $this->user ), ConflictException::class, 'Rejected' );
+            $this->assertNotNull( $model::withTrashed()->findOrFail( $id )->deleted_at );
+        }
+    }
+
+
+    public function testPendingEventsOfVariants()
+    {
+        $id = (string) Pages::add( ['lang' => 'en', 'name' => 'Variants', 'title' => 'Variants', 'path' => 'pending-variants'], $this->user )->id;
+        Variants::add( $id, 'de', $this->user );
+        $events = [];
+        $rejected = null;
+
+        Event::listen( [Dropping::class, Restoring::class, Purging::class], function( Pending $event ) use ( &$events, &$rejected ) {
+            if( $event::class === $rejected ) {
+                throw new ConflictException( 'Rejected' );
+            }
+            $events[] = [$event::class, $event->contentType, $event->ids, $event->lang];
+        } );
+
+        $variant = fn() => PageVariant::withTrashed()->where( 'page_id', $id )->where( 'lang', 'de' )->firstOrFail();
+
+        $rejected = Dropping::class;
+        $this->assertThrows( fn() => Variants::drop( $id, 'de', $this->user ), ConflictException::class, 'Rejected' );
+        $this->assertNull( $variant()->deleted_at );
+
+        $rejected = Restoring::class;
+        Variants::drop( $id, 'de', $this->user );
+        $this->assertThrows( fn() => Variants::restore( $id, 'de', $this->user ), ConflictException::class, 'Rejected' );
+        $this->assertNotNull( $variant()->deleted_at );
+
+        $rejected = Purging::class;
+        Variants::restore( $id, 'de', $this->user );
+        $this->assertThrows( fn() => Variants::purge( $id, 'de', $this->user ), ConflictException::class, 'Rejected' );
+        $this->assertNotNull( $variant() );
+
+        $rejected = null;
+        Variants::purge( $id, 'de', $this->user );
+
+        $this->assertEquals( [
+            [Dropping::class, 'page', [$id], 'de'],
+            [Restoring::class, 'page', [$id], 'de'],
+            [Purging::class, 'page', [$id], 'de'],
+        ], $events );
+    }
+
+
+    public function testPublishingEvent()
+    {
+        [$page, $file] = $this->draft();
+        $events = [];
+
+        Event::listen( Publishing::class, function( Publishing $event ) use ( &$events ) {
+            $this->assertFalse( (bool) Version::findOrFail( current( $event->versions ) )->published );
+            $events[] = [$event->contentType, $event->ids, $event->versions, $event->lang, $event->at, $event->editor, $event->tenant];
+        } );
+
+        $rest = [Utils::editor( $this->user ), Tenancy::value()];
+        $versions = [(string) $page->id => (string) $page->latest_id];
+        $at = now()->addDay()->format( 'Y-m-d H:i:s' );
+
+        Pages::publish( $page->id, $this->user, $at );
+        $this->assertEquals( [['page', [$page->id], $versions, 'en', $at, ...$rest]], $events );
+
+        // the file is published together with the page
+        $events = [];
+        Pages::publish( $page->id, $this->user );
+        $this->assertEquals( [
+            ['file', [$file->id], [(string) $file->id => (string) $file->latest_id], null, null, ...$rest],
+            ['page', [$page->id], $versions, 'en', null, ...$rest],
+        ], $events );
+
+        // published already
+        $events = [];
+        Pages::publish( $page->id, $this->user );
+        $this->assertEquals( [], $events );
+    }
+
+
+    public function testPublishingEventSeparatesLanguages()
+    {
+        $ids = [];
+
+        foreach( ['en', 'de'] as $lang ) {
+            $ids[$lang] = (string) Pages::add( ['lang' => $lang, 'name' => $lang, 'title' => $lang, 'path' => 'publishing-' . $lang], $this->user )->id;
+        }
+
+        $events = [];
+        Event::listen( Publishing::class, function( Publishing $event ) use ( &$events ) {
+            $events[$event->lang] = $event->ids;
+        } );
+
+        Pages::publishMany( array_values( $ids ), $this->user );
+        $this->assertEquals( ['en' => [$ids['en']], 'de' => [$ids['de']]], $events );
+    }
+
+
+    public function testPublishingRejected()
+    {
+        [$page, $file] = $this->draft();
+        $type = 'page';
+
+        Event::listen( Publishing::class, function( Publishing $event ) use ( &$type ) {
+            if( $event->contentType === $type ) {
+                throw new ConflictException( 'Rejected' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Pages::publish( $page->id, $this->user, now()->addDay()->format( 'Y-m-d H:i:s' ) ), ConflictException::class, 'Rejected' );
+        $this->assertNull( Version::findOrFail( $page->latest_id )->publish_at );
+
+        // neither the page nor its file is published, regardless which one is rejected
+        foreach( ['page', 'file'] as $type )
+        {
+            $this->assertThrows( fn() => Pages::publish( $page->id, $this->user ), ConflictException::class, 'Rejected' );
+            $this->assertEquals( 0, Version::whereIn( 'id', [$page->latest_id, $file->latest_id] )->where( 'published', true )->count() );
+        }
+    }
+
+
+    public function testPublishingRejectedForScheduledVersion()
+    {
+        [$page] = $this->draft();
+        Pages::publish( $page->id, $this->user, now()->addMinute()->format( 'Y-m-d H:i:s' ) );
+        $this->travel( 2 )->minutes();
+
+        $reject = true;
+        $events = [];
+        Event::listen( Publishing::class, function( Publishing $event ) use ( &$events, &$reject, $page ) {
+            // other pages are scheduled by the seeder
+            if( $event->ids === [(string) $page->id] )
+            {
+                $events[] = [$event->ids, $event->at, $event->editor];
+
+                if( $reject ) {
+                    throw new ConflictException( 'Rejected' );
+                }
+            }
+        } );
+
+        $this->artisan( 'cms:publish' )->assertExitCode( 1 );
+        $this->assertFalse( (bool) Version::findOrFail( $page->latest_id )->published );
+
+        // tried again by the next run
+        $reject = false;
+        $this->artisan( 'cms:publish' )->assertExitCode( 0 );
+        $this->assertTrue( (bool) Version::findOrFail( $page->latest_id )->published );
+
+        $event = [[(string) $page->id], null, Utils::editor( $this->user )];
+        $this->assertEquals( [$event, $event], $events );
+    }
+
+
+    public function testPurgeElementsDeletesVersions()
+    {
+        $add = fn( string $name ) => (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => 'Text']], $this->user )->id;
+        $ids = [$add( 'A' ), $add( 'B' ), $add( 'C' )];
+        $kept = $add( 'Kept' );
+        $events = [];
+
+        Event::listen( Purged::class, function( Purged $event ) use ( &$events ) {
+            $events[] = [$event->contentType, $event->id, $event->published];
+        } );
+
+        Elements::publish( $ids[2], $this->user );
+        Elements::purge( $ids[2], $this->user );
+        Elements::purgeMany( array_slice( $ids, 0, 2 ), $this->user );
+
+        $this->assertEquals( [['element', $ids[2], true]], $events );
+        $this->assertEquals( [$kept], Version::whereIn( 'versionable_id', [...$ids, $kept] )->pluck( 'versionable_id' )->all() );
+    }
+
+
+    public function testPurgeFilesAllOrNothing()
+    {
+        $ids = File::limit( 2 )->pluck( 'id' )->map( strval( ... ) )->all();
+        $this->assertCount( 2, $ids );
+
+        $fail = true;
+        DB::listen( function( $query ) use ( &$fail ) {
+            if( $fail && str_starts_with( $query->sql, 'delete' ) && str_contains( $query->sql, 'cms_files' ) ) {
+                throw new \RuntimeException( 'Database failed' );
+            }
+        } );
+
+        $this->assertThrows( fn() => FileResource::purgeMany( $ids, $this->user ), \RuntimeException::class, 'Database failed' );
+        $this->assertEquals( 2, File::whereIn( 'id', $ids )->count() );
+        $this->assertEquals( 2, File::whereIn( 'id', $ids )->has( 'latest' )->count() );
+
+        // announced too if only one of the files exists
+        $fail = false;
+        $events = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$events ) {
+            $events[] = [$event->action, $event->ids];
+        } );
+
+        FileResource::purgeMany( [$ids[0], (string) Str::uuid7()], $this->user );
+        $this->assertEquals( [['purged', [$ids[0]]]], $events );
+    }
+
+
+    public function testRestoringRejectedLaterRestoresNothing()
+    {
+        $ids = [];
+
+        for( $num = 0; $num < 101; $num++ ) {
+            $ids[] = (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => 'Element ' . $num, 'data' => ['text' => 'Text']], $this->user )->id;
+        }
+
+        Elements::dropMany( $ids, $this->user );
+        $sizes = [];
+
+        Event::listen( Restoring::class, function( Restoring $event ) use ( &$sizes ) {
+            $sizes[] = count( $event->ids );
+
+            if( count( $sizes ) === 2 ) {
+                throw new ConflictException( 'Rejected' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Elements::restoreMany( $ids, $this->user ), ConflictException::class );
+        $this->assertEquals( [100, 1], $sizes );
+        $this->assertEquals( 101, Element::onlyTrashed()->whereIn( 'id', $ids )->count() );
     }
 
 
@@ -3876,7 +4159,8 @@ class ResourceTest extends CoreTestAbstract
 
         File::forceDeleteMany( ( new File() )->newCollection( $files->all() ) );
 
-        Queue::assertPushed( DeleteFilePaths::class, 2 );
+        Queue::assertPushed( DeleteFilePaths::class, 1 );
+        Queue::assertPushed( DeleteFilePaths::class, fn( DeleteFilePaths $job ) => count( $job->paths ) === 8 );
     }
 
 
@@ -4177,5 +4461,41 @@ class ResourceTest extends CoreTestAbstract
         $parent->refreshNode();
         $this->assertSame( $rgt + 2, $parent->getRgt() );
         $this->assertSame( $parent->id, $node->parent_id );
+    }
+
+
+    /**
+     * Returns an unpublished page using an unpublished file.
+     *
+     * @return array{0: PageView, 1: File}
+     */
+    protected function draft() : array
+    {
+        $file = new File();
+        $file->forceFill( ['name' => 'draft.jpg', 'mime' => 'image/jpeg', 'path' => 'https://example.com/draft.jpg', 'lang' => 'en'] );
+        $file->setUniqueIds();
+        $file->add( 'test' );
+
+        $page = Pages::add( [
+            'lang' => 'en', 'name' => 'Draft', 'title' => 'Draft', 'path' => 'draft-page',
+            'content' => [['id' => 'abc', 'type' => 'image', 'group' => 'main', 'data' => ['file' => ['id' => (string) $file->id, 'type' => 'file']]]],
+        ], $this->user );
+
+        return [$page, $file];
+    }
+
+
+    /**
+     * Returns the resource, model and ID of one item for each content type.
+     *
+     * @return array<string, array{0: class-string, 1: class-string<Base>, 2: string}>
+     */
+    protected function pending() : array
+    {
+        return [
+            'page' => [Pages::class, PageView::class, (string) PageView::whereNotNull( 'parent_id' )->firstOrFail()->id],
+            'element' => [Elements::class, Element::class, (string) Element::firstOrFail()->id],
+            'file' => [FileResource::class, File::class, (string) File::firstOrFail()->id],
+        ];
     }
 }
