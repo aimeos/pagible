@@ -116,6 +116,8 @@ The core package schedules `cms:publish` every 30 minutes and `model:prune` dail
 * * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
 ```
 
+Items removed from the trash by the scheduler are always announced by a `Bulk` event with the action `purged`, without editor and version IDs (see [Events](#events)).
+
 ### Search index
 
 The search index is updated after pages, elements and files have been changed. In production, set `SCOUT_QUEUE=true` so indexing runs in queued jobs instead of during the request, and run a queue worker (see [Queue and scheduler](#queue-and-scheduler)).
@@ -662,7 +664,7 @@ The events aren't dispatched for trashed items pruned by the scheduler or if the
 
 #### Broadcasting
 
-If `cms.broadcast` is enabled, the single item and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`. `Bulk` payloads contain `ids` instead of `id`.
+If `cms.broadcast` is enabled, the single item and `Bulk` events are broadcast as `{contentType}.{action}`, e.g. `page.saved`. `Bulk` payloads contain `ids` instead of `id`. More than 50 items are split into several `Bulk` events because the size of broadcast messages is limited.
 
 ### Reading content
 

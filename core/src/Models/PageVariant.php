@@ -20,7 +20,6 @@ use Aimeos\Cms\Scout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Events\ModelsPruned;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -76,11 +75,14 @@ class PageVariant extends Model
     use Connection;
     use HasUuids;
     use PageAttributes;
-    use Prunable;
     use PrunesTrashed;
     use SecondTimestamps;
     use SoftDeletes;
     use HasTenancy;
+
+
+    /** @var string Permission prefix and content type, variants belong to pages */
+    public const PERM = Page::PERM;
 
     /**
      * Columns stored in the cms_page_variants table besides the IDs and the timestamps.
@@ -318,6 +320,11 @@ class PageVariant extends Model
                 rescue( fn() => Tenancy::run( (string) $tenant, function() use ( $list ) {
                     Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
                     Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
+
+                    // page variants share the page ID, so each event contains the variants of one language only
+                    foreach( $list->groupBy( 'lang' ) as $lang => $variants ) {
+                        static::announceIds( $variants->pluck( 'page_id' )->map( strval( ... ) )->all(), (string) $lang );
+                    }
                 } ) );
             }
 

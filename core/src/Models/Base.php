@@ -10,7 +10,6 @@ namespace Aimeos\Cms\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Aimeos\Cms\Concerns\Broadcasts;
 use Aimeos\Cms\Concerns\Connection;
@@ -54,7 +53,6 @@ abstract class Base extends Model
     use Broadcasts;
     use Connection;
     use HasUuids;
-    use Prunable;
     use PrunesTrashed;
     use PrunesVersions;
     use Searchable;
