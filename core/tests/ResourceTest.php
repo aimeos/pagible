@@ -3097,6 +3097,38 @@ class ResourceTest extends CoreTestAbstract
     }
 
 
+    public function testPublishingListenerErrorDoesntStopOtherVersions()
+    {
+        $ids = [];
+
+        foreach( ['A', 'B', 'C'] as $num => $name )
+        {
+            $ids[$name] = (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => $name]], $this->user )->id;
+            Elements::publish( $ids[$name], $this->user, now()->addMinutes( $num + 1 )->format( 'Y-m-d H:i:s' ) );
+        }
+
+        $this->travel( 10 )->minutes();
+        $announced = [];
+
+        Event::listen( Publishing::class, function( Publishing $event ) use ( $ids ) {
+            if( $event->ids === [$ids['B']] ) {
+                throw new \TypeError( 'Listener failed' );
+            }
+        } );
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$announced ) {
+            array_push( $announced, ...$event->ids );
+        } );
+
+        Exceptions::fake();
+        $this->artisan( 'cms:publish' )->assertExitCode( 1 );
+        Exceptions::assertReported( \TypeError::class );
+
+        $live = array_filter( $ids, fn( $id ) => (bool) Element::findOrFail( $id )->latest?->published );
+        $this->assertEquals( ['A', 'C'], array_keys( $live ) );
+        $this->assertEqualsCanonicalizing( [$ids['A'], $ids['C']], array_values( array_intersect( $announced, $ids ) ) );
+    }
+
+
     public function testPublishingReplacesRejectedScheduledVersion()
     {
         $add = fn( string $name ) => (string) Elements::add( ['lang' => 'en', 'type' => 'text', 'name' => $name, 'data' => ['text' => $name]], $this->user )->id;

@@ -105,19 +105,25 @@ class Publish extends Command
     {
         $changed = new Publication();
 
-        File::locked( function() use ( $at, $changed, &$failed, $versions ) {
-            Scout::mute( Version::TYPES, function() use ( $at, $changed, &$failed, $versions ) {
+        try
+        {
+            File::locked( function() use ( $at, $changed, &$failed, $versions ) {
+                Scout::mute( Version::TYPES, function() use ( $at, $changed, &$failed, $versions ) {
 
-                foreach( $versions as $version )
-                {
-                    if( $publication = $this->publishVersion( $version, $at, $failed ) ) {
-                        $changed->merge( $publication );
+                    foreach( $versions as $version )
+                    {
+                        if( $publication = $this->publishVersion( $version, $at, $failed ) ) {
+                            $changed->merge( $publication );
+                        }
                     }
-                }
+                } );
             } );
-        } );
-
-        $changed->flush();
+        }
+        finally
+        {
+            // the versions published before an error are live already
+            $changed->flush();
+        }
     }
 
 
@@ -156,8 +162,13 @@ class Publish extends Command
 
             return $publication;
         }
-        catch( \Exception $e )
+        catch( \Throwable $e )
         {
+            // programming errors, e.g. in listeners, must not stop publishing the other versions but should be noticed
+            if( $e instanceof \Error ) {
+                report( $e );
+            }
+
             $this->error( "Failed to publish ID {$id} of {$type}: " . $e->getMessage() );
             $failed[$key] = true;
             return null;

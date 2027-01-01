@@ -243,7 +243,7 @@ trait Broadcasts
                         event( $event );
                     }
                 }
-                catch( \Exception $e )
+                catch( \Throwable $e )
                 {
                     // errors while broadcasting are only reported
                     $broadcast || $error ? report( $e ) : $error = $e;

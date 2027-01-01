@@ -593,11 +593,11 @@ class BroadcastsTest extends CoreTestAbstract
 
         Event::listen( Bulk::class, function() use ( &$num ) {
             if( ++$num === 1 ) {
-                throw new \RuntimeException( 'Listener failed' );
+                throw new \TypeError( 'Listener failed' );
             }
         } );
 
-        $this->assertThrows( fn() => Base::announceBulk( ContentType::Page, $ids, [] ), \RuntimeException::class, 'Listener failed' );
+        $this->assertThrows( fn() => Base::announceBulk( ContentType::Page, $ids, [] ), \TypeError::class, 'Listener failed' );
         $this->assertEquals( 3, $num );
     }
 
