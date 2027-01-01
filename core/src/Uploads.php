@@ -120,7 +120,8 @@ class Uploads
      * so user-supplied files cannot run as code or script. This includes XML formats
      * (e.g. .xml, .xsl, .rdf) because browsers render them as documents which run
      * scripts in the XHTML namespace or XSL stylesheets. Uploaded SVG files are sanitized
-     * instead but compressed SVGZ files can't be, so they are neutralized too.
+     * instead but compressed SVGZ files can't be, so they are neutralized too. CSS files could
+     * change the whole page because its CSP allows stylesheets from the own origin.
      *
      * @param string|null $ext File extension (without leading dot)
      * @return string Safe file extension
@@ -131,6 +132,7 @@ class Uploads
 
         return match( true ) {
             in_array( $ext, ['htaccess', 'cgi', 'pht', 'phtml', 'phar', 'pl'], true ),
+            $ext === 'css',
             in_array( $ext, ['xml', 'xsl', 'xslt', 'xht', 'xbl', 'xul', 'rdf', 'svgz'], true ),
             str_starts_with( $ext, 'php' ),
             str_starts_with( $ext, 'asp' ),

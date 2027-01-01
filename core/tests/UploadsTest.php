@@ -67,6 +67,14 @@ class UploadsTest extends CoreTestAbstract
     }
 
 
+    public function testExtensionNeutralizedCss()
+    {
+        $this->assertSame( 'bin', Uploads::extension( 'css' ) );
+        $this->assertSame( 'bin', Uploads::extension( 'CSS' ) );
+        $this->assertSame( 'scss', Uploads::extension( 'scss' ) );
+    }
+
+
     public function testExtensionNeutralizedXml()
     {
         $this->assertSame( 'bin', Uploads::extension( 'xml' ) );

@@ -414,6 +414,8 @@ CSP directives are configured under the `csp` key, with defaults for hCaptcha an
 | `csp.script-src` | `CMS_CSP_SCRIPT_SRC` | `https://hcaptcha.com https://*.hcaptcha.com` |
 | `csp.connect-src` | `CMS_CSP_CONNECT_SRC` | `https://hcaptcha.com https://*.hcaptcha.com` |
 
+Scripts from your own domain are only allowed if they are part of the theme (`public/vendor/cms/<theme>/*.js`), otherwise uploaded files could be executed as scripts. If your templates load other scripts, add their complete URLs and keep the defaults if you use hCaptcha, e.g. `CMS_CSP_SCRIPT_SRC="https://hcaptcha.com https://*.hcaptcha.com https://example.com/js/app.js"`. Don't allow your whole domain or directories.
+
 ## Commands
 
 ### cms:install:theme
