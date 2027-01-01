@@ -11,6 +11,7 @@ use Aimeos\Cms\Database\PageLangs;
 use Aimeos\Cms\Translation\Sync;
 use Aimeos\Cms\Exceptions\PermissionException;
 use Aimeos\Cms\Events\Event;
+use Aimeos\Cms\Events\Publishing;
 use Aimeos\Cms\Models\Base;
 use Aimeos\Cms\Models\Element;
 use Aimeos\Cms\Models\File;
@@ -63,6 +64,9 @@ final class Publication
     /** @var array<class-string<Base>, array<string, bool>> Whether the models were new and unused by published content */
     private array $unreferenced = [];
 
+    /** @var array<string, string> IDs of the version owners whose latest version is published, by version ID */
+    private array $owners = [];
+
     /** @var array<string, Version> */
     private array $versions = [];
 
@@ -70,8 +74,10 @@ final class Publication
 
     /**
      * Initializes the publication state.
+     *
+     * @param string|null $editor Name of the editor for scheduled versions and the Publishing events, NULL to dispatch none
      */
-    public function __construct()
+    public function __construct( private readonly ?string $editor = null )
     {
         $this->references = new PublishReferences();
     }
@@ -110,22 +116,42 @@ final class Publication
         $pages = array_diff_key( $this->models[PageView::class] ?? [], array_filter( $this->unreferenced[PageView::class] ?? [] ) );
         Sync::markStale( PageRows::views( $pages ) );
 
+        $steps = [];
+
+        // only the published variants of pages change
+        foreach( $this->models as $model => $items ) {
+            $steps[] = fn() => Scout::index( $model, array_map( fn( Base $item ) => (string) $item->getScoutKey(), array_values( $items ) ), keys: true );
+        }
+
         foreach( $this->models as $model => $items )
         {
-            $list = array_values( $items );
-
-            // only the published variants of pages change
-            Scout::index( $model, array_map( fn( Base $item ) => (string) $item->getScoutKey(), $list ), keys: true );
-            Base::announceMany( collect( $list ), Action::Published, $editor ?? '', [
+            $projected = $this->projected[$model] ?? [];
+            $steps[] = fn() => Base::announceMany( collect( array_values( $items ) ), Action::Published, $editor ?? '', [
                 'published' => true,
                 'publish_at' => null,
-            ], projected: $this->projected[$model] ?? [] );
+            ], projected: $projected );
         }
 
         $this->elements = [];
         $this->models = [];
         $this->projected = [];
         $this->unreferenced = [];
+
+        $error = null;
+
+        // the items are live already, so an error, e.g. of a listener, must not skip the other types
+        foreach( $steps as $step )
+        {
+            try {
+                $step();
+            } catch( \Throwable $e ) {
+                $error ? report( $e ) : $error = $e;
+            }
+        }
+
+        if( $error ) {
+            throw $error;
+        }
     }
 
 
@@ -222,9 +248,9 @@ final class Publication
 
         $ids = $model::bulkIds( $ids );
         $editor = Utils::editor( $user );
-        $publication = new self();
+        $publication = new self( $editor );
 
-        $publish = fn() => DB::transaction( function() use ( $at, $editor, $ids, $lang, $model, $publication, $user ) {
+        $publish = fn() => DB::transaction( function() use ( $at, $ids, $lang, $model, $publication, $user ) {
             $items = $pending = collect();
 
             foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
@@ -234,7 +260,7 @@ final class Publication
                 // checked before publishing the chunk, publication is all or nothing
                 Langs::authorize( $loaded, $user );
 
-                $pending = $pending->concat( $publication->publishItems( $loaded, $user, $at, $editor ) );
+                $pending = $pending->concat( $publication->publishItems( $loaded, $user, $at ) );
                 $items = $items->concat( $loaded );
             }
 
@@ -258,6 +284,27 @@ final class Publication
 
 
     /**
+     * Dispatches the Publishing events for the versions which are about to be published or scheduled.
+     *
+     * @param array<int, array{Base, Version}> $items
+     * @param string|null $at Publication date or null to publish immediately
+     */
+    private function announce( array $items, ?string $at = null ) : void
+    {
+        if( $this->editor === null ) {
+            return;
+        }
+
+        // page variants share the page ID, so each event contains the variants of one language only
+        foreach( collect( $items )->groupBy( fn( array $item ) => (string) $item[0]->eventLang() ) as $lang => $group )
+        {
+            $versions = $group->mapWithKeys( fn( array $item ) => [(string) $item[0]->id => (string) $item[1]->id] )->all();
+            Publishing::announce( $group->map( fn( array $item ) => $item[0] ), $this->editor, (string) $lang ?: null, $versions, $at );
+        }
+    }
+
+
+    /**
      * Applies and persists a prepared model/version batch with set-based writes.
      *
      * @param array<int, array{Base, Version}> $items
@@ -269,6 +316,9 @@ final class Publication
         $paths = [];
         $sources = [];
         $synced = [];
+
+        // listeners can reject publishing the versions
+        $this->announce( $items );
 
         foreach( $items as [$model, $version] )
         {
@@ -309,6 +359,11 @@ final class Publication
 
             $version->published = true;
             $this->versions[(string) $version->id] = $version;
+
+            // versions inserted as published for new items have no older ones
+            if( (string) $model->latest_id === (string) $version->id && !( $version->publishing && $version->unreferenced ) ) {
+                $this->owners[(string) $version->id] = (string) $version->versionable_id;
+            }
 
             $this->track( $model, $version );
 
@@ -624,10 +679,9 @@ final class Publication
      * @param Collection<int, Base> $items Items with the "latest" relation loaded
      * @param Authenticatable|null $user Authenticated user or NULL for system calls
      * @param string|null $at Date/time to publish at or NULL to publish immediately
-     * @param string $editor Name of the editing user
      * @return Collection<int, Base> Items whose latest versions were unpublished
      */
-    private function publishItems( Collection $items, ?Authenticatable $user, ?string $at, string $editor ) : Collection
+    private function publishItems( Collection $items, ?Authenticatable $user, ?string $at ) : Collection
     {
         $unpublished = $items->filter( fn( Base $item ) => $item->latest && !$item->latest->published )->values();
 
@@ -636,6 +690,9 @@ final class Publication
         }
 
         $versions = $unpublished->pluck( 'latest' );
+        $list = $unpublished->map( fn( Base $item ) => [
+            $item, $item->latest ?? throw new \LogicException( 'Unpublished model has no latest version.' )
+        ] )->all();
 
         if( $at )
         {
@@ -643,14 +700,14 @@ final class Publication
                 $this->authorize( $versions, $user );
             }
 
-            $this->schedule( $unpublished, $at, $editor );
+            // listeners can reject scheduling the versions
+            $this->announce( $list, $at );
+            $this->schedule( $unpublished, $at );
             return $unpublished;
         }
 
         $this->prepare( $versions, $user );
-        $this->applyAll( $unpublished->map( fn( Base $item ) => [
-            $item, $item->latest ?? throw new \LogicException( 'Unpublished model has no latest version.' )
-        ] )->all() );
+        $this->applyAll( $list );
         $this->publishVersions();
 
         return $unpublished;
@@ -659,14 +716,25 @@ final class Publication
 
     /**
      * Marks all versions prepared in the current root chunk as published.
+     *
+     * Older versions which are due but couldn't be published, e.g. because a listener rejected them, are marked too.
+     * Otherwise, the next run of the scheduler would replace the newer content by them.
      */
     private function publishVersions() : void
     {
-        // versions inserted as published are already stored that way
-        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) );
+        // versions inserted as published are already stored that way, only the older ones of their items must be marked
+        $ids = array_keys( array_filter( $this->versions, fn( Version $version ) => !$version->publishing ) + $this->owners );
 
-        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            Version::whereIn( 'id', $chunk )->update( ['published' => true] );
+        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk )
+        {
+            $items = array_map( fn( string $id ) => (string) $this->versions[$id]->versionable_id, $chunk );
+            $owners = array_values( array_intersect_key( $this->owners, array_flip( $chunk ) ) );
+
+            // limited to the versions of the items because databases can't use the index for alternatives only
+            Version::whereIn( 'versionable_id', $items )
+                ->where( fn( $query ) => $query->whereIn( 'id', $chunk )
+                    ->orWhere( fn( $query ) => $query->due( now() )->whereIn( 'versionable_id', $owners ) ) )
+                ->update( ['published' => true] );
         }
 
         foreach( $this->versions as $version )
@@ -675,6 +743,7 @@ final class Publication
             $version->syncChanges()->syncOriginal();
         }
 
+        $this->owners = [];
         $this->versions = [];
     }
 
@@ -684,7 +753,7 @@ final class Publication
      *
      * @param Collection<int, covariant Base> $items
      */
-    private function schedule( Collection $items, string $at, string $editor ) : void
+    private function schedule( Collection $items, string $at ) : void
     {
         $rows = [];
         $keys = [];
@@ -699,7 +768,7 @@ final class Publication
             $data->scheduled = 1;
             $version->data = $data;
             $version->publish_at = $at;
-            $version->editor = $editor;
+            $version->editor = (string) $this->editor;
 
             $attributes = $version->getAttributes();
             $rows[] = [

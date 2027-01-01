@@ -7,6 +7,7 @@
 
 namespace Tests;
 
+use Illuminate\Support\Str;
 use Aimeos\Cms\Action;
 use Aimeos\Cms\ContentType;
 use Aimeos\Cms\Events\Bulk;
@@ -582,6 +583,53 @@ class BroadcastsTest extends CoreTestAbstract
             'lang' => 'en', 'name' => 'Test', 'title' => 'Test', 'path' => 'bc-' . Utils::uid(),
             'content' => $content,
         ], $this->user, parent: $this->root()->id );
+    }
+
+
+    public function testBulkEventsAreSentIfListenerFails()
+    {
+        $ids = array_map( fn() => (string) Str::uuid7(), range( 1, 2 * Base::CHUNK + 1 ) );
+        $num = 0;
+
+        Event::listen( Bulk::class, function() use ( &$num ) {
+            if( ++$num === 1 ) {
+                throw new \TypeError( 'Listener failed' );
+            }
+        } );
+
+        $this->assertThrows( fn() => Base::announceBulk( ContentType::Page, $ids, [] ), \TypeError::class, 'Listener failed' );
+        $this->assertEquals( 3, $num );
+    }
+
+
+    public function testBulkEventsAreSplit()
+    {
+        $ids = $latest = $langs = [];
+
+        for( $num = 0; $num < 2 * Base::CHUNK + 1; $num++ ) {
+            $ids[] = $id = (string) Str::uuid7();
+            $latest[$id] = 'v' . $num;
+            $langs[$id] = 'en';
+        }
+
+        $events = [];
+        Event::listen( Bulk::class, function( Bulk $event ) use ( &$events ) {
+            $events[] = $event;
+        } );
+
+        Base::announceBulk( ContentType::Page, $ids, $latest, ['status' => 1], 'test', langs: $langs );
+
+        $this->assertEquals( array_chunk( $ids, Base::CHUNK ), array_map( fn( Bulk $event ) => $event->ids, $events ) );
+        $this->assertEquals( $latest, array_merge( ...array_map( fn( Bulk $event ) => $event->latest, $events ) ) );
+
+        foreach( $events as $event )
+        {
+            $this->assertEquals( $event->ids, array_keys( $event->latest ) );
+            $this->assertEquals( $event->ids, array_keys( $event->langs ) );
+            $this->assertEquals( ['status' => 1], $event->data );
+            // limit of Pusher and Reverb
+            $this->assertLessThan( 10000, strlen( (string) json_encode( $event->broadcastWith() ) ) );
+        }
     }
 }
 

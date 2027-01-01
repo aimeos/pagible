@@ -102,8 +102,9 @@ trait Broadcasts
 
 
     /**
-     * Broadcasts a single bulk-edit event for several updated items of one type.
+     * Broadcasts bulk events for several changed items of one type.
      *
+     * The items are split into several events because the size of broadcast messages is limited.
      * A no-op when broadcasting is disabled or nothing was saved.
      *
      * @param ContentType $type Type of the saved items
@@ -119,22 +120,7 @@ trait Broadcasts
         Authenticatable|string|null $editor = null, Action $action = Action::Saved,
         array $projected = [], array $langs = [] ) : void
     {
-        if( empty( $ids ) || !static::announces( Bulk::class ) ) {
-            return;
-        }
-
-        static::send( new Bulk(
-            contentType: $type->value,
-            ids: $ids,
-            latest: $latest,
-            data: $data,
-            editor: is_string( $editor ) ? $editor : Utils::editor( $editor ),
-            tenant: Tenancy::value(),
-            source: Watch::source(),
-            action: $action->value,
-            projected: $projected,
-            langs: $langs,
-        ) );
+        static::send( ...static::bulkEvents( $type, $ids, $latest, $data, $editor, $action, $projected, $langs ) );
     }
 
 
@@ -166,31 +152,33 @@ trait Broadcasts
         // page variants share the page ID, so each event contains the variants of one language only
         $groups = $items->groupBy( fn( $item ) => (string) $item->eventLang() );
 
+        $events = [];
+
         foreach( $groups as $group )
         {
-            foreach( $group->chunk( Base::CHUNK ) as $chunk )
+            $ids = $latest = $versions = $langs = [];
+
+            foreach( $group as $item )
             {
-                $ids = $latest = $versions = $langs = [];
+                $id = (string) $item->id;
+                $ids[] = $id;
+                $latest[$id] = (string) $item->latest_id;
 
-                foreach( $chunk as $item )
-                {
-                    $id = (string) $item->id;
-                    $ids[] = $id;
-                    $latest[$id] = (string) $item->latest_id;
-
-                    if( isset( $projected[$key = $item->getVersionKey() ?? $id] ) ) {
-                        $versions[$id] = $projected[$key]['version_id'];
-                    }
-
-                    // lifecycle events of whole pages have no language, only those of single page variants
-                    if( $action->content() && ( $lang = $item->eventLang() ) !== null ) {
-                        $langs[$id] = $lang;
-                    }
+                if( isset( $projected[$key = $item->getVersionKey() ?? $id] ) ) {
+                    $versions[$id] = $projected[$key]['version_id'];
                 }
 
-                static::announceBulk( ContentType::from( $first::PERM ), $ids, $latest, $data, $editor, $action, projected: $versions, langs: $langs );
+                // lifecycle events of whole pages have no language, only those of single page variants
+                if( $action->content() && ( $lang = $item->eventLang() ) !== null ) {
+                    $langs[$id] = $lang;
+                }
             }
+
+            array_push( $events, ...static::bulkEvents( ContentType::from( $first::PERM ), $ids, $latest, $data, $editor, $action, $versions, $langs ) );
         }
+
+        // sent together, so a failing listener doesn't stop announcing the other languages
+        static::send( ...$events );
     }
 
 
@@ -207,29 +195,88 @@ trait Broadcasts
 
 
     /**
-     * Dispatches the event after the current transaction commits (immediately when there is none),
+     * Returns the bulk events for the changed items of one type, none if nobody receives them.
+     *
+     * @param ContentType $type Type of the changed items
+     * @param list<string> $ids Ids of the changed items
+     * @param array<string, string> $latest Item id => its latest version id
+     * @param array<string, mixed> $data Shared fields applied to every item
+     * @param Authenticatable|string|null $editor Authenticated user or editor name
+     * @param Action $action Action applied to the items
+     * @param array<string, string> $projected Item id => actually projected version id
+     * @param array<string, string> $langs Item id => language of the page variant
+     * @return list<Bulk> Events with a limited number of items
+     */
+    protected static function bulkEvents( ContentType $type, array $ids, array $latest, array $data,
+        Authenticatable|string|null $editor, Action $action, array $projected, array $langs ) : array
+    {
+        if( empty( $ids ) || !static::announces( Bulk::class ) ) {
+            return [];
+        }
+
+        $editor = is_string( $editor ) ? $editor : Utils::editor( $editor );
+
+        $events = [];
+
+        foreach( array_chunk( $ids, Base::CHUNK ) as $chunk )
+        {
+            $keys = array_flip( $chunk );
+
+            $events[] = new Bulk(
+                contentType: $type->value,
+                ids: $chunk,
+                latest: array_intersect_key( $latest, $keys ),
+                data: $data,
+                editor: $editor,
+                tenant: Tenancy::value(),
+                source: Watch::source(),
+                action: $action->value,
+                projected: array_intersect_key( $projected, $keys ),
+                langs: array_intersect_key( $langs, $keys ),
+            );
+        }
+
+        return $events;
+    }
+
+
+    /**
+     * Dispatches the events after the current transaction commits (immediately when there is none),
      * so a rolled-back change is never broadcast or logged.
      *
      * When broadcasting, broadcast() routes through the event dispatcher (so in-process listeners
-     * run too) and toOthers() excludes the originating browser tab; otherwise the event is only
-     * dispatched to in-process listeners, with broadcastWhen() false so it is never broadcast.
+     * run too) and toOthers() excludes the originating browser tab; otherwise the events are only
+     * dispatched to in-process listeners, with broadcastWhen() false so they are never broadcast.
+     * All events are dispatched even if a listener fails, the first exception is thrown afterwards.
      *
-     * @param Event|Bulk $event Event to dispatch, already built by the caller
+     * @param Event|Bulk ...$events Events to dispatch, already built by the caller
      */
-    protected static function send( Event|Bulk $event ) : void
+    protected static function send( Event|Bulk ...$events ) : void
     {
-        if( !config( 'cms.broadcast' ) ) {
-            DB::connection()->afterCommit( fn() => event( $event ) );
-            return;
-        }
+        $broadcast = (bool) config( 'cms.broadcast' );
 
-        $event->broadcasting = true;
+        DB::connection()->afterCommit( function() use ( $broadcast, $events ) {
+            $error = null;
 
-        DB::connection()->afterCommit( function() use ( $event ) {
-            try {
-                broadcast( $event )->toOthers();
-            } catch( \Exception $e ) {
-                report( $e );
+            foreach( $events as $event )
+            {
+                try
+                {
+                    if( $event->broadcasting = $broadcast ) {
+                        broadcast( $event )->toOthers();
+                    } else {
+                        event( $event );
+                    }
+                }
+                catch( \Throwable $e )
+                {
+                    // errors while broadcasting are only reported
+                    $broadcast || $error ? report( $e ) : $error = $e;
+                }
+            }
+
+            if( $error ) {
+                throw $error;
             }
         } );
     }

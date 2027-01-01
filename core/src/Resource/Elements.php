@@ -11,7 +11,6 @@ use Aimeos\Cms\Action;
 use Aimeos\Cms\DB;
 use Aimeos\Cms\Exceptions\InvalidInputException;
 use Aimeos\Cms\Jobs\PruneVersions;
-use Aimeos\Cms\Scout;
 use Aimeos\Cms\Invalidation;
 use Aimeos\Cms\Merge;
 use Aimeos\Cms\Models\Base;
@@ -147,34 +146,6 @@ class Elements
         return Bulk::save( $ids, $input, $user, Element::withTrashed()->with( 'latest' ),
             fn( Element $element, ?array $refs, string $editor ) => $this->apply( $element, $input, $editor, null, $user, $refs )
         );
-    }
-
-
-    /**
-     * Permanently deletes elements.
-     *
-     * @param array<string> $ids Element IDs
-     * @param Authenticatable|null $user Authenticated user for editor tracking
-     * @param array<string> $fields Requested response fields
-     * @return Collection<int, Element> Deleted elements
-     */
-    public function purgeMany( array $ids, ?Authenticatable $user = null, array $fields = [] ) : Collection
-    {
-        Permission::check( 'element:purge', $user );
-
-        $ids = Element::bulkIds( $ids );
-        $editor = Utils::editor( $user );
-
-        $items = $this->change( $ids, $user, function( $items ) {
-            // the references are removed with the elements, pages using trashed elements were invalidated when they were trashed
-            $this->invalidate( $items->reject( fn( Element $item ) => $item->trashed() ) );
-            Element::forceDeleteMany( $items );
-        }, $fields );
-
-        Element::announceMany( $items, Action::Purged, $editor );
-        Scout::unindex( Element::class, $this->ids( $items ) );
-
-        return $items;
     }
 
 

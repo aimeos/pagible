@@ -14,6 +14,7 @@ use Aimeos\Cms\ContentType;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Aimeos\Cms\Translation\Texts;
 
@@ -116,6 +117,18 @@ class Element extends Base
             $this->name ?? '',
             ...Texts::searchable( [$this->data] ),
         ] ) );
+    }
+
+
+    /**
+     * Permanently deletes the locked elements including their versions.
+     *
+     * @param EloquentCollection<int, covariant Base> $items Elements
+     */
+    public static function forceDeleteMany( EloquentCollection $items ) : void
+    {
+        Version::purgeMany( static::class, $items->modelKeys() );
+        parent::forceDeleteMany( $items );
     }
 
 

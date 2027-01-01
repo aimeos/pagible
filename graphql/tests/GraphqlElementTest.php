@@ -733,7 +733,7 @@ class GraphqlElementTest extends GraphqlTestAbstract
     {
         $element = Element::where( 'type', 'footer' )->firstOrFail();
 
-        $this->expectsDatabaseQueryCount( 5 );
+        $this->expectsDatabaseQueryCount( 6 );
         $response = $this->actingAs( $this->user )->graphQL( '
             mutation {
                 purgeElement(id: "' . $element->id . '") {

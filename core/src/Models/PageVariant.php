@@ -20,7 +20,6 @@ use Aimeos\Cms\Scout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Events\ModelsPruned;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -76,11 +75,14 @@ class PageVariant extends Model
     use Connection;
     use HasUuids;
     use PageAttributes;
-    use Prunable;
     use PrunesTrashed;
     use SecondTimestamps;
     use SoftDeletes;
     use HasTenancy;
+
+
+    /** @var string Permission prefix and content type, variants belong to pages */
+    public const PERM = Page::PERM;
 
     /**
      * Columns stored in the cms_page_variants table besides the IDs and the timestamps.
@@ -316,8 +318,17 @@ class PageVariant extends Model
             {
                 // tenants which can't be initialized, e.g. deleted ones, must not stop pruning the others
                 rescue( fn() => Tenancy::run( (string) $tenant, function() use ( $list ) {
-                    Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
-                    Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
+                    // the variants are deleted already, so they are announced even if the search engine isn't available
+                    rescue( function() use ( $list ) {
+                        Scout::unindex( PageView::class, array_map( strval( ... ), $list->modelKeys() ) );
+                        Scout::variants( $list->pluck( 'page_id' )->map( strval( ... ) )->all(), $list->pluck( 'lang' )->map( strval( ... ) )->unique()->all() );
+                    } );
+
+                    // page variants share the page ID, so each event contains the variants of one language only
+                    foreach( $list->groupBy( 'lang' ) as $lang => $variants ) {
+                        // a failing listener doesn't stop announcing the other languages
+                        rescue( fn() => static::announceIds( $variants->pluck( 'page_id' )->map( strval( ... ) )->all(), (string) $lang ) );
+                    }
                 } ) );
             }
 
@@ -342,29 +353,13 @@ class PageVariant extends Model
     public static function purge( array $ids ) : int
     {
         $count = 0;
-        static::purgeVersions( $ids );
+        Version::purgeMany( static::class, $ids );
 
         foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
             $count += static::withoutGlobalScopes()->whereKey( $chunk )->forceDelete();
         }
 
         return $count;
-    }
-
-
-    /**
-     * Permanently deletes the versions of the variants.
-     *
-     * The versions are deleted without the global scopes, so the caller must pass
-     * only the IDs of the variants it's allowed to delete.
-     *
-     * @param array<string> $ids Variant IDs
-     */
-    public static function purgeVersions( array $ids ) : void
-    {
-        foreach( array_chunk( $ids, DB::IN_SIZE ) as $chunk ) {
-            Version::withoutGlobalScopes()->where( 'versionable_type', static::class )->whereIn( 'versionable_id', $chunk )->toBase()->delete();
-        }
     }
 
 }

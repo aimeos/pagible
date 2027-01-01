@@ -31,7 +31,10 @@ use Aimeos\Nestedset\NestedSet;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
+use Aimeos\Cms\Events\Dropping;
 use Aimeos\Cms\Events\Purged;
+use Aimeos\Cms\Events\Purging;
+use Aimeos\Cms\Events\Restoring;
 use Aimeos\Cms\Invalidation;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -323,6 +326,11 @@ class Pages
                 return [$items, [], [], []];
             }
 
+            // listeners can reject trashing the pages, subpages restored since their page was trashed are trashed again
+            $trashed = $items->whereNotNull( 'deleted_at' )->modelKeys();
+            $partly = $trashed ? Page::partlyTrashed( $trashed ) : [];
+            Dropping::announce( $items->filter( fn( PageView $item ) => !$item->deleted_at || in_array( (string) $item->id, $partly, true ) ), $editor );
+
             [$pages, $variants, $routes] = $this->subtreeVariants( $items );
             $at = ( new Page() )->freshTimestamp();
 
@@ -368,10 +376,13 @@ class Pages
         $ids = PageView::bulkIds( $ids );
         $editor = Utils::editor( $user );
 
-        [$items, $variants, $routes] = $this->lockPages( fn() => DB::lockedTransaction( function() use ( $ids, $fields ) {
+        [$items, $variants, $routes] = $this->lockPages( fn() => DB::lockedTransaction( function() use ( $ids, $editor, $fields ) {
             if( ( $items = $this->findPages( $ids, $fields ) )->isEmpty() ) {
                 return [$items, [], []];
             }
+
+            // listeners can reject deleting the pages
+            Purging::announce( $items, $editor );
 
             [, $variants, $routes] = $this->subtreeVariants( $items );
 
@@ -381,7 +392,7 @@ class Pages
             }
 
             // the variants are removed by the foreign key when their pages are purged, the versions aren't
-            PageVariant::purgeVersions( $variants );
+            Version::purgeMany( PageVariant::class, $variants );
             Page::purge( $items );
 
             foreach( $items as $item ) {
@@ -420,6 +431,9 @@ class Pages
             if( ( $items = $this->findPages( $ids, $fields ) )->isEmpty() ) {
                 return [$items, []];
             }
+
+            // listeners can reject restoring the pages
+            Restoring::announce( $items->whereNotNull( 'deleted_at' ), $editor );
 
             $pages = Scout::usesExternalSearch() ? $this->subtreeVariants( $items )[0] : array_map( strval( ... ), $items->modelKeys() );
             $at = ( new Page() )->freshTimestamp();

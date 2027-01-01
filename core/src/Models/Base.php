@@ -10,7 +10,6 @@ namespace Aimeos\Cms\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Aimeos\Cms\Concerns\Broadcasts;
 use Aimeos\Cms\Concerns\Connection;
@@ -54,7 +53,6 @@ abstract class Base extends Model
     use Broadcasts;
     use Connection;
     use HasUuids;
-    use Prunable;
     use PrunesTrashed;
     use PrunesVersions;
     use Searchable;
@@ -69,6 +67,9 @@ abstract class Base extends Model
 
     /** @var string Prefix of the permissions for the model, e.g. "page" for "page:publish" */
     public const PERM = '';
+
+    /** @var list<string> Columns required for permanently deleting the items */
+    public const PURGE_COLUMNS = [];
 
     /** @var int Number of stale versions removed at once */
     protected const PRUNE_SIZE = 500;

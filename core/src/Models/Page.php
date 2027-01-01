@@ -19,7 +19,6 @@ use Aimeos\Nestedset\NestedSet;
 use Aimeos\Nestedset\NodeTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Date;
@@ -53,7 +52,6 @@ class Page extends Model
         deleteDescendants as protected deleteNodeDescendants;
         refreshNode as protected refreshNodeData;
     }
-    use Prunable;
     use PrunesTrashed;
     use SecondTimestamps;
     use SoftDeletes;
@@ -135,12 +133,12 @@ class Page extends Model
     /**
      * Prunes the trashed page including its descendants, variants and versions.
      *
-     * @return bool TRUE on success
+     * @return bool TRUE if the page has been deleted, FALSE if it didn't exist any more
      */
     public function prune()
     {
         // the nested set queries are tenant scoped, so they must run in the tenant of the page
-        Tenancy::run( (string) $this->tenant_id, function() {
+        return Tenancy::run( (string) $this->tenant_id, function() {
 
             $variantIds = DB::transaction( function() {
 
@@ -149,7 +147,7 @@ class Page extends Model
                     ->lockForUpdate()->find( $this->id );
 
                 if( !$page ) {
-                    return [];
+                    return null;
                 }
 
                 $ids = $page->newNestedSetQuery()->whereDescendantOrSelf( $page )->pluck( 'id' )->map( strval( ... ) )->all();
@@ -160,17 +158,20 @@ class Page extends Model
                 }
 
                 // the variants are removed by the foreign key when their pages are purged, the versions aren't
-                PageVariant::purgeVersions( $variantIds );
+                Version::purgeMany( PageVariant::class, $variantIds );
                 static::purge( [$page] );
 
                 return $variantIds;
             } );
 
+            if( $variantIds === null ) {
+                return false;
+            }
+
             // pages are indexed per variant
             Scout::unindex( PageView::class, $variantIds );
+            return true;
         } );
-
-        return true;
     }
 
 
@@ -226,6 +227,26 @@ class Page extends Model
                     ->where( 'deleted_at', '>=', $model->fromDateTime( $deleted ) ) );
             }
         } )->toBase()->update( ['deleted_at' => null, 'updated_at' => $model->fromDateTime( $at )] );
+    }
+
+
+    /**
+     * Returns the trashed pages which have descendants that aren't trashed.
+     *
+     * @param array<string> $ids IDs of trashed pages
+     * @return array<string> IDs of the pages with live descendants
+     */
+    public static function partlyTrashed( array $ids ) : array
+    {
+        $table = ( new self() )->getTable();
+
+        return static::onlyTrashed()->whereIn( 'id', $ids )
+            ->whereExists( fn( $query ) => $query->from( $table . ' as sub' )
+                ->whereColumn( 'sub.tenant_id', $table . '.tenant_id' )
+                ->whereColumn( 'sub.' . NestedSet::LFT, '>', $table . '.' . NestedSet::LFT )
+                ->whereColumn( 'sub.' . NestedSet::LFT, '<', $table . '.' . NestedSet::RGT )
+                ->whereNull( 'sub.deleted_at' ) )
+            ->pluck( 'id' )->map( strval( ... ) )->all();
     }
 
 
