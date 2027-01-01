@@ -40,8 +40,7 @@ class BenchmarkMcp extends Command
 
         config( ['scout.driver' => 'cms'] );
 
-        // Run everything in a rolled back transaction for user cleanup
-        $this->sandbox( function( $user ) use ( $domain, $tries ) {
+        $this->login( function( $user ) use ( $domain, $tries ) {
             [
                 'root' => $root, 'page' => $page, 'element' => $element, 'file' => $file,
                 'trashed' => ['page' => $trashedPage, 'element' => $trashedElement, 'file' => $trashedFile],
