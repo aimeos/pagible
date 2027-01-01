@@ -46,14 +46,21 @@ trait PrunesTrashed
 
         $this->prunable()->withoutGlobalScope( SoftDeletingScope::class )->chunkById( $chunkSize, function( Collection $items ) use ( &$total ) {
 
-            // items which can't be pruned must not stop pruning the others, errors after deleting them don't matter,
-            // e.g. if the search engine isn't available
-            $pruned = $items->filter( fn( $item ) => rescue( fn() => $item->prune(),
-                fn() => !static::withoutGlobalScopes()->whereKey( $item->getKey() )->exists()
-            ) );
-            $total += $pruned->count();
+            $ids = [];
 
-            static::announcePruned( $pruned );
+            foreach( $items as $item )
+            {
+                // items which can't be pruned must not stop pruning the others, errors after deleting them don't matter,
+                // e.g. if the search engine isn't available
+                if( $item instanceof static && rescue( fn() : bool => (bool) $item->prune(),
+                    fn() : bool => !static::withoutGlobalScopes()->whereKey( $item->getKey() )->exists()
+                ) ) {
+                    $ids[(string) $item->tenant_id][] = (string) $item->id;
+                    $total++;
+                }
+            }
+
+            static::announcePruned( $ids );
             event( new ModelsPruned( static::class, $total ) );
         } );
 
@@ -68,18 +75,16 @@ trait PrunesTrashed
      * neither an editor nor the version IDs. Errors are only reported because the items are already deleted, e.g. if
      * a tenant can't be initialized.
      *
-     * @param Collection<int, static> $items Pruned items
+     * @param array<string, list<string>> $ids IDs of the pruned items by tenant ID
      */
-    protected static function announcePruned( Collection $items ) : void
+    protected static function announcePruned( array $ids ) : void
     {
         if( !Base::announces( Bulk::class ) ) {
             return;
         }
 
-        foreach( $items->groupBy( 'tenant_id' ) as $tenant => $list )
-        {
-            $ids = array_map( strval( ... ), $list->modelKeys() );
-            rescue( fn() => Tenancy::run( (string) $tenant, fn() => static::announceIds( $ids ) ) );
+        foreach( $ids as $tenant => $list ) {
+            rescue( fn() => Tenancy::run( (string) $tenant, fn() => static::announceIds( $list ) ) );
         }
     }
 
