@@ -134,7 +134,7 @@ trait ManagesItems
             $model::trashMany( $items, $editor );
         }, $fields );
 
-        $model::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->first()?->deleted_at] );
+        $model::announceMany( $items, Action::Dropped, $editor, ['deleted_at' => (string) $items->max( 'deleted_at' )] );
 
         // the CMS search ignores trashed items, other search engines keep them if soft deletes are enabled
         Scout::trash( $model, $this->ids( $items ) );

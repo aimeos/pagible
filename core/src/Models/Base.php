@@ -482,13 +482,15 @@ abstract class Base extends Model
     /**
      * Moves the locked items to the trash using set-based writes.
      *
+     * Items which are trashed already keep their time, so trashing them again doesn't delay pruning them.
+     *
      * @param Collection<int, covariant Base> $items Items of the model
      * @param string $editor Name of the editing user
      */
     public static function trashMany( Collection $items, string $editor ) : void
     {
         $time = static::query()->getModel()->freshTimestamp();
-        static::updateMany( $items, ['deleted_at' => $time, 'editor' => $editor, 'updated_at' => $time] );
+        static::updateMany( $items->whereNull( 'deleted_at' ), ['deleted_at' => $time, 'editor' => $editor, 'updated_at' => $time] );
     }
 
 
