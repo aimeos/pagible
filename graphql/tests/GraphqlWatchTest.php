@@ -201,7 +201,7 @@ class GraphqlWatchTest extends GraphqlTestAbstract
     public function testSetUserPermissionsDispatchesUserChanged() : void
     {
         Event::fake( [\Aimeos\Cms\Events\PermissionChanged::class] );
-        $this->editor()->forceFill( ['cmsperms' => ['user:permission']] );
+        $this->editor()->forceFill( ['cmsperms' => ['user:permission', 'viewer']] );
         $target = \App\Models\User::create( [
             'name' => 'Frontend user',
             'email' => 'member@example.com',

@@ -21,6 +21,12 @@ use Intervention\Image\Interfaces\ImageInterface;
 class Uploads
 {
     /**
+     * Maximum number of animation frames decoded, larger animations decode only their first frame.
+     */
+    public const MAX_FRAMES = 1000;
+
+
+    /**
      * Determines the MIME type of a file located at the given path or URL.
      *
      * @param string $path The file path or URL
@@ -80,7 +86,8 @@ class Uploads
      * so user-supplied files cannot run as code or script. This includes XML formats
      * (e.g. .xml, .xsl, .rdf) because browsers render them as documents which run
      * scripts in the XHTML namespace or XSL stylesheets. Uploaded SVG files are sanitized
-     * instead but compressed SVGZ files can't be, so they are neutralized too.
+     * instead but compressed SVGZ files can't be, so they are neutralized too. CSS files could
+     * change the whole page because its CSP allows stylesheets from the own origin.
      *
      * @param string|null $ext File extension (without leading dot)
      * @return string Safe file extension
@@ -91,6 +98,7 @@ class Uploads
 
         return match( true ) {
             in_array( $ext, ['htaccess', 'cgi', 'pht', 'phtml', 'phar', 'pl'], true ),
+            $ext === 'css',
             in_array( $ext, ['xml', 'xsl', 'xslt', 'xht', 'xbl', 'xul', 'rdf', 'svgz'], true ),
             str_starts_with( $ext, 'php' ),
             str_starts_with( $ext, 'asp' ),
@@ -272,7 +280,8 @@ class Uploads
     /**
      * Tests if all frames of the image can be decoded within the configured number of pixels.
      *
-     * Animations are decoded into one image of the full size per frame.
+     * Animations are decoded into one image of the full size per frame and each frame
+     * adds a fixed overhead, so the number of frames is limited separately.
      *
      * @param mixed $resource Uploaded image or stream resource of a downloaded temporary file
      * @return bool TRUE if all frames can be decoded, FALSE if only the first frame should be
@@ -282,7 +291,7 @@ class Uploads
         $info = self::info( $path = self::path( $resource ) );
         $frames = self::frames( $path, $info[2] );
 
-        return $info[0] * $info[1] <= intdiv( self::maxPixels(), $frames );
+        return $frames <= self::MAX_FRAMES && $info[0] * $info[1] <= intdiv( self::maxPixels(), $frames );
     }
 
 

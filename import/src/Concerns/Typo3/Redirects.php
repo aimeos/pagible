@@ -248,11 +248,16 @@ trait Redirects
 
     /**
      * Returns the URL of the TYPO3 redirect target like "t3://page?uid=1" or an empty string if it can't be resolved.
+     *
+     * Only http(s) URLs and paths are allowed, but no paths which browsers open as URLs of other hosts
+     * like "//example.com" or "/\example.com".
      */
     protected function redirectTarget( Typo3\Links $rewriter, string $target ): string
     {
         $url = $rewriter->href( $target );
-        return $url !== '' && ( str_starts_with( $url, '/' ) || Utils::isValidUrl( $url, false ) ) ? $url : '';
+        $valid = str_starts_with( $url, '/' ) ? preg_match( '#^/(?![/\\\\])[^\x00-\x1F]*$#D', $url ) === 1 : Utils::isValidUrl( $url, false );
+
+        return $valid ? $url : '';
     }
 
 
